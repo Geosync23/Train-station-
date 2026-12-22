@@ -69,7 +69,7 @@ void paint(int id,vec3 P,vec3 N,inout vec3 c,inout float r,inout vec3 em,float l
   float roof=eaa(3.36-P.y);float rx=nose?eaa(P.x-6.4+az*.9):1.;c=mix(c,vec3(.33,.35,.38),roof*rx);if(roof*rx>.5)r=.45;
   float lo=nose?bez(P.x,4.2,1.93,8.2,2.18):1.93;float band=max(max(lo-P.y,P.y-2.93),(nose?P.x-7.2:-1.));if(nose)band=min(band,screenMask(id,P));
   float b=eaa(band);c=mix(c,vec3(.010,.012,.016),b);r=mix(r,.07,b);
-  if(nose){float yl=bez(P.x,8.0,2.02,10.55,1.18);float led=max(abs(P.y-yl)-.030,max(8.55-P.x,P.x-10.25));float hz=max(abs(P.y-yl)-.075,max(8.4-P.x,P.x-10.4));c=mix(c,vec3(.012),eaa(hz));r=mix(r,.08,eaa(hz));em+=eaa(led)*(lead>0.?vec3(5.2,5.4,6.):lead<0.?vec3(4.6,.10,.05):vec3(.12));
+  if(nose){float yl=bez(P.x,8.0,2.02,10.55,1.18);float led=max(abs(P.y-yl)-.030,max(8.55-P.x,P.x-10.25));float hz=max(abs(P.y-yl)-.075,max(8.4-P.x,P.x-10.4));c=mix(c,vec3(.012),eaa(hz));r=mix(r,.08,eaa(hz));em+=eaa(led)*(lead>0.?vec3(5.2,5.4,6.):lead<0.?vec3(1.7,.012,.01):vec3(.12));
    c*=1.-.65*lin(P.x-10.18-.10*az,.006)*step(P.y,1.5);} // coupler hatch seam
   c*=1.-.35*lin(P.y-1.02,.004);}
  else if(id==23||id==24){bool y=id==23;vec3 A=y?vec3(.93,.50,.022):vec3(.012,.26,.27),B=y?vec3(.045,.05,.06):vec3(.86,.80,.66),W=vec3(.80,.79,.75);
@@ -77,7 +77,7 @@ void paint(int id,vec3 P,vec3 N,inout vec3 c,inout float r,inout vec3 em,float l
   c=mix(c,vec3(.014,.016,.02),eaa(max(1.9-P.y,P.y-2.98)));if(P.y>1.9&&P.y<2.98)r=.09;
   c=mix(c,W,lin(P.y-1.02,.05));c=mix(c,vec3(.05,.055,.065),eaa(P.y-.86));c=mix(c,B,lin(P.y-1.80,.022));
   if(P.x>8.05){float m=rbox(vec2(P.z,P.y-2.32),vec2(1.42,1.02),.34);float q=eaa(m);c=mix(c,vec3(.012,.014,.018),q);r=mix(r,.07,q);c=mix(c,A,eaa(max(P.y-1.22,8.4-P.x))*0.);
-   vec2 e=vec2(az-1.02,P.y-1.56);float bar=rbox(e,vec2(.24,.045),.04),bar2=rbox(e-vec2(.19,.10),vec2(.05,.14),.045);float L=max(eaa(bar),eaa(bar2));em+=L*(lead>0.?vec3(5.,5.1,5.4):lead<0.?vec3(4.4,.09,.04):vec3(.14));
+   vec2 e=vec2(az-1.02,P.y-1.56);float bar=rbox(e,vec2(.24,.045),.04),bar2=rbox(e-vec2(.19,.10),vec2(.05,.14),.045);float L=max(eaa(bar),eaa(bar2));em+=L*(lead>0.?vec3(5.,5.1,5.4):lead<0.?vec3(1.7,.012,.01):vec3(.14));
    c=mix(c,vec3(.75),.9*lin(rbox(vec2(P.z,P.y-1.02),vec2(.5,.10),.1),.010));}
  }
  else if(id==25||id==26){bool rd=id==25;vec3 A=rd?vec3(.60,.028,.025):vec3(.20,.52,.40),W=vec3(.86,.79,.62);float ax=abs(P.x);
@@ -101,7 +101,7 @@ if(id==20){int st=int(vPbr.z*8.+.5);vec3 ip=saloon(kP,vCam,st,diffuseColor.rgb,v
 else if(id==30){if(vPbr.x>1.5)paint(int(vPbr.x+.5),kP,vON,diffuseColor.rgb,kR,kE,9.);vec4 t=texture2D(uAtlas,vSuv);diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb/max(t.a,.01),t.a);kR=vPbr.x>1.5?kR:vPbr.x;kE+=t.rgb*t.a*vPbr.z*mix(.5,1.2,uNight);}
 else if(id==31){vec2 w=vSuv;float k=vIB.z;vec2 uv=vec2((mod(k,2.)+w.x)*.5,1.-(floor(k*.5)+w.y)/16.);vec4 t=texture2D(uDest,uv);vec2 g=fract(w*vec2(110.,18.))-.5;float dt=mix(1.,smoothstep(.55,.2,length(g)),1.-smoothstep(.2,.6,fwidth(w.x)*110.));diffuseColor.rgb=vec3(.008);kE+=t.rgb*3.4*dt;kR=.2;}
 else if(id==32){float L=vIA.w;vec3 on=L>.5?vec3(6.,5.7,4.9):L<-.5?vec3(.35,.3,.28):vec3(.35,.33,.3);kE+=on*diffuseColor.rgb;kR=.1;}
-else if(id==34){kE+=vIA.w<-.5?vec3(4.5,.08,.03):vec3(.05,.0,.0);}
+else if(id==34){kE+=vIA.w<-.5?vec3(1.7,.012,.01):vec3(.05,.0,.0);}
 else if(id==33){float f=.75+.25*sin(uTime*11.+kP.z*7.)*sin(uTime*7.3+kP.x*9.);kE+=diffuseColor.rgb*f*3.;}
 else if(id>20){paint(id,kP,vON,diffuseColor.rgb,kR,kE,vIA.w);}
 if(uStyle>.5&&uStyle<1.5&&id>20&&id<30){float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.80,.76,.70),vec3(.93,.90,.85),sqrt(lm)),.55);kR=max(kR,.5);}}`;
