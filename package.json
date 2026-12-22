@@ -1,0 +1,1 @@
+{"name":"grand-central-clockwork","private":true,"type":"module","scripts":{"build":"node tools/build.mjs","serve":"npx http-server -p 8123 -c-1 ."},"dependencies":{"three":"0.180.0"},"devDependencies":{"esbuild":"0.25.0"}}
