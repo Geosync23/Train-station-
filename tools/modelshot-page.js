@@ -5,6 +5,7 @@ import { U } from '../src/kit.js';
 import { mockSim } from './modelshot-mock.js';
 import * as People from '../src/people.js';
 import * as Trains from '../src/trains.js';
+import { createSim } from '../src/sim/index.js'; window.createSim = createSim;
 window.THREE = THREE; window.U = U; window.mockSim = mockSim;
 const W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .95; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(r.domElement);
 const scene = window.scene = new THREE.Scene(); scene.background = new THREE.Color('#cfd6dc');

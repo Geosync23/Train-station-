@@ -35,12 +35,12 @@ export const HEAD_Y = 1.572;
 const headWarp = (q, d) => { const k = Math.max(0, -d[1]); q[0] *= 1 - .24 * k * k; if (d[2] < 0) q[2] *= 1 - .1 * k; q[2] += .012 * k; return q; };
 export function personNear() { const s = new Sk(), ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   // legs
-  for (const [m, a, b] of [[1, 7, 8], [-1, 9, 10]]) { const x = .082 * m; s.set(a, 3).loft([[.965, .066, .098, x, -.004], [.87, .082, .104, x, -.003], [.78, .083, .095, x, 0], [.62, .071, .078, x, .003], [.47, .056, .06, x, .004], [.44, .05, .052, x, .003]], 7, { open0: 1 });
+  for (const [m, a, b] of [[1, 7, 8], [-1, 9, 10]]) { const x = .082 * m; s.set(a, 3).loft([[.965, .066, .098, x, -.004], [.87, .077, .1, x, -.003], [.78, .083, .095, x, 0], [.62, .071, .078, x, .003], [.47, .056, .06, x, .004], [.44, .05, .052, x, .003]], 7, { open0: 1 });
     s.set(b, 3).loft([[.50, .05, .053, x, .005], [.46, .056, .059, x, .003], [.33, .057, .063, x, -.008], [.15, .047, .052, x, -.004], [.07, .054, .063, x, .002]], 7, { open0: 1, open1: 1 });
     s.set(b, 4).loft([[.1, .034, .042, x, -.012], [.06, .044, .092, x, .035], [.022, .049, .118, x, .05], [0, .047, .116, x, .05]], 8, { sq: .8, round: .02 }); }
   // pelvis, torso
   s.set(0, 3).loft([[.835, .06, .05, 0, -.008], [.88, .14, .088, 0, -.012], [.95, .153, .1, 0, -.006], [1.02, .142, .1]], 10, { round: .15, open1: 1 });
-  s.set(1, 2).loft([[.945, .164, .118, 0, -.003], [.99, .158, .112], [1.06, .148, .104, 0, .003], [1.18, .163, .113, 0, .006], [1.28, .182, .113, 0, .002], [1.335, .187, .1, 0, -.004], [1.372, .162, .085, 0, -.007], [1.402, .108, .073, 0, -.007], [1.43, .064, .061, 0, -.003]], 12, { open0: 1, round: 0 });
+  s.set(1, 2).loft([[.935, .174, .13, 0, -.002], [.99, .162, .118], [1.06, .148, .104, 0, .003], [1.18, .163, .113, 0, .006], [1.28, .182, .113, 0, .002], [1.335, .187, .1, 0, -.004], [1.372, .162, .085, 0, -.007], [1.402, .108, .073, 0, -.007], [1.43, .064, .061, 0, -.003]], 12, { open0: 1, round: 0 });
   s.set(1, 0).loft([[1.36, .056, .056, 0, -.004], [1.43, .049, .05, 0, -.001], [1.5, .05, .052, 0, .004]], 8, { open0: 1, open1: 1 });
   // arms
   for (const [m, a, b] of [[1, 3, 4], [-1, 5, 6]]) { const x = .2 * m; s.set(a, 2).loft([[1.362, .03, .044, x - .03 * m, -.004], [1.335, .047, .056, x - .013 * m, -.004], [1.26, .047, .053, x - .002 * m, -.002], [1.12, .041, .046, x, 0], [1.065, .036, .04, x, 0]], 7);
@@ -61,7 +61,7 @@ export function personNear() { const s = new Sk(), ss = (a, b, x) => { x = Math.
   // headphones
   for (const m of [1, -1]) s.set(2, 5, on(BIT.phones)).ell(m * .118, HEAD_Y - .005, 0, .022, .042, .038, 6, 3); { const g = new THREE.TorusGeometry(.126, .01, 3, 8, Math.PI); g.scale(1, 1.2, 1); g.translate(0, HEAD_Y, 0); s.set(2, 6, on(BIT.phones)).geoRaw(g); }
   // skirt / coat tails
-  s.set(11, 2, on(BIT.coat)).loft([[1.0, .163, .117, 0, -.002], [.9, .19, .146, 0, 0], [.76, .198, .158, 0, 0], [.6, .212, .176, 0, .004], [.53, .216, .182, 0, .006]], 12, { open0: 1, round: -.25 });
+  s.set(11, 2, on(BIT.coat)).loft([[1.0, .17, .126, 0, -.002], [.9, .2, .16, 0, 0], [.76, .206, .168, 0, 0], [.6, .212, .176, 0, .004], [.53, .216, .182, 0, .006]], 12, { open0: 1, round: -.25 });
   // backpack
   s.set(1, 5, on(BIT.backpack)).box(0, 1.17, -.175, .27, .38, .15, { b: .045 }); s.set(1, 5, on(BIT.backpack), .8).box(0, 1.1, -.265, .2, .17, .05, { b: .02 }); for (const m of [1, -1]) s.set(1, 15, on(BIT.backpack)).box(m * .098, 1.24, .108, .034, .26, .012, { rx: .06 }), s.box(m * .098, 1.395, .0, .034, .014, .2, { rx: .1 });
   // bag on the left hip + strap
@@ -78,7 +78,7 @@ export function personNear() { const s = new Sk(), ss = (a, b, x) => { x = Math.
   { const g = new THREE.CylinderGeometry(.034, .012, .58, 7); g.translate(HL[0], HL[1] - .3, .03); s.set(4, 5, on(BIT.umbrella)).geoRaw(g); const h = new THREE.TorusGeometry(.03, .008, 4, 7, Math.PI); h.translate(HL[0] - .03, HL[1] + .03, .03); s.set(4, 15, on(BIT.umbrella)).geoRaw(h); }
   { const g = new THREE.SphereGeometry(.56, 8, 3, 0, Math.PI * 2, 0, 1.0); g.translate(0, 1.55, .06); s.set(1, 5, on(BIT.umbrellaOpen)).geoRaw(g); const c = new THREE.CylinderGeometry(.008, .008, 1.1, 5); c.translate(.12, 1.55, .12); s.set(1, 8, on(BIT.umbrellaOpen)).geoRaw(c); }
   // blanket for beds (person space, will be rotated with the root)
-  s.set(13, 5, on(BIT.blanket)).loft([[1.27, .29, .13, 0, .05], [1.24, .34, .17, 0, .04], [.9, .35, .19, 0, .04], [.45, .345, .17, 0, .04], [.02, .335, .16, 0, .04], [-.04, .3, .12, 0, .04]], 14, { sq: .55, round: .1 }); s.set(13, 7, on(BIT.blanket)).loft([[1.3, .3, .135, 0, .05], [1.27, .345, .178, 0, .045], [1.15, .352, .185, 0, .04], [1.13, .34, .17, 0, .04]], 14, { sq: .55, round: .1 });
+  s.set(13, 5, on(BIT.blanket)).loft([[1.27, .29, .11, 0, .02], [1.24, .33, .135, 0, .02], [.95, .345, .135, 0, .015], [.6, .335, .112, 0, .005], [.25, .33, .108, 0, 0], [.08, .325, .15, 0, .03], [-.03, .31, .15, 0, .03], [-.06, .28, .1, 0, 0]], 14, { sq: .55, round: .1 }); s.set(13, 7, on(BIT.blanket)).loft([[1.3, .3, .115, 0, .02], [1.27, .34, .143, 0, .02], [1.12, .35, .146, 0, .018], [1.1, .34, .13, 0, .018]], 14, { sq: .55, round: .1 });
   return s.build(); }
 export function personFar() { const s = new Sk();
   for (const [m, a, b] of [[1, 7, 8], [-1, 9, 10]]) { const x = .082 * m; s.set(a, 3).loft([[.92, .08, .09, x], [.45, .056, .06, x]], 4, { open0: 1, open1: 1 }); s.set(b, 3).loft([[.49, .056, .06, x], [.05, .05, .056, x]], 4, { open0: 1, open1: 1 }); s.set(b, 4).box(x, .035, .045, .09, .07, .22); }
@@ -89,5 +89,10 @@ export function personFar() { const s = new Sk();
   s.set(11, 2, on(BIT.coat)).loft([[1.0, .16, .115], [.55, .21, .175]], 6, { open0: 1, round: 0 });
   s.set(1, 5, on(BIT.backpack)).box(0, 1.17, -.18, .27, .38, .16); s.set(12, 5, on(BIT.suitcase)).box(0, .37, 0, .4, .58, .23); s.set(12, 8, on(BIT.suitcase)).box(0, .8, -.07, .18, .3, .012); s.set(0, 5, on(BIT.bag)).box(.225, .86, .03, .08, .2, .27);
   { const g = new THREE.SphereGeometry(.56, 6, 2, 0, Math.PI * 2, 0, 1.0); g.translate(0, 1.55, .06); s.set(1, 5, on(BIT.umbrellaOpen)).geoRaw(g); }
-  s.set(13, 5, on(BIT.blanket)).box(0, .62, .04, .68, 1.3, .34);
+  s.set(13, 5, on(BIT.blanket)).box(0, .62, .01, .66, 1.3, .26);
   return s.build(); }
+// ~100 triangles: the crowd seen from the roof
+export function personTiny() { const s = new Sk(), O = { open0: 1, open1: 1 }; for (const [m, a, b] of [[1, 7, 8], [-1, 9, 10]]) { const x = .082 * m; s.set(a, 3).loft([[.92, .09, .1, x], [.46, .06, .065, x]], 3, O); s.set(b, 3).loft([[.49, .06, .065, x], [0, .055, .08, x, .02]], 3, O); }
+  s.set(1, 2).loft([[.86, .155, .112], [1.3, .19, .118], [1.41, .09, .07]], 5, { open0: 1, round: .1 }); for (const [m, a] of [[1, 3], [-1, 5]]) s.set(a, 2).loft([[1.37, .05, .055, .2 * m], [.8, .04, .045, .2 * m]], 3, O);
+  s.set(2, 0).ell(0, HEAD_Y - .01, .012, .1, .145, .118, 5, 3); s.set(2, 1, off(BIT.bald)).ell(0, HEAD_Y + .04, -.03, .115, .125, .12, 5, 2); s.set(2, 5, on(BIT.hat)).loft([[HEAD_Y + .065, .165, .18], [HEAD_Y + .17, .1, .115]], 5, { open0: 1 }); s.set(2, 13, on(BIT.uniform)).loft([[HEAD_Y + .07, .13, .15], [HEAD_Y + .16, .13, .14]], 5, { open0: 1 }); s.set(11, 2, on(BIT.coat)).loft([[1.0, .16, .115], [.55, .21, .175]], 5, O); s.set(12, 5, on(BIT.suitcase)).box(0, .37, 0, .4, .58, .23); s.set(1, 5, on(BIT.backpack)).box(0, 1.17, -.18, .27, .38, .16);
+  { const g = new THREE.SphereGeometry(.56, 5, 1, 0, Math.PI * 2, 0, 1.0); g.translate(0, 1.55, .06); s.set(1, 5, on(BIT.umbrellaOpen)).geoRaw(g); } s.set(13, 5, on(BIT.blanket)).box(0, .62, .01, .66, 1.3, .26); return s.build(); }

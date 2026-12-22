@@ -11,6 +11,7 @@ import { systems } from './works/systems.js';
 export { Dispatch } from './works/dispatch.js';
 export const TABS = [['flow', 'Flow', flow], ['day', 'Day', ring], ['year', 'Year', year], ['money', 'Money', money], ['trains', 'Trains', strings], ['people', 'People', people], ['staff', 'Staff and shops', staff], ['systems', 'How it works', systems]];
 const FRAME = 100; // ms between redraws: at most ten a second
+const BURST = 32; // and about thirty for the 0.9 s in which the People dots regroup
 
 export class Works {
   constructor(rootEl, sim, hooks = {}) {
@@ -29,5 +30,5 @@ export class Works {
   view(i) { if (!TABS[i]) return null; if (!this.views[i]) { const pane = this.pager.children[i]; this.views[i] = TABS[i][2]({ sim: this.sim, hooks: this.hooks, pane }); } return this.views[i]; }
   mark(i) { const old = this.cur; this.cur = i; [...this.tabs.children].forEach((b, n) => b.setAttribute('aria-selected', n == i)); const b = this.tabs.children[i]; this.tabs.scrollTo({ left: b.offsetLeft - this.tabs.offsetLeft - (this.tabs.clientWidth - b.offsetWidth) / 2, behavior: 'auto' }); this.views.forEach((v, n) => { if (Math.abs(n - i) > 1) v?.hide?.(); }); this.last = 0; this.update(performance.now()); }
   // only the picture you are looking at is redrawn (plus the one sliding in under your finger)
-  update(now) { if (!this.isOpen || now - this.last < FRAME && now >= this.last) return; const dt = Math.min(.5, (now - (this.last || now)) / 1000); this.last = now; const w = this.pager.clientWidth; if (!w) return; const f = this.pager.scrollLeft / w, a = Math.floor(f + .02), b = Math.ceil(f - .02); for (let i = a; i <= b; i++) { const v = this.view(i); if (v) attempt(() => (v.draw(now, dt), 1)); } }
+  update(now) { if (!this.isOpen || now >= this.last && now - this.last < (this.views[this.cur]?.moving?.(now) ? BURST : FRAME)) return; const dt = Math.min(.5, (now - (this.last || now)) / 1000); this.last = now; const w = this.pager.clientWidth; if (!w) return; const f = this.pager.scrollLeft / w, a = Math.floor(f + .02), b = Math.ceil(f - .02); for (let i = a; i <= b; i++) { const v = this.view(i); if (v) attempt(() => (v.draw(now, dt), 1)); } }
 }

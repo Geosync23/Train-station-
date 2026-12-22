@@ -1,6 +1,6 @@
-// THE CROWD. Two instanced draw calls (near / far detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader.
+// THE CROWD. Three instanced draw calls (near / far / tiny detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader.
 import * as THREE from 'three';
-import { personNear, personFar, BIT } from './people/geo.js';
+import { personNear, personFar, personTiny, BIT } from './people/geo.js';
 import { personMaterials } from './people/shader.js';
 import { carPose, beyondPortal } from './trains/pose.js';
 import { plans, CAR_FLOOR } from './carplans.js';
@@ -34,7 +34,7 @@ function target(pose, S, seatH, ph, v, t, q, s, bits, bed) { T.fill(0); T[12] = 
   else if (S) { legsSit(s, seatH); T[8] = -.12 + .02 * Math.sin(slow); T[4] = T[5] = .42; T[6] = T[7] = .75; T[10] = .06 + .05 * Math.sin(slow * .7); T[11] = .5 * Math.sin(slow * .31) * Math.sin(slow * .13); if (q > .62 && seatH < .6 && s > .85) { T[0] = 1.72; T[2] = 1.35; } }
   else { const w = Math.sin(slow * .6); T[0] = .03 * w; T[1] = -.03 * w; T[9] = .06 * w; T[11] = .55 * Math.sin(slow * .37) * Math.sin(slow * .17 + 2 * q); T[10] = .03; T[4] = .05 + .04 * w; T[5] = .05 - .04 * w; T[6] = T[7] = .2; T[8] = .01 * w; if (q < .22 && pose == 'stand' && !(bits & 6276)) { T[4] = .42; T[5] = .5; T[6] = T[7] = 1.42; T[12] = -.2; T[13] = -.19; } }
   switch (pose) {
-    case 'sleep': if (bed) { T.fill(0); T[14] = -PI / 2; T[12] = T[13] = .04; T[15] = 0; T[0] = .12; T[2] = .22; T[11] = q > .5 ? .5 : -.4; T[4] = .15; T[6] = .4; } else { T[8] = -.2; T[10] = .34 + .03 * Math.sin(t * 1.4 + q * 9); T[11] = q > .5 ? .45 : -.45; T[9] = q > .5 ? .05 : -.05; T[4] = T[5] = .5; T[6] = T[7] = .95; } break;
+    case 'sleep': if (bed) { T.fill(0); T[14] = -PI / 2; T[12] = T[13] = .04; T[15] = 0; T[0] = .1; T[2] = .18; T[11] = q > .5 ? .5 : -.4; T[4] = T[5] = T[6] = T[7] = 0; } else { T[8] = -.2; T[10] = .34 + .03 * Math.sin(t * 1.4 + q * 9); T[11] = q > .5 ? .45 : -.45; T[9] = q > .5 ? .05 : -.05; T[4] = T[5] = .5; T[6] = T[7] = .95; } break;
     case 'lean': T[8] = -.09; T[0] = .16; T[1] = .5; T[3] = 1.0; T[4] = T[5] = .5; T[4] = .42; T[5] = .5; T[6] = T[7] = 1.42; T[12] = -.2; T[13] = -.19; T[15] = .012; break;
     case 'type': { const k = Math.sin(t * 9 + q * 9) * .05, k2 = Math.sin(t * 7.3 + q * 5) * .05; T[4] = .55 + k; T[5] = .55 + k2; T[6] = 1.05 - k; T[7] = 1.05 - k2; T[10] = .22; T[11] *= .3; T[8] = S ? .06 : .05; break; }
     case 'phone': T[5] = .62; T[7] = 1.62; T[10] = .38; T[11] = -.06; T[9] = 0; T[13] = -.02; if (q > .5 && !S) { T[4] = .55; T[6] = 1.6; } break;
@@ -57,13 +57,13 @@ for (const b of [...L.benches, ...L.tables]) for (const s of b.seats) for (const
 for (const f of L.facilities) for (const s of f.seats || []) seatHash.add(sk(s.x, s.z));
 const SEATED = { seat: .45, diner: .45, stool: .74, roomseat: .45, driver: .5, wc: .42 };
 export class Crowd {
-  constructor(scene, max = 3200) { const mats = this.mats = personMaterials(); this.max = max; this.near = new Layer(personNear(), mats, Math.min(max, 420)); this.far = new Layer(personFar(), mats, max); this.group = new THREE.Group(); this.group.name = 'crowd'; this.group.add(this.near.mesh, this.far.mesh); scene.add(this.group);
+  constructor(scene, max = 3200) { const mats = this.mats = personMaterials(); this.max = max; this.near = new Layer(personNear(), mats, Math.min(max, 420)); this.far = new Layer(personFar(), mats, max); this.tiny = new Layer(personTiny(), mats, max); this.group = new THREE.Group(); this.group.name = 'crowd'; this.group.add(this.near.mesh, this.far.mesh, this.tiny.mesh); this.frame = 0; scene.add(this.group);
     this.joints = new Float32Array(max * NJ); this.phase = new Float32Array(max); this.age = new Float32Array(max); this.last = new Int8Array(max).fill(-1); this.lx = new Float32Array(max); this.lz = new Float32Array(max); this.key = new Float64Array(max).fill(-1); this.look = new Float64Array(max * 10); this.sit = new Float32Array(max); this.bed = new Uint8Array(max);
-    this.wx = new Float32Array(max); this.wy = new Float32Array(max); this.wz = new Float32Array(max); this.wr = new Float32Array(max); this.drawn = new Uint32Array(max); this.nDrawn = 0; this.t = 0; this.vp = new THREE.Matrix4(); this.pl = new Float32Array(24); this.nearPx = 100; this.stats = { near: 0, far: 0 }; }
+    this.wx = new Float32Array(max); this.wy = new Float32Array(max); this.wz = new Float32Array(max); this.wr = new Float32Array(max); this.drawn = new Uint32Array(max); this.nDrawn = 0; this.t = 0; this.vp = new THREE.Matrix4(); this.pl = new Float32Array(24); this.nearPx = 100; this.farPx = 42; this.stats = { near: 0, far: 0 }; }
   // colour the crowd by any quantity: fn(agentIndex) → 0xRRGGBB, or -1 to dim. null restores clothes. Sampled 5x a second.
   setLens(fn) { this.lens = fn || null; this.lensAge = 1; }
   _names(sim) { if (this._ps === sim.POSE) return this._nm; this._ps = sim.POSE; const p = sim.POSE; return this._nm = !p ? POSES : Array.isArray(p) ? p.slice() : (() => { const o = []; for (const k in p) if (typeof p[k] == 'number') o[p[k]] = k; else o[+k] = p[k]; return o; })(); }
-  update(sim, alpha, dt, camera, focus) { const A = sim.agents, N = Math.min(A.n, this.max), names = this._names(sim), nr = this.near, fr = this.far, J = this.joints; dt = Math.min(.1, dt); this.t += dt; const t = this.t; nr.n = fr.n = 0; this.nDrawn = 0;
+  update(sim, alpha, dt, camera, focus) { const A = sim.agents, N = Math.min(A.n, this.max), names = this._names(sim), nr = this.near, fr = this.far, ty = this.tiny, farPx = this.farPx, frame = ++this.frame, J = this.joints; dt = Math.min(.1, dt); this.t += dt; const t = this.t; nr.n = fr.n = ty.n = 0; this.nDrawn = 0;
     const lens = this.lens; let lensNow = false; if (lens) { this.lensCol ||= new Int32Array(this.max).fill(-2); this.lensAge += dt; if (this.lensAge > .2) { this.lensAge = 0; lensNow = true; } }
     const fid = focus == null ? null : typeof focus == 'object' ? (focus.mode === null ? null : focus.trainId ?? focus.id ?? null) : focus; let fslot = -1, poses = null, train = null;
     if (fid != null && sim.trainSlots) { for (let i = 0; i < sim.trainSlots.length; i++) { const tr = sim.trainSlots[i]; if (tr && tr.id === fid) { fslot = i; train = tr; break; } } if (train) poses = train.cars.map(c => carPose(c, alpha)); }
@@ -84,16 +84,16 @@ export class Crowd {
       const fresh = this.last[i] < 0; if (pi !== this.last[i]) { this.last[i] = pi; this.age[i] = fresh ? 9 : 0; this._seat(i, pose, kind, lx, lz, ly); } else this.age[i] += dt;
       const S = this.sit[i] > 0 && pose != 'walk' && pose != 'run' && pose != 'stand' && pose != 'lean', bed = this.bed[i] && pose == 'sleep', q = (A.look[i] % 997) / 997; let bits = LK[lo + 8]; if (pose == 'phone') bits |= BIT.phone; else if (pose == 'read') bits |= BIT.book; else if (pose == 'eat' && !(bits & BIT.cup)) bits |= BIT.food; if (bed) { bits |= BIT.blanket; bits &= ~(1 | 2 | 4 | 8 | 32 | 64 | 128 | 2048 | 4096 | BIT.beanie); } if (S && tr >= 0) bits &= ~(1 | 2 | 4 | 8 | 2048 | BIT.beanie); if (pose == 'eat' || pose == 'type' || pose == 'play' || pose == 'read') { if (pose != 'eat') bits &= ~128; bits &= ~4096; }
       if (bits & BIT.umbrella && rain && tr < 0 && (x < L.HALL.x0 || x > L.SHED.x1)) bits = bits & ~BIT.umbrella | BIT.umbrellaOpen;
-      target(pose, S, this.sit[i], this.phase[i], v, t, q, s, bits, bed);
-      const jo = i * NJ, age = this.age[i], kk = age > .55 ? 1 : 1 - Math.exp(-dt * (7 + 60 * age * age)); if (kk >= 1) for (let m = 0; m < NJ; m++) J[jo + m] = T[m]; else for (let m = 0; m < NJ; m++) J[jo + m] += (T[m] - J[jo + m]) * kk;
       // LOD by pixel height
-      const d = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2), px = persp ? ky / Math.max(.1, d) : ky, Y = px > minK && nr.n < nr.max ? nr : fr, n = Y.n++, o = n * 4;
-      let ox = x, oz = z, oy = y; if (S) { ox -= Math.sin(ry) * .1; oz -= Math.cos(ry) * .1; } if (bed) { oy = y - .86 * s + .1 * g; }
-      Y.pos[o] = ox; Y.pos[o + 1] = oy; Y.pos[o + 2] = oz; Y.pos[o + 3] = ry; const mi = Y.misc; mi[o] = s; mi[o + 1] = g; const tl = pose == 'walk' || pose == 'run' ? 1 : 0; mi[o + 2] = tl ? Math.min(1, age * 4 + (fresh ? 1 : 0)) : Math.max(0, 1 - age * 4); mi[o + 3] = S ? .35 : 0;
+      const d = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2), px = persp ? ky / Math.max(.1, d) : ky, Y = px > minK && nr.n < nr.max ? nr : px > farPx ? fr : ty, n = Y.n++, o = n * 4;
+      const jo = i * NJ, age = this.age[i]; // far-off people who are not walking refresh their pose every 8th frame
+      if (Y !== ty || age < .6 || pose == 'walk' || pose == 'run' || !(i + frame & 7)) { target(pose, S, this.sit[i], this.phase[i], v, t, q, s, bits, bed); const kk = age > .55 ? 1 : 1 - Math.exp(-dt * (7 + 60 * age * age)); if (kk >= 1) for (let m = 0; m < NJ; m++) J[jo + m] = T[m]; else for (let m = 0; m < NJ; m++) J[jo + m] += (T[m] - J[jo + m]) * kk; }
+      let ox = x, oz = z, oy = y; if (S) { ox -= Math.sin(ry) * .1; oz -= Math.cos(ry) * .1; } if (bed) { oy = y + .11 * g; }
+      Y.pos[o] = ox; Y.pos[o + 1] = oy; Y.pos[o + 2] = oz; Y.pos[o + 3] = ry; const mi = Y.misc; mi[o] = s; mi[o + 1] = tr >= 0 ? g + 10 : g; const tl = pose == 'walk' || pose == 'run' ? 1 : 0; mi[o + 2] = tl ? Math.min(1, age * 4 + (fresh ? 1 : 0)) : Math.max(0, 1 - age * 4); mi[o + 3] = S ? .35 : 0;
       const c1 = Y.c1, c2 = Y.c2; c1[o] = LK[lo + 2]; c1[o + 1] = LK[lo + 3]; c1[o + 2] = LK[lo + 4]; c1[o + 3] = LK[lo + 5]; c2[o] = LK[lo + 6]; c2[o + 1] = LK[lo + 7]; c2[o + 2] = bits; c2[o + 3] = LK[lo + 9] + (pose == 'sleep' ? .5 : 0);
       if (lens) { const LC = this.lensCol; if (lensNow || fresh || LC[i] === -2) LC[i] = lens(i); c1[o] = LC[i] < 0 ? 0x565b63 : LC[i]; c2[o + 3] = -1; }
       const jj = Y.j, jn = n * NJ; for (let m = 0; m < NJ; m++) jj[jn + m] = J[jo + m] * I16; this.drawn[this.nDrawn++] = i; }
-    this.stats.near = nr.n; this.stats.far = fr.n; nr.flush(); fr.flush(); }
+    this.stats.near = nr.n; this.stats.far = fr.n; this.stats.tiny = ty.n; nr.flush(); fr.flush(); ty.flush(); }
   // is this agent on something to sit on? decides whether reading/typing/eating is done seated, and how high the seat is
   _seat(i, pose, kind, x, z, y) { this.bed[i] = 0; if (pose == 'walk' || pose == 'stand' || pose == 'lean' || pose == 'run') { this.sit[i] = 0; return; }
     if (kind) { if (pose == 'sleep' && y > .25) { this.bed[i] = 1; this.sit[i] = 0; return; } let h = 0; for (const s of plans[kind].spots) if (SEATED[s.type] && Math.abs(s.x - x) < .3 && Math.abs(s.z - z) < .3) { h = SEATED[s.type]; break; } this.sit[i] = h || (pose == 'sit' || pose == 'sleep' ? .45 : 0); return; }

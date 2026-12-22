@@ -88,3 +88,12 @@ export const solids = [
 export const posts = {
   security: [[-52, -14], [-14, -36], [-14, 20], [-90, 0]], gateline: platforms.map(p => [-7.5, p.z + 4]), dispatcher: platforms.map(p => [12, p.z + 2.8]), cleanerHome: [-15, -40],
 };
+// CAR PARKS. Two pay-and-display lots either side of the forecourt (s=-1 north, s=+1 south). Floor y=FLOOR. One-way loop:
+// street (x=-128.6 driving toward the lot, x=-123.4 leaving) -> entry lane z=s*69 through the barrier at x=-107 -> aisle (x=aisle) -> bay; out: reverse into aisle -> end lane z=s*114 -> exit barrier x=-107 -> street.
+export const parking = { streetIn: -128.6, streetOut: -123.4, streetEnd: 430, gateX: -107, lots: [], bays: [] };
+for (const s of [-1, 1]) {
+  const lot = { id: s < 0 ? 'P2' : 'P1', name: s < 0 ? 'Car park north' : 'Car park south', s, x0: -106, x1: -68, z0: s < 0 ? -118 : 64, z1: s < 0 ? -64 : 118, entryZ: s * 69, exitZ: s * 114, aisles: [-98, -82] }; parking.lots.push(lot);
+  for (const [cx, aisle, face] of [[-103.5, -98, Math.PI], [-92.5, -98, 0], [-87.5, -82, Math.PI], [-76.5, -82, 0]]) for (let i = 0; i < 13; i++) parking.bays.push({ id: `bay${parking.bays.length}`, lot: lot.id, x: cx, z: s * (76 + i * 2.75), h: face, aisle, ev: cx == -76.5 && i < 5, disabled: cx == -87.5 && i < 2 }); // h = heading of a car parked nose-in (rotation.y, front local +x)
+  for (const x of [-92, -84]) add({ id: `meter${s < 0 ? 'N' : 'S'}${x == -92 ? 1 : 2}`, type: 'parkmeter', name: `Parking meter ${lot.id}`, x, z: s * 62.4, ry: s > 0 ? 0 : Math.PI, w: .8, d: .8, face: [0, s], qdir: [0, s], foot: [x - .4, s * 62.4 - .4, x + .4, s * 62.4 + .4], serve: [{ x, z: s * 63.6 }] });
+}
+parking.dropoff = [-14, -8, -2, 4].map((o, i) => ({ id: `drop${i}`, x: -110.8, z: o + 40, h: -Math.PI / 2 })); // kiss-and-ride along the forecourt kerb, z 26..44

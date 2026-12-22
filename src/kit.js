@@ -17,7 +17,7 @@ void pattern(int id,vec3 P,vec3 N,inout vec3 c,inout float r,inout vec3 em,float
  else if(id==5){c*=.9+.12*vn(q*.7)+.06*vn(q*9.)*near;}
  else if(id==6){float s=vn(q*26.);float s2=h21(floor(q*22.));c*=mix(1.,.93+.14*s2,near);c=mix(c,vec3(.72,.42,.28),step(.965,s2)*.5*near);c=mix(c,vec3(.12,.16,.2),step(.94,h21(floor(q*17.)+9.))*.4*near);vec2 t=q/3.;float l=gridL(t,.004);c=mix(c,vec3(.62,.44,.2),l*.8);r*=.8+.4*s;}
  else if(id==7){vec2 t=q/vec2(.45,.36);t.x+=.5*mod(floor(t.y),2.);float k=h21(floor(t));c*=mix(1.,.78+.34*k,near);c*=1.-.35*gridL(t,.05);}
- else if(id==8){float n=vn(q*.06)*.5+vn(q*.35)*.3+vn(q*2.3)*.2;c*=.72+.56*n;c=mix(c,c*vec3(1.25,1.12,.6),smoothstep(.45,.8,vn(q*.03+4.)));}
+ else if(id==8){float n=vn(q*.06)*.5+vn(q*.35)*.3+vn(q*2.3)*.2;c*=.72+.56*n;c=mix(c,c*vec3(1.1,1.03,.78),smoothstep(.45,.8,vn(q*.03+4.)));}
  else if(id==9){c*=.86+.18*vn(q*.8)+.1*h21(floor(q*14.))*near;}
  else if(id==10){c*=mix(1.,.9+.2*h21(floor(q*46.)),near*step(fw,.05));}
  else if(id==11){vec2 cell=vec2(2.4,3.1);vec2 t=q/cell;vec2 f=fract(t);vec2 aa=fwidth(t)+1e-4;float w=an.y>.6?0.:smoothstep(.2-aa.x,.2+aa.x,f.x)*(1.-smoothstep(.8-aa.x,.8+aa.x,f.x))*smoothstep(.18-aa.y,.18+aa.y,f.y)*(1.-smoothstep(.8-aa.y,.8+aa.y,f.y));float k=h21(floor(t)+floor(P.xz*.01));float ledge=an.y>.6?0.:(1.-smoothstep(.0,.05+aa.y,abs(f.y-.14)));c*=1.+.12*ledge;vec3 glass=vec3(.16,.21,.26)*(.7+.6*k);c=mix(c,glass,w);r=mix(r,.12,w);float on=step(.52,h21(floor(t)*1.7+3.1+floor(P.x*.02)));em+=w*on*vec3(1.,.66,.32)*(.6+.9*k)*night;}

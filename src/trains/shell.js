@@ -73,18 +73,19 @@ export function carEnd(b, o, x, sg) {
   rim.to(b, tg(o.endMat || o.paint, 61));
   const face = (prof, k, X, dir, mt, hole) => { const s = new THREE.Shape(prof.map(p => new THREE.Vector2(...sc(p, k)))); if (hole) s.holes.push(new THREE.Path([[-.44, 1.06], [-.44, 3.05], [.44, 3.05], [.44, 1.06]].map(p => new THREE.Vector2(...p)))); const g = new THREE.ShapeGeometry(s), P = new Patch(), q = g.attributes.position, ix = g.index.array; for (let i = 0; i < q.count; i++) P.v(X, q.getY(i), q.getX(i), dir, 0, 0); for (let i = 0; i < ix.length; i += 3) P.tri(ix[i], ix[i + 1], ix[i + 2]); P.to(b, mt); };
   face(full, .965, x + sg * .05, sg, tg(m('#1b1e24', { r: .75 }), 61), cut); if (cut) face(both(inner.pts), 1, x - sg * .06, -sg, tg(o.lining, 61), true);
-  if (o.noBellows) return; const rub = tg(m('#17181b', { r: .9 }), 61), n = lo ? 1 : 4, w = .28 / n;
+  if (o.noBellows) return; const rub = tg(m('#1f2125', { r: .9 }), 63), n = lo ? 1 : 4, w = .28 / n;
   for (let i = 0; i < n; i++) { const X = x + sg * (.05 + w * (i + .5)), k = lo ? 1 : i % 2 ? 1 : .94; if (cut) { for (const z of [-.56, .56]) b.box(rub, X, 2.03, z * k, w, 2.2 * k, .14); b.box(rub, X, 3.12, 0, w, .1, 1.2 * k); } else b.box(rub, X, 2.05, 0, w, 2.26 * k, 1.26 * k); }
   if (cut) b.box(m('#6d7075', { r: .4, m: .6 }), x + sg * .18, 1.03, 0, .36, .04, .9);
 }
 // sculpted surface: f(u, p) with p = {z,y,s (arc fraction from the bottom)} → [x,y,z>=0]; mirrored to both sides
 export function loft(b, mt, o, f, nu, sub = 2, glass) {
   const H = [], pts = o.outer.pts, acc = [0]; for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const L = acc[acc.length - 1];
+  for (const k of [0, .5]) H.push({ z: pts[0][0], y: pts[0][1], s: 0, belly: k }); // close the underside
   for (let i = 0; i < pts.length - 1; i++) { const n = acc[i + 1] - acc[i] < .22 ? 1 : sub; for (let k = 0; k < n; k++) { const t = k / n; H.push({ z: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t, s: (acc[i] + (acc[i + 1] - acc[i]) * t) / L }); } } H.push({ z: 0, y: pts[pts.length - 1][1], s: 1 });
   const row = [...H.map(p => ({ ...p, side: 1 })), ...H.slice(0, -1).reverse().map(p => ({ ...p, side: -1 }))], nv = row.length, W = [], N = [];
-  for (let i = 0; i <= nu; i++) for (let j = 0; j < nv; j++) { const q = f(i / nu, row[j]); W.push([q[0], q[1], q[2] * row[j].side]); }
-  const D = new THREE.Vector3(); for (let i = 0; i <= nu; i++) for (let j = 0; j < nv; j++) { D.set(0, 0, 0); const p = W[i * nv + j]; for (const dj of [1, -1]) for (const di of [1, -1]) { const j2 = j + dj, i2 = i + di; if (j2 < 0 || j2 >= nv || i2 < 0 || i2 > nu) continue; const q = W[i * nv + j2], r = W[i2 * nv + j]; B.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); C.set(r[0] - p[0], r[1] - p[1], r[2] - p[2]); B.cross(C); if (di * dj < 0) B.negate(); D.add(B); } if (D.lengthSq() < 1e-16) D.set(o.fx || 1, 0, 0); D.normalize(); N.push([D.x, D.y, D.z]); }
-  const s = N[nv * 1 + (nv >> 1)][1] < 0 ? -1 : 1;
+  for (let i = 0; i <= nu; i++) for (let j = 0; j < nv; j++) { const q = f(i / nu, row[j]); W.push([q[0], q[1], q[2] * row[j].side * (row[j].belly ?? 1)]); }
+  const D = new THREE.Vector3(); for (let i = 0; i <= nu; i++) for (let j = 0; j < nv; j++) { D.set(0, 0, 0); const p = W[i * nv + j]; for (const dj of [1, -1]) for (const di of [1, -1]) { const j2 = j + dj, i2 = i + di; if (j2 < 0 || j2 >= nv || i2 < 0 || i2 > nu) continue; const q = W[i * nv + j2], r = W[i2 * nv + j]; B.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); C.set(r[0] - p[0], r[1] - p[1], r[2] - p[2]); B.cross(C); if (di * dj < 0) B.negate(); D.add(B); } const pole = D.lengthSq() < 1e-14; D.normalize(); N.push(pole ? null : [D.x, D.y, D.z]); }
+  const s = N[nv * 1 + (nv >> 1)][1] < 0 ? -1 : 1; for (let i = 0; i < N.length; i++) N[i] ||= [s * (o.fx || 1), 0, 0];
   const G = inset => { const P = new Patch(), k = s * (inset > .05 ? -1 : 1); for (let i = 0; i < W.length; i++) { const n = N[i], w = W[i]; P.v(w[0] - n[0] * s * inset, w[1] - n[1] * s * inset, w[2] - n[2] * s * inset, n[0] * k, n[1] * k, n[2] * k); } for (let i = 0; i < nu; i++) for (let j = 0; j < nv - 1; j++) { const a = i * nv + j; if (inset > .05 && Math.abs(P.p[(a + nv) * 3]) > (o.innerMax ?? 99)) continue; P.quad(a, a + 1, a + nv + 1, a + nv); } return P; };
   G(0).to(b, { ...mt, t: o.cut ? 61 : 0 }); if (o.cut) { G(.07).to(b, { ...o.lining, t: 61 }); if (glass) G(.02).to(b, { ...mt, g: 1, a: .3, t: 0 }); }
 }

@@ -31,23 +31,23 @@ float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min
 float bez(float x,float x0,float y0,float x1,float y1){float t=clamp((x-x0)/(x1-x0),0.,1.);return mix(y0,y1,t*t*(3.-2.*t));}
 // ---- what you see through a window. style 1 airline seats 2 cafe 3 sleeper curtains 4 machinery 5 vestibule 6 dining 7 bays 8 cab
 vec3 saloon(vec3 P,vec3 cam,int st,vec3 cloth,float load,float seed,float night){
- vec3 D=normalize(P-cam);float s=sign(P.z);vec3 warm=vec3(1.,.78,.52);float Y0=1.05,Y1=3.32;float lit=mix(.42,1.25,night);
+ vec3 D=normalize(P-cam);float s=sign(P.z);vec3 warm=vec3(1.,.78,.52);float Y0=1.05,Y1=3.32;float lit=mix(.42,2.1,night);
  float tb=(-s*1.36-P.z)/D.z;vec3 H=P+D*tb;vec3 c;
  float tf=(Y0-P.y)/min(D.y,-1e-4),tc=(Y1-P.y)/max(D.y,1e-4);
  float tw=tb;int hit=0;if(D.y<0.&&tf<tw){tw=tf;hit=1;}if(D.y>0.&&tc<tw){tw=tc;hit=2;}H=P+D*tw;
  if(hit==1)c=mix(cloth*.35,vec3(.16,.12,.1),.4)*(.7+.3*smoothstep(1.4,.2,abs(H.z)));
  else if(hit==2){float strip=lin(abs(H.z)-.62,.07);c=vec3(.62,.58,.52)*.8+strip*vec3(2.6,2.1,1.5);}
- else{float wx=abs(fract(H.x/1.9)-.5);float win=smoothstep(.40,.36,wx)*smoothstep(1.92,1.98,H.y)*smoothstep(2.86,2.8,H.y);c=mix(vec3(.62,.54,.44)*(.55+.2*H.y/3.),mix(vec3(.75,.85,.95),vec3(.02,.03,.06),night)*1.3/lit,win);}
+ else{float wx=abs(fract(H.x/1.9)-.5);float win=smoothstep(.40,.36,wx)*smoothstep(1.92,1.98,H.y)*smoothstep(2.86,2.8,H.y);c=mix(vec3(.62,.54,.44)*(.55+.2*H.y/3.),mix(vec3(.42,.48,.52),vec3(.02,.03,.06),night)*1.1/lit,win);}
  c*=.55+.45*smoothstep(1.0,3.2,H.y);
  if(st==3){float cu=abs(fract(P.x/2.4+.5)-.5)*2.;float fold=.75+.25*sin(P.x*46.);float open=.35+.35*hh(vec2(floor(P.x/2.4+.5),seed*9.));if(cu>open)c=mix(c,vec3(.55,.36,.16)*fold*1.1,.95);else{if(H.y<1.9)c=mix(c,vec3(.75,.7,.62),.8);}}
  else if(st==4){float g=.5+.5*sin(P.x*8.)*sin(P.y*9.);c=vec3(.05,.055,.06)*(1.+g);}
- else if(st==5){c=mix(vec3(.5,.46,.4),vec3(.85,.7,.45),smoothstep(1.2,3.,H.y))*.95;}
+ else if(st==5){if(hit==0)c=mix(c,vec3(.55,.5,.42)*.6,lin(fract(H.x/1.9)-.02,.03));if(hit==1)c*=.6;}
  else if(st==8){float con=step(P.y+D.y*.5/max(abs(D.x),.2),1.95);c=mix(c*.6,vec3(.03,.035,.045),con);}
  else{ float pitch=st==2||st==6?2.1:st==7?1.:1.;
   for(int k=3;k>=0;k--){float z=k==0?s*1.02:k==1?s*.56:k==2?-s*.56:-s*1.02;float t=(z-P.z)/D.z;if(t<0.||t>tw)continue;vec3 q=P+D*t;float cell=floor(q.x/pitch),x=(fract(q.x/pitch)-.5)*pitch;float h=q.y-1.05;vec3 cl=cloth*(k==0?.5:k==1?.75:.95);
    float id=hh(vec2(cell,float(k)+seed*13.+(P.z>0.?0.:7.)));float dir=st==7?(mod(cell,2.)<.5?1.:-1.):1.;
    if(st==2||st==6){float tab=eaa(max(abs(h-.72)-.03,abs(x)-.36));float leg=eaa(max(abs(x)-.03,h-.7));c=mix(c,vec3(.85,.8,.72)*.8,max(tab,leg*.5));vec2 lp=vec2(x-.0,h-.95);c=mix(c,vec3(3.2,2.0,.95),eaa(length(lp*vec2(1.,1.2))-.075));x=abs(x)-.68;dir=-1.;}
-   float back=rbox(vec2(x+dir*.2,h-.68),vec2(.075,.55),.07);float sq=rbox(vec2(x-dir*.03,h-.38),vec2(.25,.09),.05);float seat=min(back,sq);c=mix(c,cl*(.6+.5*h),eaa(seat));if(st==1)c=mix(c,vec3(.82,.8,.76)*.7,eaa(rbox(vec2(x+dir*.19,h-1.1),vec2(.085,.12),.05)));
+   float back=rbox(vec2(x+dir*.2,h-.68),vec2(.10,.55),.08);float sq=rbox(vec2(x-dir*.03,h-.38),vec2(.25,.09),.05);float seat=min(back,sq);c=mix(c,cl*(.6+.5*h),eaa(seat));if(st==1)c=mix(c,vec3(.82,.8,.76)*.7,eaa(rbox(vec2(x+dir*.19,h-1.1),vec2(.085,.12),.05)));
    if(id<load){vec3 coat=.25+.55*fract(vec3(id*7.3,id*13.7,id*23.1)/max(load,.05));vec2 b=vec2(x+dir*.04,h);float body=rbox(b-vec2(0.,.72),vec2(.13,.29),.11),leg=rbox(b-vec2(dir*.2,.52),vec2(.24,.07),.07);c=mix(c,coat*coat*.8,eaa(min(body,leg)));c=mix(c,mix(vec3(.75,.5,.36),vec3(.28,.16,.1),step(.6,fract(id*31.))),eaa(length((b-vec2(dir*.02,1.17))*vec2(1.1,.95))-.105));c=mix(c,vec3(.09,.06,.04)*(1.+3.*fract(id*57.)),eaa(length((b-vec2(-dir*.02,1.215))*vec2(1.05,1.05))-.1));}}
  }
  return c*warm*lit;}
@@ -61,7 +61,7 @@ float screenMask(int id,vec3 P){
 void paint(int id,vec3 P,vec3 N,inout vec3 c,inout float r,inout vec3 em,float lead){
  float az=abs(P.z);
  if(id==21||id==22){bool cr=id==22;vec3 base=cr?vec3(.42,.012,.03):vec3(.80,.80,.78),st=cr?vec3(.86,.62,.30):vec3(.62,.012,.045),st2=cr?vec3(.80,.78,.74):vec3(.05,.10,.16);
-  c=base;r=.24;bool nose=P.x>3.&&lead!=9.;
+  c=base;r=.24;bool nose=P.x>1.&&lead!=9.;
   float cx=nose?bez(P.x,2.,1.36,8.6,1.60)+bez(P.x,8.6,0.,11.,-.62):1.36;float th=nose?mix(.085,.235,smoothstep(1.,8.4,P.x))*mix(1.,.12,smoothstep(8.6,10.9,P.x)):.085;
   float side=smoothstep(.75,.55,abs(N.y));
   c=mix(c,st,lin(P.y-cx,th)*1.);c=mix(c,st2,lin(P.y-cx+th+.055,.018)); // sweeping stripe and pinstripe
@@ -82,7 +82,7 @@ void paint(int id,vec3 P,vec3 N,inout vec3 c,inout float r,inout vec3 em,float l
  }
  else if(id==25||id==26){bool rd=id==25;vec3 A=rd?vec3(.60,.028,.025):vec3(.20,.52,.40),W=vec3(.86,.79,.62);float ax=abs(P.x);
   float w=1.84;if(P.x>7.6)w=1.84-.42*pow(clamp(1.-az/1.45,0.,1.),1.3); // the paint line dips into a smile across the face
-  c=mix(W,A,eaa(P.y-w));c=mix(c,rd?vec3(.78,.55,.2):vec3(.93,.90,.82),lin(P.y-w-.0,.022));r=.28;c=mix(c,mix(A,vec3(.4,.41,.42),.75),eaa(3.27-P.y));
+  c=mix(W,A,eaa(P.y-w));c=mix(c,rd?vec3(.78,.55,.2):vec3(.93,.90,.82),lin(P.y-w-.0,.022));r=.28;c=mix(c,vec3(.40,.40,.385),eaa(3.27-P.y));
   c=mix(c,vec3(.04,.042,.05),eaa(P.y-.80));
   if(P.x>7.6){float m=screenMask(id,P);c=mix(c,vec3(.015),eaa(m-.05));c=mix(c,vec3(.018,.022,.028),eaa(m));r=mix(r,.06,eaa(m));c=mix(c,vec3(.02),lin(P.z,.028)*eaa(m-.05));}
  }
@@ -97,9 +97,9 @@ void paint(int id,vec3 P,vec3 N,inout vec3 c,inout float r,inout vec3 em,float l
  else if(id==35){float s=fract(P.y*16.);c*=.35+.85*smoothstep(.15,.6,s);}
 }`;
 const FRAG = `{int id=int(vPbr.w+.5);
-if(id==20){int st=int(vPbr.z*8.+.5);vec3 ip=saloon(kP,vCam,st,diffuseColor.rgb,vIB.x,vIB.y,uNight);vec3 V=normalize(vCam-kP);float ndv=clamp(abs(V.z),0.,1.);float fr=pow(1.-ndv,3.);kE+=ip*vec3(.80,.9,.88)*(1.-fr)*mix(.62,1.,vIB.w);diffuseColor.rgb=vec3(.012,.016,.018);kR=.045;if(st==5)kE=ip*.8;}
-else if(id==30){vec4 t=texture2D(uAtlas,vSuv);diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb/max(t.a,.01),t.a);kR=.4;kE+=t.rgb*t.a*vPbr.z*mix(.5,1.2,uNight);}
-else if(id==31){vec2 w=vSuv;float k=vIB.z;vec2 uv=vec2((mod(k,2.)+w.x)*.5,1.-(floor(k*.5)+1.-w.y)/16.);vec4 t=texture2D(uDest,uv);vec2 g=fract(w*vec2(110.,18.))-.5;float dt=mix(1.,smoothstep(.55,.2,length(g)),1.-smoothstep(.2,.6,fwidth(w.x)*110.));diffuseColor.rgb=vec3(.008);kE+=t.rgb*3.4*dt;kR=.2;}
+if(id==20){int st=int(vPbr.z*8.+.5);vec3 ip=saloon(kP,vCam,st,diffuseColor.rgb,vIB.x,vIB.y,uNight);vec3 V=normalize(vCam-kP);float ndv=clamp(abs(V.z),0.,1.);float fr=pow(1.-ndv,3.);kE+=ip*vec3(.80,.9,.88)*(1.-fr)*mix(.55,1.,uNight);diffuseColor.rgb=vec3(.012,.016,.018);kR=.045;if(st==5)kE=ip*.8;}
+else if(id==30){if(vPbr.x>1.5)paint(int(vPbr.x+.5),kP,vON,diffuseColor.rgb,kR,kE,9.);vec4 t=texture2D(uAtlas,vSuv);diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb/max(t.a,.01),t.a);kR=vPbr.x>1.5?kR:vPbr.x;kE+=t.rgb*t.a*vPbr.z*mix(.5,1.2,uNight);}
+else if(id==31){vec2 w=vSuv;float k=vIB.z;vec2 uv=vec2((mod(k,2.)+w.x)*.5,1.-(floor(k*.5)+w.y)/16.);vec4 t=texture2D(uDest,uv);vec2 g=fract(w*vec2(110.,18.))-.5;float dt=mix(1.,smoothstep(.55,.2,length(g)),1.-smoothstep(.2,.6,fwidth(w.x)*110.));diffuseColor.rgb=vec3(.008);kE+=t.rgb*3.4*dt;kR=.2;}
 else if(id==32){float L=vIA.w;vec3 on=L>.5?vec3(6.,5.7,4.9):L<-.5?vec3(.35,.3,.28):vec3(.35,.33,.3);kE+=on*diffuseColor.rgb;kR=.1;}
 else if(id==34){kE+=vIA.w<-.5?vec3(4.5,.08,.03):vec3(.05,.0,.0);}
 else if(id==33){float f=.75+.25*sin(uTime*11.+kP.z*7.)*sin(uTime*7.3+kP.x*9.);kE+=diffuseColor.rgb*f*3.;}
@@ -115,11 +115,11 @@ const CUTD = `flat varying float vCutSide;varying float vRoof;uniform vec4 uCut;
 export const CLIP = `
 bool clipped(vec3 P,float tag,float side,float roofK,vec2 fc){ if(tag<59.5&&!(tag>.5&&tag<4.5))return false;float k=uCut.y,zs=P.z*side;
  if(uCut.x<1.5){ if(tag>59.5&&tag<60.5){float n=fract(52.9829189*fract(dot(floor(fc),vec2(.06711056,.00583715))));return n<smoothstep(.15,.95,roofK);}
-  float e=smoothstep(.1,1.,k);float yn=1.93;float yt=mix(yn,3.3,smoothstep(-1.15,1.2,-zs));if(zs>1.30)yt=yn;float y=mix(4.3,yt,e);return P.y>y;}
- float e=smoothstep(0.,1.,k);float zc=tag>61.5?.30:1.335;return zs>zc&&P.y>mix(4.3,1.0,e)&&P.y>.80;}`;
+  float e=smoothstep(.1,1.,k);float yn=1.87;float yt=mix(yn,3.3,smoothstep(-1.15,1.2,-zs));if(zs>1.30)yt=yn;float y=mix(4.3,yt,e);return P.y>y;}
+ float e=smoothstep(0.,1.,k);float zc=tag>61.5&&tag<62.5?.30:1.335;return zs>zc&&P.y>mix(4.3,1.0,e)&&P.y>.80;}`;
 export function cutMaterial() { const m = patch(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 1 }), { local: true, key: 'trainCut', vdecl: VDECL + CUTD, vert: CUTV, fdecl: FDECL + CUTD + 'uniform vec3 uCoral;float gCap;' + CLIP,
-  frag: `if(clipped(kP,vTag,vCutSide,vRoof,gl_FragCoord.xy))discard;gCap=0.;{int sid=int(vPbr.w+.5);if(sid>20&&sid<29&&screenMask(sid,kP)<-.03&&!(sid<23&&kP.x<6.0))discard;}` + FRAG + `if(!gl_FrontFacing&&vTag>.5&&vTag<99.){gCap=1.;diffuseColor.rgb=vec3(0.);kR=1.;kE=vec3(0.);int s2=int(vPbr.w+.5);if(screenMask(21,kP)<.12&&false)gCap=0.;}`,
-  emis: EMIS + `if(gCap>.5)totalEmissiveRadiance=uCoral*(.92+.08*sin((kP.x+kP.y+kP.z)*60.));else if(kP.y>1.0&&abs(kP.z)<1.4){float ao=smoothstep(1.0,1.55,kP.y)*.45+.55;ao*=1.-.25*smoothstep(1.0,1.38,abs(kP.z));diffuseColor.rgb*=ao;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.82,.6)*mix(.30,.62,uNight);}`, uniforms: { ...TU, ...CU } });
+  frag: `if(clipped(kP,vTag,vCutSide,vRoof,gl_FragCoord.xy))discard;gCap=0.;{int sid=int(vPbr.w+.5);if(sid>20&&sid<29&&screenMask(sid,kP)<-.03&&vIA.w<8.&&!(sid<23&&kP.x<6.0))discard;if(!gl_FrontFacing&&(sid==30||sid==31))discard;}` + FRAG + `if(!gl_FrontFacing&&vTag>.5&&vTag<99.){diffuseColor.rgb=vec3(0.);kR=1.;kE=vec3(0.);gCap=vTag<62.5?1.:0.;if(gCap<.5)diffuseColor.rgb=vec3(.012);}`,
+  emis: EMIS + `if(gCap>.5)totalEmissiveRadiance=uCoral*mix(.8,.42,uNight);else if(kP.y>1.0&&abs(kP.z)<1.4){float ao=smoothstep(1.0,1.55,kP.y)*.45+.55;ao*=1.-.25*smoothstep(1.0,1.38,abs(kP.z));diffuseColor.rgb*=ao;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.82,.6)*mix(.30,.62,uNight);}`, uniforms: { ...TU, ...CU } });
   return m; }
-export function cutGlass() { return makeGlass({ local: true, key: 'trainCut', vdecl: VDECL + CUTD, vert: CUTV, fdecl: FDECL + CUTD + CLIP, frag: `if(clipped(kP,61.,vCutSide,vRoof,gl_FragCoord.xy))discard;{int sid=int(vPbr.w+.5);if(sid>20&&sid<29){if(screenMask(sid,kP)>-.03)discard;kR=.05;diffuseColor.rgb=vec3(.05,.08,.10);}}`, uniforms: { ...TU, ...CU } }); }
+export function cutGlass() { return makeGlass({ local: true, key: 'trainCut', vdecl: VDECL + CUTD, vert: CUTV, fdecl: FDECL + CUTD + CLIP, frag: `if(clipped(kP,61.,vCutSide,vRoof,gl_FragCoord.xy))discard;{int sid=int(vPbr.w+.5);if(sid>20&&sid<29){if(screenMask(sid,kP)>-.03||(sid<23&&kP.x<6.0)||vIA.w>8.)discard;kR=.05;diffuseColor.rgb=vec3(.05,.08,.10);}}`, uniforms: { ...TU, ...CU } }); }
 export function cutDepth() { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); d.onBeforeCompile = sh => { Object.assign(sh.uniforms, CU); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTag;attribute vec4 iB;varying vec3 vOP;varying float vTag;' + CUTD).replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP=position;vTag=aTag;vCutSide=iB.w;vRoof=smoothstep(0.,1.,uCut.y);'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP;varying float vTag;' + CUTD + CLIP).replace('void main() {', 'void main() {\nif(clipped(vOP,vTag,vCutSide,vRoof,gl_FragCoord.xy))discard;if(uCut.x<1.5&&vTag>59.5&&vTag<60.5&&uCut.y>.3)discard;'); }; d.customProgramCacheKey = () => 'trainCutDepth'; return d; }

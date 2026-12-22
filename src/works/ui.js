@@ -60,9 +60,9 @@ const css = `
 .wk-x:before,.wk-x:after{content:"";position:absolute;left:18px;top:26px;width:22px;height:4px;background:${C.paper};border-radius:2px;transform:rotate(45deg)}.wk-x:after{transform:rotate(-45deg)}
 .wk-pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
 .wk-pane{flex:none;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:${C.ink3} transparent}
-.wk-head{padding:20px 18px 12px;max-width:1000px}
+.wk-head,.wk-pick{flex:none}.wk-head{padding:20px 18px 12px;max-width:1000px}
 .wk-head h2{margin:0;font-size:30px;line-height:1.08;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
-.wk-head p{margin:7px 0 0;font-size:16px;color:${C.dim};font-weight:500;max-width:62ch;text-wrap:pretty}
+.wk-head p{margin:7px 0 0;font-size:16px;color:${C.dim};font-weight:400;max-width:62ch;text-wrap:pretty}
 .wk-cv{display:block;touch-action:pan-x pan-y;cursor:pointer}
 .wk-pick{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 14px 8px;overscroll-behavior-x:contain}
 .wk-pick::-webkit-scrollbar{display:none}
