@@ -38,3 +38,7 @@ Trains, extra fields: slot, tier, unit, reversed, atPlatform, doorSide, delayCau
 `sim.stats.staffByHour` = {roles, planned:{role:[24]}, actual:{role:[24] or null for hours not watched}, observedFrom}. `stats.trainGraph[].points` = [minute, metres from the terminus], complete from the start of the trip. `stats.history` before a jump is an estimate from the same timetable; after it, measured.
 `sim.spills` = coffee on the floor {x,z}. Ledger categories added: parking, toilets, fines, compensation, leasing. New role: 'parking warden'. Ways in and out: metro, tram, taxi, street, car, dropoff. Event kinds added: parking, fine, platform, hold, sleep, found, fixed.
 Checks: `node tools/simtest.mjs` runs all parts side by side; `node tools/simtest.mjs moments|sweep0..3|shows|day` runs one.
+
+### Sim additions for games (off unless `createSim({ game })` is given)
+`game` is a plain object of optional rules: `turns()`, `manual` (trains wait for `T.setRoute`, `T.send`), `late(turn)`, `closed(facId)`, `seat(s)`, `post(p)`, `ways`, `cars`, `gatePace`, `doorPace`, `pace(f)`, `weather(min)`, `solids`, `staffDoor`, `home`, `roam(x,z)`, `hook(kind, i, o)` with kinds aboard, missed, moved, gaveup, nothing, gone, departed, feel.
+`sim.setGame(patch)`, `sim.addTurns(list)`, `sim.skip(minutes)`. `world.T`: `tryRoute / setRoute(train, track)`, `dropRoute(train)`, `trySend / send(train)` return `{ok}` or `{ok:false, why, by, route}`.

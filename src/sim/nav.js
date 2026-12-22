@@ -17,7 +17,8 @@ export function los(x0, z0, x1, z1) {
   for (let k = 1; k <= n; k++) { fx += sx; fz += sz; if (fx < 0 || fz < 0 || fx >= FW || fz >= FH || fine[(fz | 0) * FW + (fx | 0)]) return false; } return true;
 }
 let fields = new Map(), hubs = new Map();
-export function buildNav(extra = []) {
+export function buildNav(extra = [], staffDoor = null) {
+  STAFF_DOOR.x = staffDoor ? staffDoor.x : -9; STAFF_DOOR.z = staffDoor ? staffDoor.z : -48.6;
   fields = new Map(); hubs = new Map(); fine.fill(1); const R = .2;
   paint(PLAZA.x0, -58, PLAZA.x1 + .3, 58, 0); paint(HALL.x0, HALL.z0 + .35, HALL.x1 - .3, HALL.z1 - .35, 0);
   for (const p of platforms) paint(-4.7, p.z - PLAT_HALF, PX1 - .4, p.z + PLAT_HALF, 0);
