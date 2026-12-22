@@ -1,6 +1,6 @@
 // WALKING SPACE. A fine 0.25 m bitmap decides what is solid; a 1 m grid carries cached distance fields, one per destination.
-import { platforms, solids, bins, entrances, HALL, PLAZA, COLS } from '../layout.js';
-export const X0 = -110, Z0 = -60, W = 290, H = 120, FR = 4, FW = W * FR, FH = H * FR;
+import { platforms, solids, bins, entrances, parking, HALL, PLAZA, COLS } from '../layout.js';
+export const X0 = -110, Z0 = -120, W = 290, H = 240, FR = 4, FW = W * FR, FH = H * FR;
 export const PLAT_HALF = 3.7, PX1 = 178;
 export const STAIR = 5.5, STAFF_DOOR = { x: -9, z: -48.6 };
 export const fine = new Uint8Array(FW * FH);
@@ -10,7 +10,8 @@ const pass = new Uint8Array(W * H), wall = new Uint8Array(W * H);
 // neighbour order: E W S N SE SW NE NW
 const NX = [1, -1, 0, 0, 1, -1, 1, -1], NZ = [0, 0, 1, 1 - 2, 1, 1, -1, -1], NC = [10, 10, 10, 10, 14, 14, 14, 14];
 const edge = new Uint8Array(W * H);
-export const regionOf = (x, z) => { if (x < -5) return 0; for (let i = 0; i < 5; i++) if (Math.abs(z - platforms[i].z) < 5.2) return i + 1; return -1; };
+export const LOT_Z = 60; // region 6 = north car park, 7 = south
+export const regionOf = (x, z) => { if (x < -5) return z < -LOT_Z ? 6 : z > LOT_Z ? 7 : 0; for (let i = 0; i < 5; i++) if (Math.abs(z - platforms[i].z) < 5.2) return i + 1; return -1; };
 export function los(x0, z0, x1, z1) {
   const dx = x1 - x0, dz = z1 - z0, n = Math.ceil(Math.sqrt(dx * dx + dz * dz) * 3.4) || 1; const sx = dx / n * FR, sz = dz / n * FR; let fx = (x0 - X0) * FR, fz = (z0 - Z0) * FR;
   for (let k = 1; k <= n; k++) { fx += sx; fz += sz; if (fx < 0 || fz < 0 || fx >= FW || fz >= FH || fine[(fz | 0) * FW + (fx | 0)]) return false; } return true;
@@ -20,6 +21,7 @@ export function buildNav(extra = []) {
   fields = new Map(); hubs = new Map(); fine.fill(1); const R = .2;
   paint(PLAZA.x0, -58, PLAZA.x1 + .3, 58, 0); paint(HALL.x0, HALL.z0 + .35, HALL.x1 - .3, HALL.z1 - .35, 0);
   for (const p of platforms) paint(-4.7, p.z - PLAT_HALF, PX1 - .4, p.z + PLAT_HALF, 0);
+  for (const l of parking.lots) { const s = l.s, q = (x0, a, x1, b, v) => paint(x0, Math.min(s * a, s * b), x1, Math.max(s * a, s * b), v); q(l.x0 + .4, 57.5, l.x1 - .4, 117, 0); for (const cx of [-103.5, -92.5, -87.5, -76.5]) q(cx - 2.5, 74.55, cx + 2.5, 110.45, 1); }
   paint(-62.6, -60, -61.5, 60, 1); for (const e of entrances) if (e.kind == 'street') paint(-62.7, e.z - e.w / 2 + .3, -61.4, e.z + e.w / 2 - .3, 0);
   for (const s of [...solids, ...extra]) paint(s[0] - R, s[1] - R, s[2] + R, s[3] + R, 1);
   for (const b of bins) paint(b.x - .35, b.z - .35, b.x + .35, b.z + .35, 1);
@@ -29,7 +31,7 @@ export function buildNav(extra = []) {
 }
 const B = 32, bucket = Array.from({ length: B }, () => []);
 function makeField(cell) {
-  const ti = cell % W, tj = (cell / W) | 0, r = regionOf(X0 + ti + .5, Z0 + tj + .5); let i0 = 0, j0 = 0, w = 105, h = H; if (r > 0) { i0 = 105; w = W - 105; j0 = platforms[r - 1].z - 5 - Z0; h = 10; }
+  const ti = cell % W, tj = (cell / W) | 0, r = regionOf(X0 + ti + .5, Z0 + tj + .5); let i0 = 0, j0 = 60, w = 105, h = 120; if (r >= 6) { w = 46; h = 60; j0 = r == 6 ? 0 : 180; } else if (r > 0) { i0 = 105; w = W - 105; j0 = platforms[r - 1].z - 5 - Z0; h = 10; }
   const d = new Uint16Array(w * h).fill(65535); for (const b of bucket) b.length = 0; let left = 1; const s = (tj - j0) * w + ti - i0; d[s] = 0; bucket[0].push(s);
   for (let D = 0; left > 0; D++) { const b = bucket[D % B]; for (let q = 0; q < b.length; q++) { const u = b[q]; left--; if (d[u] !== D) continue; const i = u % w, j = (u / w) | 0, g = (j + j0) * W + i + i0, m = edge[g];
       for (let k = 0; k < 8; k++) if (m & (1 << k)) { const a = i + NX[k], c = j + NZ[k]; if (a < 0 || c < 0 || a >= w || c >= h) continue; const v = c * w + a, nd = D + NC[k] + wall[(c + j0) * W + a + i0]; if (nd < d[v]) { d[v] = nd; bucket[nd % B].push(v); left++; } } } b.length = 0; }
@@ -40,7 +42,7 @@ export function fieldFor(cell) { let f = fields.get(cell); if (!f) fields.set(ce
 // Many destinations share one field: pick a lattice cell that can see the target.
 export function hubFor(x, z) {
   const key = (((z - Z0) * 2) | 0) * 1000 + (((x - X0) * 2) | 0); let h = hubs.get(key); if (h !== undefined) return h; h = -1; let best = 1e9; const r = regionOf(x, z), ci = (x - X0) | 0, cj = (z - Z0) | 0;
-  for (let pass_ = 0; pass_ < 2 && h < 0; pass_++) for (let j = cj - 3; j <= cj + 3; j++) for (let i = ci - 3; i <= ci + 3; i++) { if (i < 0 || j < 0 || i >= W || j >= H || !pass[j * W + i]) continue; if (!pass_ && (i % 3 || (r == 0 && j % 3))) continue; const X = X0 + i + .5, Z = Z0 + j + .5; if (regionOf(X, Z) != r) continue; const D = Math.hypot(X - x, Z - z); if (D < best && los(X, Z, x, z)) { best = D; h = j * W + i; } }
+  for (let pass_ = 0; pass_ < 2 && h < 0; pass_++) for (let j = cj - 3; j <= cj + 3; j++) for (let i = ci - 3; i <= ci + 3; i++) { if (i < 0 || j < 0 || i >= W || j >= H || !pass[j * W + i]) continue; if (!pass_ && (i % 3 || ((r == 0 || r >= 6) && j % 3))) continue; const X = X0 + i + .5, Z = Z0 + j + .5; if (regionOf(X, Z) != r) continue; const D = Math.hypot(X - x, Z - z); if (D < best && los(X, Z, x, z)) { best = D; h = j * W + i; } }
   hubs.set(key, h); return h;
 }
 const visCell = (f, x, z) => { // best field cell reachable in a straight line from here

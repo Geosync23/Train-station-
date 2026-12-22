@@ -1,7 +1,7 @@
 // BODIES IN SPACE: structure-of-arrays agent state and the per-tick movement loop (crowd steering outdoors, aisle walking on board).
 import { FLOOR, platforms } from '../layout.js';
 import { CAR_FLOOR, GAP } from '../carplans.js';
-import { X0, Z0, W as NW, H as NH, FR, FW, FH, fine, waypoint, wp, los, hubFor, regionOf } from './nav.js';
+import { X0, Z0, W as NW, H as NH, FR, FW, FH, fine, waypoint, wp, los, hubFor, distTo, regionOf } from './nav.js';
 export const MAX = 4096;
 export const STATE = { none: 0, walk: 1, queue: 2, served: 3, sit: 4, wait: 5, linger: 6, boarding: 7, alighting: 8, toSeat: 9, seated: 10, aisle: 11, cafe: 12, wc: 13, inside: 14, work: 15, greet: 16, gate: 17, crew: 18, asleep: 19 };
 export const POSE = { stand: 0, walk: 1, sit: 2, sleep: 3, lean: 4, type: 5, phone: 6, eat: 7, play: 8, read: 9 };
@@ -9,14 +9,14 @@ export const ACC = { suitcase: 1, backpack: 2, bag: 4, hat: 8, longHair: 16, coa
 export function createAgents(W) {
   const f = () => new Float32Array(MAX), A = { MAX, n: 0, count: 0, alive: new Uint8Array(MAX), state: new Uint8Array(MAX), x: f(), y: f(), z: f(), ry: f(), px: f(), py: f(), pz: f(), pry: f(), train: new Int16Array(MAX).fill(-1), car: new Int8Array(MAX), pose: new Uint8Array(MAX), speed: f(), look: new Uint32Array(MAX), acc: new Uint16Array(MAX), role: new Uint8Array(MAX), mood: f() };
   // private hot state
-  const H = { mv: new Uint8Array(MAX), act: new Uint8Array(MAX), tx: f(), tz: f(), ty: f(), wx: f(), wz: f(), vis: new Uint8Array(MAX), fcell: new Int32Array(MAX), vx: f(), vz: f(), spd: f(), run: f(), lane: f(), fry: f(), reach: f(), wake: new Float64Array(MAX), ghost: f(), stuckT: f(), lx: f(), lz: f(), prog: f(), walkT: f(), ph: new Uint8Array(MAX), tcar: new Int8Array(MAX), ex: f(), room: new Int8Array(MAX), slot: new Int16Array(MAX), needT: new Float64Array(MAX), E: f(), Hu: f(), B: f(), C: f(), D: f(), finalX: f(), finalZ: f(), finalAct: new Uint8Array(MAX) };
+  const H = { mv: new Uint8Array(MAX), act: new Uint8Array(MAX), tx: f(), tz: f(), ty: f(), wx: f(), wz: f(), vis: new Uint8Array(MAX), fcell: new Int32Array(MAX), vx: f(), vz: f(), spd: f(), run: f(), lane: f(), fry: f(), reach: f(), wake: new Float64Array(MAX), ghost: f(), stuckT: f(), lx: f(), lz: f(), prog: f(), exp: f(), walkT: f(), ph: new Uint8Array(MAX), tcar: new Int8Array(MAX), ex: f(), room: new Int8Array(MAX), slot: new Int16Array(MAX), needT: new Float64Array(MAX), E: f(), Hu: f(), B: f(), C: f(), D: f(), finalX: f(), finalZ: f(), finalAct: new Uint8Array(MAX) };
   const P = new Array(MAX).fill(null), free = []; const world = { x: 0, z: 0 };
   const M = { A, H, P };
   M.reset = () => { head.fill(-1); A.alive.fill(0); A.n = 0; A.count = 0; P.fill(null); free.length = 0; A.train.fill(-1); A.state.fill(0); };
   M.alloc = () => { let i = free.length ? free.pop() : A.n < MAX ? A.n++ : -1; if (i < 0) return -1; A.count++; A.alive[i] = 1; A.state[i] = 0; A.train[i] = -1; A.car[i] = 0; A.pose[i] = 0; A.speed[i] = 0; A.acc[i] = 0; A.role[i] = 0; A.mood[i] = .7; A.y[i] = FLOOR; A.ry[i] = 0; H.mv[i] = 0; H.act[i] = 0; H.vx[i] = H.vz[i] = 0; H.run[i] = 1; H.ghost[i] = 0; H.stuckT[i] = 0; H.walkT[i] = 0; H.wake[i] = 1e15; H.room[i] = -1; H.slot[i] = -1; H.fry[i] = 0; H.lane[i] = 0; H.reach[i] = .2; H.needT[i] = W.now; return i; };
   M.release = i => { if (!A.alive[i]) return; A.alive[i] = 0; A.count--; A.train[i] = -1; A.state[i] = 0; P[i] = null; H.mv[i] = 0; H.wake[i] = 1e15; free.push(i); if (i == A.n - 1) { while (A.n > 0 && !A.alive[A.n - 1]) A.n--; for (let k = free.length - 1; k >= 0; k--) if (free[k] >= A.n) { free[k] = free[free.length - 1]; free.pop(); } } };
   M.put = (i, x, z, ry, y = FLOOR) => { A.x[i] = A.px[i] = H.lx[i] = x; A.z[i] = A.pz[i] = H.lz[i] = z; A.y[i] = A.py[i] = y; A.ry[i] = A.pry[i] = H.fry[i] = ry; };
-  M.walk = (i, x, z, act, reach = .22, cell = -2) => { H.mv[i] = 1; H.tx[i] = x; H.tz[i] = z; H.act[i] = act; H.reach[i] = reach; H.fcell[i] = cell == -2 ? hubFor(x, z) : cell; H.vis[i] = 0; H.stuckT[i] = 0; H.walkT[i] = 0; H.lx[i] = A.x[i]; H.lz[i] = A.z[i]; H.prog[i] = 0; H.wx[i] = 1e9; A.pose[i] = 1; };
+  M.walk = (i, x, z, act, reach = .22, cell = -2) => { H.mv[i] = 1; H.tx[i] = x; H.tz[i] = z; H.act[i] = act; H.reach[i] = reach; H.fcell[i] = cell == -2 ? hubFor(x, z) : cell; H.vis[i] = 0; H.stuckT[i] = 0; H.walkT[i] = 0; H.lx[i] = A.x[i]; H.lz[i] = A.z[i]; H.prog[i] = 0; H.wx[i] = 1e9; A.pose[i] = 1; H.exp[i] = 0; };
   M.direct = (i, x, z, act, y = FLOOR) => { H.mv[i] = 2; H.tx[i] = x; H.tz[i] = z; H.ty[i] = y; H.act[i] = act; A.pose[i] = 1; };
   M.stop = (i, ry) => { H.mv[i] = 0; H.vx[i] = H.vz[i] = 0; if (ry !== undefined) H.fry[i] = ry; };
   // on board: go to (car, x, z). room = compartment index or -1
@@ -49,7 +49,7 @@ export function createAgents(W) {
         fx *= slow; fz *= slow; const k = Math.min(1, dt * 5); let ax = vx[i] + (fx - vx[i]) * k, az = vz[i] + (fz - vz[i]) * k; const s = Math.sqrt(ax * ax + az * az), cap = sp * 1.12 + .05; if (s > cap) { ax *= cap / s; az *= cap / s; }
         let NXx = X + ax * dt, NZz = Z + az * dt; if (solid(NXx, NZz)) { if (!solid(X, Z)) { if (!solid(NXx, Z)) { NZz = Z; az = 0; } else if (!solid(X, NZz)) { NXx = X; ax = 0; } else { NXx = X; NZz = Z; ax = az = 0; } wx[i] = 1e9; } else { NXx = X + ux * sp * dt; NZz = Z + uz * sp * dt; } }
         x[i] = NXx; z[i] = NZz; vx[i] = ax; vz[i] = az; const v = Math.sqrt(ax * ax + az * az); speed[i] += (v - speed[i]) * .3; if (v > .12) face(i, Math.atan2(ax, az), dt);
-        if ((H.stuckT[i] += dt) > 1.5) { const dx = NXx - H.lx[i], dz = NZz - H.lz[i]; if (dx * dx + dz * dz < .4) { H.prog[i]++; ghost[i] = 1.2 + H.prog[i] * .5; wx[i] = 1e9; if (H.prog[i] > 25) { W.stuck++; mv[i] = 2; ty[i] = y[i]; } } else if (H.prog[i] > 0) H.prog[i]--; H.stuckT[i] = 0; H.lx[i] = NXx; H.lz[i] = NZz; }
+        if ((H.stuckT[i] += dt) > 1.5) { const dx = NXx - H.lx[i], dz = NZz - H.lz[i]; if (dx * dx + dz * dz < .4) { H.prog[i]++; ghost[i] = 1.2 + H.prog[i] * .5; wx[i] = 1e9; if (H.prog[i] > 25) { W.stuck++; W.stuckAt.push([NXx, NZz, tx[i], tz[i], H.act[i]]); mv[i] = 2; ty[i] = y[i]; } } else if (H.prog[i] > 0) H.prog[i]--; H.stuckT[i] = 0; H.lx[i] = NXx; H.lz[i] = NZz; if (H.exp[i] === 0) H.exp[i] = 20 + 1.7 * (H.fcell[i] >= 0 ? distTo(H.fcell[i], NXx, NZz) : td) / spd[i]; else if (H.walkT[i] > H.exp[i]) { ghost[i] = 3; if (H.walkT[i] > H.exp[i] * 1.6 + 15) { W.stuck++; W.stuckAt.push([NXx, NZz, tx[i], tz[i], H.act[i]]); mv[i] = 2; ty[i] = y[i]; } } }
       } else if (m === 2) {
         const dx = tx[i] - X, dz = tz[i] - Z, d = Math.sqrt(dx * dx + dz * dz), st = spd[i] * run[i] * dt; if (d <= st + .02) { x[i] = tx[i]; z[i] = tz[i]; y[i] = ty[i]; mv[i] = 0; speed[i] *= .6; W.arrived(i); continue; }
         x[i] = X + dx / d * st; z[i] = Z + dz / d * st; y[i] += (ty[i] - y[i]) * st / d; vx[i] = dx / d * spd[i]; vz[i] = dz / d * spd[i]; speed[i] += (spd[i] - speed[i]) * .3; face(i, Math.atan2(dx, dz), dt);

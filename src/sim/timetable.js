@@ -19,9 +19,9 @@ function pattern(table, prof) { // [line, type, arr, dep] in minutes
   for (let m = wk ? 290 : 330; m <= 1410; m += pk(m) ? 20 : 30) o.push(['N', 'commuter', m - (pk(m) ? 38 : 34), m]);
   for (let m = wk ? 312 : 372; m <= 1370; m += wk && pk(m) ? 20 : 30) o.push(['S', 'local', m - (pk(m) ? 34 : 30), m]);
   for (let m = 335; m <= 1295; m += 30) if (m % 60 == 35 || pk(m) || busy && m > 480 && m < 1200) o.push(['E', 'bullet', m - (m < 400 ? 80 : 56), m]);
-  if (!wk) for (const m of [659, 839, 1019]) o.push(['S', 'heritage', m - 62, m]);
-  o.push(['E', 'night', 1243, 1310], ['E', 'night', 408, 500]); if (prof.kind == 'getaway' || prof.mix.tourist > .9 || prof.mix.family > 1) o.push(['E', 'night', 1300, 1375], ['E', 'night', 470, 555]);
-  return o.sort((a, b) => a[2] - b[2]);
+  if (!wk) for (const m of [680, 800, 920, 1040]) o.push(['S', 'heritage', m - 80, m]);
+  o.push(['E', 'night', 1240, 1320], ['E', 'night', 405, 495]); if (prof.kind == 'getaway' || prof.mix.tourist > .9 || prof.mix.family > 1) o.push(['E', 'night', 1300, 1385], ['E', 'night', 465, 555]);
+  const first = t => t == 'night' || t == 'heritage' ? 0 : 1; return o.sort((a, b) => first(a[1]) - first(b[1]) || a[2] - b[2]); // the showpieces pick their platforms first
 }
 const IN0 = 46, IN1 = 9, OUT1 = 37; // seconds a throat route is held before arrival / after departure
 let serial = 0;

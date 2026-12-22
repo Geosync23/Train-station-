@@ -1,7 +1,7 @@
 // RUNNING: paths cut into signalled sections, speed limits, station stops, and the speed controller shared by timetable planning and live trains.
 import { edges, lines, arrivalPath, departurePath } from '../network.js';
 import { consists } from '../carplans.js';
-export const VLINE = { N: 31, E: 42, S: 25 }, VTHROAT = 19, VPLAT = 16, BRK = 1.15, STOP_DWELL = 24;
+export const VLINE = { N: 31, E: 42, S: 25 }, VTHROAT = 19, VPLAT = 16, BRK = 1.15, STOP_DWELL = 29;
 export const blocksOf = {}; for (const k in lines) for (const d of ['in', 'out']) { const e = edges[k + d], n = Math.max(2, Math.round(e.len / 300)); blocksOf[k + d] = Array.from({ length: n }, (_, i) => ({ id: `${k}${d}#${i}`, line: k, dir: d, s0: e.len * i / n, s1: e.len * (i + 1) / n, owner: null })); }
 const project = (e, x, z) => { let b = 0, bd = 1e9; for (let i = 0; i < e.pts.length; i++) { const q = (e.pts[i][0] - x) ** 2 + (e.pts[i][2] - z) ** 2; if (q < bd) { bd = q; b = i; } } return e.s[b]; };
 export const stopS = {}; for (const k in lines) for (const st of lines[k].stops) for (const d of ['in', 'out']) stopS[st.id + d] = project(edges[k + d], st.x, st.z);

@@ -4,8 +4,8 @@ import { blockedAt, los, regionOf, freeNear } from './nav.js';
 import { GOODS, CATEGORY, eur } from './text.js';
 import { STATE, POSE, ACC } from './motion.js';
 import { ACT } from './acts.js';
-export const SELF = new Set(['tvm', 'vending', 'atm', 'lockers', 'photobooth', 'piano', 'toilet']);
-const TIME = { ticketOffice: [13, 27], tvm: [8, 17], coffee: [7, 12], bakery: [5, 9], grocery: [6, 11], restaurant: [7, 12], news: [4, 8], florist: [7, 13], pharmacy: [8, 15], info: [6, 13], vending: [4, 8], atm: [6, 10], lockers: [5, 9], photobooth: [9, 14], toilet: [1, 1.8], lounge: [2, 3.5], piano: [40, 80] };
+export const SELF = new Set(['tvm', 'vending', 'atm', 'lockers', 'photobooth', 'piano', 'toilet', 'parkmeter']);
+const TIME = { ticketOffice: [13, 27], tvm: [8, 17], coffee: [7, 12], bakery: [5, 9], grocery: [6, 11], restaurant: [7, 12], news: [4, 8], florist: [7, 13], pharmacy: [8, 15], info: [6, 13], vending: [4, 8], atm: [6, 10], lockers: [5, 9], photobooth: [9, 14], toilet: [1, 1.8], lounge: [2, 3.5], piano: [40, 80], parkmeter: [6, 12] };
 const HOURS = { ticketOffice: [5, 22.5], coffee: [5, 21.5], bakery: [4.75, 20.5], grocery: [6, 23], restaurant: [10.5, 22], news: [5, 21], florist: [7.5, 20], pharmacy: [7.5, 20], info: [0, 24], lounge: [5.5, 22.5] };
 export const openHours = f => f.id == 'espresso' ? [4.5, 22] : f.id == 'wcN' ? [0, 24] : HOURS[f.type] || [0, 24];
 export function createFacilities(W) {
@@ -23,7 +23,7 @@ export function createFacilities(W) {
     S.seats = []; const add = (s, kind) => { const p = regionOf(s.x, s.z); for (const d of [.78, .95, -.95]) { const ax = s.x + Math.sin(s.ry) * d, az = s.z + Math.cos(s.ry) * d; if (!blockedAt(ax, az)) { S.seats.push({ x: s.x, z: s.z, ry: s.ry, ax, az, kind, p, occ: -1, i: S.seats.length }); return; } } const q = freeNear(s.x, s.z, 3); S.seats.push({ x: s.x, z: s.z, ry: s.ry, ax: q.x, az: q.z, kind, p, occ: -1, i: S.seats.length }); };
     for (const b of benches) for (const s of b.seats) add(s, 'bench'); for (const t of tables) for (const s of t.seats) add(s, 'table'); S.hallSeats = S.seats.filter(s => s.p == 0 && s.kind == 'bench'); S.tableSeats = S.seats.filter(s => s.kind == 'table'); S.platSeats = platforms.map((_, i) => S.seats.filter(s => s.p == i + 1)); S.tasks.length = 0; S.locker = 0;
   };
-  S.scheduledOpen = f => { const [a, b] = openHours(f), h = W.minute() / 60; return h >= a && h < b; };
+  S.scheduledOpen = (f, h = W.minute() / 60) => { const [a, b] = openHours(f); return h >= a && h < b; };
   S.isOpen = f => f.forced !== null ? f.forced : S.scheduledOpen(f) && !f.broken;
   S.laneOpen = L => { const f = L.fac; if (!S.isOpen(f)) return false; if (SELF.has(f.type)) return true; const n = f.def.staffAt.length; if (n < f.def.serve.length) return f.staff.length > 0; return f.staff.some(i => P[i] && P[i].post.k == L.k); };
   const slotPos = (L, k) => L.slots[Math.min(k, L.slots.length - 1)]; S.slotPos = slotPos;
@@ -43,7 +43,7 @@ export function createFacilities(W) {
   S.litter = (i, amt = .03) => { let b = null, bd = 400; for (const k in S.bins) { const q = S.bins[k], d = (q.x - A.x[i]) ** 2 + (q.z - A.z[i]) ** 2; if (d < bd) { bd = d; b = q; } } if (b) { b.fill = Math.min(1, b.fill + amt); W.stats.today.wasteKg += amt * 4; if (b.fill > .8 && !b.task) { b.task = true; S.task('bin', b.x, b.z, b); } } };
   // restock when shelves run low, stock costs 38% of the shelf price
   S.slow = () => { const m = W.minute(); for (const k in F) { const f = F[k]; f.queue.length = 0; let sv = -1; for (const L of f.lanes) { for (const i of L.q) f.queue.push(i); if (L.serving >= 0) sv = L.serving; } f.serving = sv; f.open = f.lanes.length ? f.lanes.some(S.laneOpen) : true;
-      let low = 0, n = 0; for (const g in f.stock) { n++; if (f.stock[g].qty <= f.stock[g].max * .15) low++; } if (n && low >= Math.max(1, n * .4) && !(f.restockAt > W.now)) f.restockAt = W.now + 60; if (f.restockAt && W.now >= f.restockAt) { f.restockAt = 0; let c = 0; for (const g in f.stock) { const s = f.stock[g]; c += (s.max - s.qty) * s.price * .38; s.qty = s.max; } W.money.cost('stock', c, f); f.log.unshift({ t: W.clock(), text: `Delivery unpacked, ${eur(c)}` }); }
+      let low = 0, n = 0; for (const g in f.stock) { n++; if (f.stock[g].qty <= f.stock[g].max * .15) low++; } if (n && (low >= Math.max(1, n * .4) || (f.shift !== (m > 270 && m < 790 ? 1 : 2) && (f.shift = m > 270 && m < 790 ? 1 : 2) && f.sales > 5)) && !(f.restockAt > W.now)) f.restockAt = W.now + 60; if (f.restockAt && W.now >= f.restockAt) { f.restockAt = 0; let c = 0; for (const g in f.stock) { const s = f.stock[g]; c += (s.max - s.qty) * s.price * .38; s.qty = s.max; } W.money.cost('stock', c, f); f.log.unshift({ t: W.clock(), text: `Delivery unpacked, ${eur(c)}` }); }
       f.status = f.broken ? 'Out of order' : f.forced === false ? 'Closed by the station manager' : !S.isOpen(f) ? `Closed, opens ${hm(openHours(f)[0])}` : !f.open ? 'No staff at the counter' : f.type == 'toilet' ? `${f.inside.length} of ${f.cap} cubicles in use` : f.type == 'lounge' ? `${f.inside.length} of ${f.cap} armchairs taken` : f.queue.length > 8 ? `Busy, ${f.queue.length} waiting` : f.queue.length ? `Serving, ${f.queue.length} in line` : 'Ready'; if (f.log.length > 14) f.log.length = 14; } };
   const hm = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
   S.goodsOf = f => GOODS[f.type]; S.category = f => CATEGORY[f.type];
