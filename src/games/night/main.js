@@ -5,7 +5,7 @@ import { Player, canStand } from './player.js'; import { Cast } from './cast.js'
 const KEY = 'nighttrain.v1', DEG = Math.PI / 180, load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, store = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { } };
 const WHEN = [50, 6, 1082], SNOWY = { kind: 'snow', amount: .26, temp: -2 };
 (async () => {
-  const E = await createEngine({ canvas: $('#c'), start: WHEN, onProgress: p => { $('#load i').style.width = p + '%'; } }); const W = E.sim.world; W.weather = () => SNOWY; E.sim.time.weather = SNOWY; E.tapCars = false; E.roofPref = 'on'; E.solidWalls = true;
+  const E = await createEngine({ canvas: $('#c'), start: WHEN, onProgress: p => { $('#load i').style.width = p + '%'; } }); const W = E.sim.world; W.weather = () => SNOWY; E.sim.time.weather = SNOWY; E.tapCars = false; E.roofPref = 'on'; E.solidWalls = true; E.wd.flake = .4;
   const score = new Score(E), ui = new UI(score), G = { E, W, ui, score, CU, OZ, F: {}, spots: [], people: true, chapter: 0, TEST };
   G.person = () => null; const cast = G.cast = new Cast(E), pl = G.pl = new Player(E, 4211), co = G.co = new Country(E); window.G.game = G;
   // ---- helpers the story uses
