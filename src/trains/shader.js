@@ -48,7 +48,7 @@ vec3 saloon(vec3 P,vec3 cam,int st,vec3 cloth,float load,float seed,float night)
    float id=hh(vec2(cell,float(k)+seed*13.+(P.z>0.?0.:7.)));float dir=st==7?(mod(cell,2.)<.5?1.:-1.):1.;
    if(st==2||st==6){float tab=eaa(max(abs(h-.72)-.03,abs(x)-.36));float leg=eaa(max(abs(x)-.03,h-.7));c=mix(c,vec3(.85,.8,.72)*.8,max(tab,leg*.5));vec2 lp=vec2(x-.0,h-.95);c=mix(c,vec3(3.2,2.0,.95),eaa(length(lp*vec2(1.,1.2))-.075));x=abs(x)-.68;dir=-1.;}
    float back=rbox(vec2(x+dir*.2,h-.68),vec2(.10,.55),.08);float sq=rbox(vec2(x-dir*.03,h-.38),vec2(.25,.09),.05);float seat=min(back,sq);c=mix(c,cl*(.6+.5*h),eaa(seat));if(st==1)c=mix(c,vec3(.82,.8,.76)*.7,eaa(rbox(vec2(x+dir*.19,h-1.1),vec2(.085,.12),.05)));
-   if(id<load){vec3 coat=.25+.55*fract(vec3(id*7.3,id*13.7,id*23.1)/max(load,.05));vec2 b=vec2(x+dir*.04,h);float body=rbox(b-vec2(0.,.72),vec2(.13,.29),.11),leg=rbox(b-vec2(dir*.2,.52),vec2(.24,.07),.07);c=mix(c,coat*coat*.8,eaa(min(body,leg)));c=mix(c,mix(vec3(.75,.5,.36),vec3(.28,.16,.1),step(.6,fract(id*31.))),eaa(length((b-vec2(dir*.02,1.17))*vec2(1.1,.95))-.105));c=mix(c,vec3(.09,.06,.04)*(1.+3.*fract(id*57.)),eaa(length((b-vec2(-dir*.02,1.215))*vec2(1.05,1.05))-.1));}}
+   if(id<load){vec3 coat=.25+.55*fract(vec3(id*7.3,id*13.7,id*23.1)/max(load,.05));coat=mix(coat,vec3(dot(coat,vec3(.33)))*vec3(1.1,.85,.7),.62*night);vec2 b=vec2(x+dir*.04,h);float body=rbox(b-vec2(0.,.72),vec2(.13,.29),.11),leg=rbox(b-vec2(dir*.2,.52),vec2(.24,.07),.07);c=mix(c,coat*coat*.8,eaa(min(body,leg)));c=mix(c,mix(vec3(.75,.5,.36),vec3(.28,.16,.1),step(.6,fract(id*31.))),eaa(length((b-vec2(dir*.02,1.17))*vec2(1.1,.95))-.105));c=mix(c,vec3(.09,.06,.04)*(1.+3.*fract(id*57.)),eaa(length((b-vec2(-dir*.02,1.215))*vec2(1.05,1.05))-.1));}}
  }
  return c*warm*lit;}
 // ---- visor / windscreen masks shared with the cutaway shell (negative = glass)
@@ -107,7 +107,7 @@ else if(id>20){paint(id,kP,vON,diffuseColor.rgb,kR,kE,vIA.w);}
 if(uStyle>.5&&uStyle<1.5&&id>20&&id<30){float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.80,.76,.70),vec3(.93,.90,.85),sqrt(lm)),.55);kR=max(kR,.5);}}`;
 const EMIS = `totalEmissiveRadiance+=diffuseColor.rgb*.035;if(int(vPbr.w+.5)>=20&&int(vPbr.w+.5)!=30)totalEmissiveRadiance-=diffuseColor.rgb*vPbr.z*mix(.35,1.,uNight);`;
 export const TU = { uAtlas: { value: null }, uDest: { value: null } };
-export function exteriorMaterial() { return patch(new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.15 }), { local: true, key: 'trainExt', vdecl: VDECL, vert: VERT, fdecl: FDECL, frag: FRAG, emis: EMIS, uniforms: TU }); }
+export function exteriorMaterial() { return patch(new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.15 }), { local: true, key: 'trainExt', vdecl: VDECL, vert: VERT, fdecl: FDECL + 'uniform float uLamp;', frag: FRAG, emis: EMIS + 'if(uLamp<.99)totalEmissiveRadiance*=mix(vec3(.03,.04,.07),vec3(1.),uLamp);', uniforms: { ...TU, uLamp: CU.uLamp } }); }
 // ---- cutaway. uCut: x mode (1 iso, 2 side), y opening 0..1, z near side ±1 (world→car handled per instance through iB.w sign), w unused
 export const CU = { uCut: { value: new THREE.Vector4(1, 0, 1, 0) }, uCoral: { value: new THREE.Color('#ff5a47') }, uLamp: { value: 1 } };
 const CUTV = VERT + `vCutSide=iB.w;vRoof=0.;if(aTag>59.5&&aTag<60.5&&uCut.x<1.5){float k=smoothstep(0.,1.,uCut.y);transformed.y+=k*2.6;vRoof=k;}`;

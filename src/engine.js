@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Stage } from './render.js'; import { Station } from './station.js'; import { World } from './world.js'; import { U } from './kit.js'; import { Rig } from './rig.js';
 import { createSim } from './sim/index.js'; import { TrainFleet } from './trains.js'; import { Crowd } from './people.js'; import { Sound } from './sound.js';
 import { facilities, benches, bins, tables, planters, gates, FLOOR } from './layout.js'; import { plans, CAR_FLOOR } from './carplans.js';
-let skyT = 0; const DEG = Math.PI / 180, cl = (v, a, b) => Math.max(a, Math.min(b, v)), Q = new URLSearchParams(location.search);
+let skyT = -1; const DEG = Math.PI / 180, cl = (v, a, b) => Math.max(a, Math.min(b, v)), Q = new URLSearchParams(location.search);
 export const TEST = Q.has('test'), wait = ms => new Promise(r => setTimeout(r, ms));
 export async function createEngine({ canvas, seed = 7, start = [20, 1, 480], simOptions = {}, onProgress = () => { } }) {
   const E = { speed: 1, paused: false, roofPref: 'auto', solidWalls: false /* never cut the hall open for the camera */, time: 0, onTap: null, onUser: null, onTrain: null, before: null, camera: null, after: null, tapCars: true, clock: null /* {minute, week, weather}: light the scene by another clock */, away: false /* hide the station and valley: a game shows its own place */ }; E.relight = () => { skyT = 0; };
@@ -44,14 +44,14 @@ function soil() { const on = tf && tf.mode == 'side' && rig.pitch < .3 && rig.di
   function project(x, y, z) { v3.set(x, y, z).project(S.cam); return { x: (v3.x + 1) / 2 * innerWidth, y: (1 - v3.y) / 2 * innerHeight, front: v3.z < 1 }; }
   let fr = 0;
   function frame(dt) {
-    E.time += dt; fr++; U.uTime.value = E.time; E.before?.(dt); advance(dt); if ((skyT -= dt * Math.max(1, E.speed)) < 0) { skyT = 1; const k = E.clock || sim.time; S.setTime(k.minute, k.week ?? sim.time.week, k.weather || sim.time.weather); }
+    E.time += dt; fr++; U.uTime.value = E.time; E.before?.(dt); advance(dt); if ((skyT -= dt * Math.max(1, E.speed)) < 0 || !S.sunDir) { skyT = 1; const k = E.clock || sim.time; S.setTime(k.minute, k.week ?? sim.time.week, k.weather || sim.time.weather); }
     const own = E.camera?.(dt); if (!own) { focusCam(dt); rig.update(dt); soil(); } const go = E.paused ? 0 : E.speed; st.group.visible = wd.group.visible = !E.away; if (!E.away) { roof(dt); st.update(sim, dt * Math.min(go, 2)); wd.update(sim, dt * Math.min(go, 3), rig.t, rig.dist, E.time); } const a = go ? sim.alpha : 1;
     fleet.update(sim, a, dt * go, S.cam); crowd.update(sim, a, dt, S.cam, E.focusOverride || (tf ? { trainId: tf.id, car: tf.car, mode: tf.mode } : null)); mark();
     S.focus.dist = rig.dist; S.focus.range = tf ? 26 : Math.max(14, rig.dist * .5); S.dof = E.dof ?? (tf ? (tf.mode == 'side' ? .55 : .8) : U.uStyle.value == 3 ? 0 : cl(1.05 - Math.abs(Math.log(rig.dist / 170)) * .14, .4, 1)); S.fitShadow(rig.t, rig.dist); E.after?.(dt); S.render(fr % 2 == 0 || rig.dist < 90); snd.update(sim, S.cam, rig.t, rig.dist, go);
   }
   // the picture may be skipped while a full-screen panel is open: E.hidden = true keeps the simulation running
-  function start_() { let l = performance.now(); S.r.setAnimationLoop(n => { const dt = Math.min(.1, (n - l) / 1000); l = n; adapt(dt); if (E.hidden) { E.time += dt; E.before?.(dt); advance(dt); E.after?.(dt); } else frame(dt); }); }
-  function jump(w, d, m) { leaveTrain(); E.sel = null; sim.jump(w, d, m); skyT = 0; st.lastMin = -9; st.boardT = 0; }
+  function start_() { let l = performance.now(); S.r.setAnimationLoop(n => { const dt = Math.max(0, Math.min(.1, (n - l) / 1000)); l = n; adapt(dt); if (E.hidden) { E.time += dt; E.before?.(dt); advance(dt); E.after?.(dt); } else frame(dt); }); }
+  function jump(w, d, m) { leaveTrain(); E.sel = null; sim.jump(w, d, m); skyT = -1; st.lastMin = -9; st.boardT = 0; }
   const view = (o, instant) => { leaveTrain(); rig.fly(o, o.k); if (instant) { Object.assign(rig, { yaw: rig.g.yaw, pitch: rig.g.pitch, dist: rig.g.dist }); rig.t.copy(rig.g.t); } };
   Object.assign(E, { THREE, S, st, wd, rig, sim, fleet, crowd, snd, U, frame, start: start_, jump, view, enterTrain, leaveTrain, setCar, trainById, carById, carPose, agentPos, objPos, pick, ground, project, setStyle: i => { U.uStyle.value = i; } }); Object.defineProperty(E, 'focus', { get: () => tf });
   window.G = E; return E;
