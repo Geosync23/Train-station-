@@ -40,7 +40,7 @@ varying vec4 vPbr;varying vec3 vWP;varying vec3 vOP;varying vec3 vON;varying flo
 kR=vPbr.x;kE=vec3(0.);
 ${opts.local ? 'vec3 kP=vOP;' : 'vec3 kP=vWP;'}
 if(vPbr.w>.5)pattern(int(vPbr.w+.5),kP,vON,diffuseColor.rgb,kR,kE,uNight);
-if(uStyle>.5&&uStyle<1.5){float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));vec3 clay=mix(vec3(.80,.76,.70),vec3(.93,.90,.85),sqrt(lm));float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb=mix(clay,diffuseColor.rgb*1.1,smoothstep(.32,.5,sat));kR=max(kR,.62);}
+if(uStyle>.5&&uStyle<1.5){float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));vec3 clay=mix(vec3(.50,.45,.40),vec3(.80,.76,.70),sqrt(lm));float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb=mix(clay,diffuseColor.rgb*1.1,smoothstep(.32,.5,sat));kR=max(kR,.62);}
 ${opts.outdoor ? 'if(uSnow>.01){float sn=smoothstep(.45,.8,vON.y)*smoothstep(1.02-uSnow,1.25-uSnow,.35+vn(vWP.xz*.12)*.5+vn(vWP.xz*1.3)*.25);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.96),sn);kR=mix(kR,.8,sn);}' : ''}
 ${opts.frag || ''}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(kR,.03,1.);')
