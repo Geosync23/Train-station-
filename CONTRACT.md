@@ -27,3 +27,14 @@ sim.population(): counts.
 Exteriors instanced per car kind+livery; focused train swaps to cutaway cars with full interiors.
 ## src/people.js → `class Crowd { constructor(scene, max) ; update(sim, alpha, dt, camera, focus) ; pick(raycaster, camera) → agent index|-1 }`
 One or two instanced draw calls, vertex-shader animated.
+
+## Sim additions
+Creation: `createSim({seed, extraSolids:[[x0,z0,x1,z1]], start:[week,day,minute]})`. `sim.time.clock` 'HH:MM', plus theme, timetable ('weekday|saturday|sunday'), sunrise, sunset. `sim.world` is the internal state (read only for tools). `sim.debug()` → {stuck, doubleBooked, nav}.
+Getters `sim.staff` and `sim.interlocking` rebuild on every read: call them once per refresh, not per item. `sim.board(n)` → {departures, arrivals}. Call `sim.refreshStats()` before reading stats.purposes, classes, moods, ages, tickets. `sim.stateText(i)` is the one-line state only.
+People: STATE.inside (14) means out of sight in the toilets, lounge or staff room: do not draw. U-Bahn travellers climb from (x-5, FLOOR-3) to the stair mouth. Small-station people live in world coordinates at |lateral| 5.7..8.5 with y = rail y + 1. Greeters have role 3.
+Trains, extra fields: slot, tier, unit, reversed, atPlatform, doorSide, delayCauses:[{min,cause}], crew, cafe:{stock}, energyKWh. Trains appear and vanish with their cars beyond the ends of the line. At the terminus the car poses stay put and the train leaves with the last car leading.
+`sim.cars` = active cars {id, x,z,h, px,pz,ph, y, kind 0..3 (hatchback, estate, van, small electric), color, len, plate, state:'driving in|barrier|looking|parking|parked|leaving|dropoff|pickup', bay, lot, owner (agent or -1 while away), ownerName, party, braking, ticketShown, paidUntil (minute of today), fine, arrived, returnAt (motion s), short}. The array object is stable, its contents change.
+`sim.parking` = {lots:[{id:'P1|P2', name, free, total, barrierIn, barrierOut (0..1), revenue}], tariff:{perHour, dayMax, fine}, history:{t,P1,P2}, circling, fines}. objectInfo() takes lot ids, bay ids and 'car<id>'. getPerson().parkedCar = {id, bay, lot}. The car count follows a target curve per day type; arrivals and returns are real parties.
+`sim.stats.staffByHour` = {roles, planned:{role:[24]}, actual:{role:[24] or null for hours not watched}, observedFrom}. `stats.trainGraph[].points` = [minute, metres from the terminus], complete from the start of the trip. `stats.history` before a jump is an estimate from the same timetable; after it, measured.
+`sim.spills` = coffee on the floor {x,z}. Ledger categories added: parking, toilets, fines, compensation, leasing. New role: 'parking warden'. Ways in and out: metro, tram, taxi, street, car, dropoff. Event kinds added: parking, fine, platform, hold, sleep, found, fixed.
+Checks: `node tools/simtest.mjs` runs all parts side by side; `node tools/simtest.mjs moments|sweep0..3|shows|day` runs one.

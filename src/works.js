@@ -16,7 +16,7 @@ const BURST = 32; // and about thirty for the 0.9 s in which the People dots reg
 export class Works {
   constructor(rootEl, sim, hooks = {}) {
     baseStyle(); this.sim = sim; this.isOpen = false; this.cur = 0; this.last = 0; this.views = [];
-    const wrap = k => (...a) => { this.close(); hooks[k]?.(...a); }; this.hooks = { focusTrain: wrap('focusTrain'), focusAgent: wrap('focusAgent'), focusFacility: wrap('focusFacility'), jump: wrap('jump'), tab: k => this.go(k) };
+    const wrap = k => (...a) => { if (!hooks.keep?.()) this.close(); hooks[k]?.(...a); }; this.hooks = { focusTrain: wrap('focusTrain'), focusAgent: wrap('focusAgent'), focusFacility: wrap('focusFacility'), jump: wrap('jump'), tab: k => this.go(k) };
     const r = this.box = el('div', 'wk-root'); r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'Station works'); const top = el('div', 'wk-top'), tabs = this.tabs = el('div', 'wk-tabs'); tabs.setAttribute('role', 'tablist');
     this.pager = el('div', 'wk-pager'); TABS.forEach(([k, label], i) => { const b = btn('wk-tab', label, () => this.go(k)); b.setAttribute('role', 'tab'); tabs.append(b); const p = el('section', 'wk-pane'); p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-label', label); this.pager.append(p); });
     const x = btn('wk-x', '', () => { this.close(); hooks.close?.(); }); x.setAttribute('aria-label', 'Close'); top.append(tabs, x); r.append(top, this.pager); rootEl.append(r);

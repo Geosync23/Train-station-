@@ -2,7 +2,7 @@
 import { sunTimes } from '../sim/calendar.js';
 import { C, Canvas, el, head, style, text, font, clamp, lineInk, lineFill, num, arr, int, hhmm, disc, mod, setText, attempt, delayText } from './ui.js';
 import { movements, hist, nowMin, T, forecast, counters } from './data.js';
-style('ring', `.wk-rnote{padding:4px 18px 26px;font-size:17px;font-weight:600;min-height:92px;max-width:900px}.wk-rnote b{font-size:24px;font-weight:800;display:block}.wk-rnote ul{list-style:none;margin:8px 0 0;padding:0}.wk-rnote li{padding:4px 0;font-weight:600}@media(min-width:900px){.wk-ringp{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr;height:100%}.wk-ringp .wk-head{grid-column:2;padding-left:0}.wk-ringp .wk-cv{grid-column:1;grid-row:1/3}.wk-rnote{grid-column:2;padding-left:0}}`);
+style('ring', `.wk-rnote{padding:4px 18px 26px;font-size:17px;font-weight:600;min-height:92px;max-width:900px}.wk-rnote b{font-size:24px;font-weight:800;display:block}.wk-rnote ul{list-style:none;margin:8px 0 0;padding:0}.wk-rnote li{padding:4px 0;font-weight:600}@container (min-width:900px){.wk-ringp{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr;height:100%}.wk-ringp .wk-head{grid-column:2;padding-left:0}.wk-ringp .wk-cv{grid-column:1;grid-row:1/3}.wk-rnote{grid-column:2;padding-left:0}}`);
 export function ring({ sim, hooks, pane }) {
   const H = head('', ''), cv = new Canvas(), box = el('div', 'wk-ringp'), note = el('div', 'wk-rnote'), nb = el('b'), np = el('span'), ul = el('ul'); note.append(nb, np, ul); box.append(H.el, cv.el, note); pane.append(box); let sel = null;
   function draw() {

@@ -22,7 +22,7 @@ style.dispatch = `
 .wk-det .wk-btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .wk-root .wk-det .wk-alt{background:${C.ink};color:${C.paper}}.wk-root .wk-det .wk-go{color:#fff}
 .wk-root .wk-det .wk-shut{position:absolute;right:4px;top:4px;width:48px;height:48px}.wk-shut:before,.wk-shut:after{content:"";position:absolute;left:14px;top:22px;width:20px;height:3px;background:${C.ink};transform:rotate(45deg)}.wk-shut:after{transform:rotate(-45deg)}
-@media(min-width:760px){.wk-det{left:auto;right:18px;bottom:18px;width:430px;border-radius:6px;padding-bottom:18px}}
+@container (min-width:760px){.wk-det{left:auto;right:18px;bottom:18px;width:430px;border-radius:6px;padding-bottom:18px}}
 @media(max-height:500px){.wk-dtop{height:44px}.wk-root .wk-dep{min-height:56px;width:210px;padding:5px 12px 4px}.wk-dep em{display:none}.wk-dep b{font-size:18px}.wk-det{right:8px;bottom:8px;padding:10px 14px}}
 `;
 const K = ['N', 'E', 'S'], laneOf = { N: 2.7, E: 5.5, S: 8.3 };

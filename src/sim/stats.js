@@ -15,7 +15,7 @@ export function createStats(W) {
   S.histograms = () => { const pu = {}, cl = {}, mo = new Array(10).fill(0), ag = {}, tk = {}; const { A, P } = W.M; for (let i = 0; i < A.n; i++) { if (!A.alive[i] || A.role[i]) continue; const p = P[i]; pu[p.kind] = (pu[p.kind] || 0) + 1; cl[p.cls] = (cl[p.cls] || 0) + 1; mo[Math.min(9, Math.floor(A.mood[i] * 10))]++; const a = p.age < 13 ? 'child' : p.age < 26 ? 'young' : p.age < 65 ? 'adult' : 'senior'; ag[a] = (ag[a] || 0) + 1; if (p.ticket) tk[p.ticket.kind] = (tk[p.ticket.kind] || 0) + 1; } S.purposes = pu; S.classes = cl; S.moods = mo; S.ages = ag; S.tickets = tk; };
   return S;
 }
-const PRICE = .13, KM_ACCESS = { bullet: 2.1, commuter: 1.6, local: 1.2, night: 1.8, heritage: 2.4 }, LEASE = { bullet: 2.5, commuter: 2.4, local: 1.6, night: 2.4, heritage: 3.5 }, KWH_KM = { bullet: 14, commuter: 9, local: 4.2, night: 13, heritage: 30 };
+const PRICE = .13, KM_ACCESS = { bullet: 1.8, commuter: 1.4, local: 1.1, night: 1.5, heritage: 2 }, LEASE = { bullet: 1.8, commuter: 1.8, local: 1.3, night: 1.7, heritage: 2.6 }, KWH_KM = { bullet: 14, commuter: 9, local: 4.2, night: 13, heritage: 30 };
 export function createMoney(W) {
   const M = {}, S = () => W.stats;
   W.pay = (i, amt, cat, o = {}) => { if (!(amt > 0)) return; const s = S(), p = W.M.P[i]; if (W.warping) { if (p) p.spent += amt; return; } // earlier takings are covered by the sketch of the morning

@@ -72,7 +72,7 @@ const css = `
 .wk-root .wk-alt{background:${C.ink3};border-radius:24px;padding:4px 20px 1px;font-weight:700;font-size:16px;min-height:48px}
 .wk-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
 .wk-num{font-variant-numeric:tabular-nums}
-@media(min-width:900px){.wk-head{padding:26px 32px 14px}.wk-head h2{font-size:38px}.wk-pick{padding:0 28px 8px}.wk-root .wk-tab{padding:3px 17px 0}}
+@container (min-width:900px){.wk-head{padding:26px 32px 14px}.wk-head h2{font-size:38px}.wk-pick{padding:0 28px 8px}.wk-root .wk-tab{padding:3px 17px 0}}
 @media(max-height:500px){.wk-top{height:46px}.wk-x:before,.wk-x:after{top:21px}.wk-head{padding:12px 18px 8px}.wk-head h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.wk-root.wk-on{animation:none}}
 `;
