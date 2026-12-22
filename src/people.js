@@ -74,7 +74,7 @@ export class Crowd {
       const tr = A.train[i]; if (tr >= 0 && tr !== fslot) { this.last[i] = -1; continue; }
       const dx = A.x[i] - A.px[i], dz = A.z[i] - A.pz[i], jump = dx * dx + dz * dz > 9, k = jump ? 1 : alpha; let x = A.px[i] + dx * k, y = A.py[i] + (A.y[i] - A.py[i]) * k, z = A.pz[i] + dz * k; let dr = A.ry[i] - A.pry[i]; dr -= Math.round(dr / (2 * PI)) * 2 * PI; let ry = A.pry[i] + dr * k; const lx = x, lz = z, ly = y; let kind = null;
       if (tr >= 0) { const c = Math.max(0, A.car[i]), q = poses[c]; if (!q || beyondPortal(q.x, q.z)) continue; kind = train.cars[c].kind; x = q.x + lx * q.c + lz * q.s; z = q.z - lx * q.s + lz * q.c; y = q.y + CAR_FLOOR + ly + Math.sin(q.pitch) * lx; ry += q.h; }
-      this.wx[i] = x; this.wy[i] = y; this.wz[i] = z; this.wr[i] = ry;
+      this.wx[i] = x; this.wy[i] = y; this.wz[i] = z; this.wr[i] = ry; if (this.skip && this.skip(i, x, z)) continue; // a game may keep the view clear
       // cull
       let vis = true; for (let p = 0; p < 24; p += 4) if (P[p] * x + P[p + 1] * (y + .9) + P[p + 2] * z + P[p + 3] < -4) { vis = false; break; }
       const ddx = lx - this.lx[i], ddz = lz - this.lz[i], mv = Math.sqrt(ddx * ddx + ddz * ddz); this.lx[i] = lx; this.lz[i] = lz; if (!vis) { this.last[i] = -1; continue; }

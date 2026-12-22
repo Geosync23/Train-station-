@@ -1,0 +1,72 @@
+// THE PLAYER: one more agent in the crowd, moved by a thumb instead of a timetable. Feet, walls, doors, carriages, and the camera behind them.
+import { gates, facilities, FLOOR, HALL, trackZ, platforms, benches, tables } from '../../layout.js';
+import { blockedAt } from '../../sim/nav.js';
+import { CAR_FLOOR, GAP } from '../../carplans.js';
+const cl = (v, a, b) => Math.max(a, Math.min(b, v)), DEG = Math.PI / 180;
+const lerpA = (a, b, t) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * t; };
+// where a person can stand inside each carriage (car-local metres)
+export function canStand(car, x, z, room) {
+  const p = car.plan, L = p.len / 2; if (Math.abs(x) > L + GAP / 2 + .1) return false; if (Math.abs(x) > L - .75) return Math.abs(z) < .42;
+  if (Math.abs(x) > 7.25) return z > -.12 && z < 1.15; // vestibule; the WC is on the other side
+  if (p.rooms.length) { if (z > .7 && z < 1.22) return true; for (const r of p.rooms) { if (Math.abs(x - r.doorX) < .36 && z > -.2 && z <= .75) return true; if (z <= .42 && z > (p.kind == 'n_sleeper' ? -.42 : -1.15)) { if (p.kind == 'n_sleeper' ? Math.abs(x - r.x) < 1.02 : Math.abs(x - r.x) < .42) return true; } } return false; }
+  if (p.kind == 'n_diner') return x > 4.45 ? z > -.02 && z < 1.05 : Math.abs(z) < .5; return z > -.42 && z < .2;
+}
+export class Player {
+  constructor(E, look) {
+    this.E = E; const W = this.W = E.sim.world, M = this.M = W.M, i = this.i = M.alloc(); const p = M.P[i] = W.pax.newP(i, 'crew', { seed: look, age: 24 }); p.phase = 'crew'; p.job = 'conductor'; p.roster = { name: 'You', role: 'conductor', morale: 1, shift: 'tonight' };
+    const A = this.A = M.A; A.role[i] = 2; A.look[i] = look; A.state[i] = 18; M.H.wake[i] = 1e15; M.H.mv[i] = 0; this.x = this.z = 0; this.y = FLOOR; this.ry = 0; this.v = 0; this.train = null; this.car = 0; this.stick = { x: 0, y: 0 }; this.frozen = false; this.yaw = 0; this.pitch = 17 * DEG; this.dist = innerWidth < innerHeight ? 8.2 : 6.6; this.pose = 0; this.sit = null; this.cam = { x: 0, y: 2, z: 0, yaw: 0, pitch: .3, dist: 6 }; this.shot = null; this.outside = null; this.auto = null; this.steps = 0; this.onStep = null;
+  }
+  put(x, z, ry, y = FLOOR) { this.train = null; Object.assign(this, { x, z, y, ry, sit: null, pose: 0 }); this.A.train[this.i] = -1; this.sync(); }
+  board(t, car, x, z) { this.train = t; this.car = car; this.x = x; this.z = z; this.y = 0; this.sit = null; this.pose = 0; this.outside = null; this.sync(); }
+  sync() { const A = this.A, i = this.i; A.x[i] = A.px[i] = this.x; A.z[i] = A.pz[i] = this.z; A.y[i] = A.py[i] = this.y; A.ry[i] = A.pry[i] = this.ry; A.speed[i] = this.v; A.pose[i] = this.v > .15 ? 1 : this.pose; A.train[i] = this.train ? this.train.slot : -1; A.car[i] = this.car; this.M.H.fry[i] = this.ry; this.M.H.mv[i] = 0; }
+  world(x = this.x, z = this.z) { if (!this.train) return { x, y: this.y, z }; const c = this.E.carPose(this.train.cars[this.car], this.E.sim.alpha), C = Math.cos(c.h), s = Math.sin(c.h); return { x: c.x + x * C + z * s, y: c.y + CAR_FLOOR, z: c.z - x * s + z * C, h: c.h }; }
+  free(x, z) {
+    if (this.train) return canStand(this.train.cars[this.car], x, z);
+    if (this.outside) return this.outside(x, z);
+    if (Math.abs(x + 5) < .9) { for (const g of gates) if (Math.abs(z - g.z) < .38) return true; if (x > -5.5 && x < -4.5) return false; }
+    if (blockedAt(x, z)) return false;
+    return true;
+  }
+  update(dt) {
+    const P = this, A = P.A; let sx = P.stick.x, sy = P.stick.y; if (P.frozen) sx = sy = 0; let mag = Math.min(1, Math.hypot(sx, sy)); const w0 = P.world(); let dx = 0, dz = 0;
+    if (P.auto) { const a = P.auto, q = P.train ? { x: a.x - P.x, z: a.z - P.z } : { x: a.x - P.x, z: a.z - P.z }, d = Math.hypot(q.x, q.z); a.t = (a.t || 0) + dt; if (d < .12 || a.t > 6) { P.auto = null; mag = 0; if (a.ry != null) P.ry = a.ry; a.done(); } else { dx = q.x / d; dz = q.z / d; mag = Math.min(.5, .15 + d); if (P.train) { const h = w0.h; const X = dx * Math.cos(h) + dz * Math.sin(h), Z = -dx * Math.sin(h) + dz * Math.cos(h); dx = X; dz = Z; } } }
+    else if (mag > .12) { const y = P.camYaw(), fx = -Math.cos(y), fz = -Math.sin(y), rx = Math.sin(y), rz = -Math.cos(y); dx = (fx * -sy + rx * sx) / mag; dz = (fz * -sy + rz * sx) / mag; if (P.sit) { P.sit = null; P.pose = 0; if (P.stand) { P.x = P.stand.x; P.z = P.stand.z; P.stand = null; } P.y = P.train ? 0 : P.y; } }
+    const run = P.train ? 2.1 : 4.6, want = mag < .13 ? 0 : P.train ? .7 + 1.4 * mag : mag > .82 ? run : 2.3 * mag; P.v += (want - P.v) * Math.min(1, dt * 9); if (P.v < .05) P.v = 0;
+    if (want && !P.sit) {
+      let lx = dx, lz = dz; if (P.train) { const h = w0.h; lx = dx * Math.cos(h) - dz * Math.sin(h); lz = dx * Math.sin(h) + dz * Math.cos(h); }
+      if (!P.train) for (let j = 0, n = 0; j < A.n && n < 14; j++) { if (!A.alive[j] || j == P.i || A.train[j] >= 0 || A.state[j] == 14) continue; const ex = P.x - A.x[j], ez = P.z - A.z[j], q = ex * ex + ez * ez; if (q > .3 || q < 1e-6) continue; n++; const d = Math.sqrt(q), k = (.55 - d) * 1.6; lx += ex / d * k; lz += ez / d * k; if (this.M.H.mv[j] == 1) { A.x[j] -= ex / d * dt * .8; A.z[j] -= ez / d * dt * .8; } }
+      const st = P.v * dt; let nx = P.x + lx * st, nz = P.z + lz * st, moved = true; const f = (a, b) => P.free(a, b), stuck = !f(P.x, P.z) && !P.train;
+      if (!stuck && !f(nx, nz)) {
+        if (f(nx, P.z) && Math.abs(lx) > .12) nz = P.z; else if (f(P.x, nz) && Math.abs(lz) > .12) nx = P.x; else { let ok = false; // slide round corners, into doorways and gate lanes
+          for (const s of [.25, -.25, .5, -.5, .8, -.8]) { if (Math.abs(lz) >= Math.abs(lx) ? f(P.x + s, nz) || f(P.x + s, P.z + Math.sign(lz) * .25) : f(nx, P.z + s) || f(P.x + Math.sign(lx) * .4, P.z + s)) { const e = Math.sign(s) * Math.min(st, Math.abs(s)); if (Math.abs(lz) >= Math.abs(lx)) { nx = P.x + e; nz = P.z; } else { nx = P.x; nz = P.z + e; } if (f(nx, nz)) { ok = true; break; } } } if (!ok) { nx = P.x; nz = P.z; moved = false; } }
+      }
+      const ax = nx - P.x, az = nz - P.z; P.x = nx; P.z = nz; if (P.train) P.cross(); if (moved) { P.steps += Math.hypot(ax, az); if (P.steps > (P.v > 3 ? 1.5 : .85)) { P.steps = 0; P.onStep?.(P.v); } } else P.v *= .5; const ang = Math.atan2(lx, lz); P.ry = lerpA(P.ry, ang, Math.min(1, dt * 11));
+    } else if (P.sit) P.v = 0;
+    P.sync();
+  }
+  cross() { const t = this.train, c = t.cars[this.car], L = c.plan.len / 2 + GAP / 2; if (Math.abs(this.x) < L) return; const up = (c.flip ? 1 : -1) * Math.sign(this.x), n = t.cars[this.car + up]; if (!n || n.plan.crewOnly || (this.noCar && this.noCar(this.car + up))) { this.x = Math.sign(this.x) * (L - .05); return; } this.car += up; this.x = -Math.sign(this.x) * (n.plan.len / 2 + GAP / 2 - .06); if (c.flip != n.flip) { this.x = -this.x; this.z = -this.z; this.ry += Math.PI; } this.onCar?.(this.car); }
+  go(x, z, ry) { return new Promise(done => { this.auto = { x, z, ry, done }; }); }
+  // ---- camera. Outdoors it follows behind the shoulder; on board it looks through the cut wall.
+  camYaw() { return this.cam.yaw; }
+  look(dx, dy) { if (this.shot) return; if (this.train) { this.tYaw = cl((this.tYaw || 0) + dx * .004, -.7, .7); this.tPitch = cl((this.tPitch || 0) + dy * .003, -.22, .5); } else { this.yaw += dx * .0058; this.pitch = cl(this.pitch + dy * .004, 4 * DEG, 62 * DEG); this.lookT = 2.2; } }
+  zoom(f) { if (this.train) this.tZoom = cl((this.tZoom || 1) * f, .6, 1.9); else this.dist = cl(this.dist * f, 3, 30); }
+  camera(dt) {
+    const E = this.E, S = E.S, c = this.cam, w = this.world(), port = innerWidth < innerHeight; let g, k = 7, near = .15;
+    if (this.shot) { g = this.shot(dt, w, port); k = g.k ?? 4; near = g.near ?? .15; }
+    else if (this.train) { const side = this.camSide || 1, base = Math.atan2(Math.cos(w.h) * side, Math.sin(w.h) * side), hf = Math.atan(Math.tan(S.cam.fov * DEG / 2) * S.cam.aspect), d = (port ? 3.5 : 7.4) / Math.tan(hf) * (this.tZoom || 1); g = { x: w.x, y: w.y + (port ? .75 : .95), z: w.z, yaw: base + (this.tYaw || 0), pitch: 14 * DEG + (this.tPitch || 0), dist: d }; near = .5; k = 8; }
+    else { if (this.lookT > 0) this.lookT -= dt; else if (this.v > .5) { const b = Math.atan2(-Math.cos(this.ry), -Math.sin(this.ry)); let e = b - this.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); if (Math.abs(e) < 2.3) this.yaw += e * Math.min(1, dt * .9 * Math.min(1, this.v / 2)); } let d = this.dist; d = this.clear(w, this.yaw, this.pitch, d); g = { x: w.x, y: w.y + 1.45, z: w.z, yaw: this.yaw, pitch: this.pitch, dist: d }; k = d < c.dist - .4 ? 16 : 9; }
+    const cut = this.shot?.cut || (this.shotKey != (this.shot || null)); if (g.snap || this.snap) { Object.assign(c, { x: g.x, y: g.y, z: g.z, yaw: g.yaw, pitch: g.pitch, dist: g.dist }); this.snap = false; } this.shotKey = this.shot || null; void cut;
+    const e = 1 - Math.exp(-k * dt), e2 = 1 - Math.exp(-(this.shot ? k : 26) * dt); c.x += (g.x - c.x) * e2; c.y += (g.y - c.y) * e; c.z += (g.z - c.z) * e2; c.yaw = lerpA(c.yaw, g.yaw, this.shot || this.train ? e : 1 - Math.exp(-22 * dt)); c.pitch += (g.pitch - c.pitch) * e; c.dist += (g.dist - c.dist) * e;
+    const cp = Math.cos(c.pitch), cam = S.cam; cam.position.set(c.x + Math.cos(c.yaw) * cp * c.dist, c.y + Math.sin(c.pitch) * c.dist, c.z + Math.sin(c.yaw) * cp * c.dist); if (this.shake) { cam.position.y += (Math.random() - .5) * this.shake; cam.position.x += (Math.random() - .5) * this.shake; } cam.lookAt(c.x, c.y, c.z); if (cam.view) cam.clearViewOffset(); const lift = this.lift || 0; this.liftV = (this.liftV || 0) + (lift - (this.liftV || 0)) * Math.min(1, dt * 5); if (this.liftV > .003) cam.setViewOffset(innerWidth, innerHeight, 0, this.liftV * innerHeight, innerWidth, innerHeight); cam.near = Math.max(.12, near); cam.far = 3600; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const r = E.rig; r.t.set(c.x, c.y, c.z); r.dist = c.dist; r.yaw = c.yaw; r.pitch = c.pitch; r.g.t.copy(r.t); r.g.dist = r.dist; return true;
+  }
+  clear(w, yaw, pitch, d) { if (this.outside) return d; const cp = Math.cos(pitch), sp = Math.sin(pitch), X = Math.cos(yaw) * cp, Z = Math.sin(yaw) * cp; for (let q = .6; q <= d; q += .2) { const x = w.x + X * q, y = w.y + 1.45 + sp * q, z = w.z + Z * q; if (solidAt(this.E, x, y, z)) return Math.max(1.1, q - .35); } return d; }
+}
+const TALL = facilities.filter(f => f.foot && f.type != 'piano' && f.type != 'parkmeter').map(f => [...f.foot, f.type == 'info' ? 2.6 : f.type == 'vending' || f.type == 'atm' || f.type == 'lockers' || f.type == 'photobooth' ? 3.2 : f.type == 'ticketOffice' ? 4.6 : 4.4]);
+export function solidAt(E, x, y, z) {
+  if (y < FLOOR + .25) return true; for (const f of TALL) if (x > f[0] - .25 && x < f[2] + .25 && z > f[1] - .25 && z < f[3] + .25 && y < f[4] + FLOOR) return true;
+  if (y < 13 && x > HALL.x0 - .6 && x < HALL.x0 + .6 && Math.abs(z) < 51) { let door = false; for (const [d, w] of [[-40, 6], [-20, 6], [0, 10], [20, 6], [40, 6]]) if (Math.abs(z - d) < w / 2 - .3 && y < 6) door = true; if (!door) return true; }
+  if (x > -62 && x < 166 && Math.abs(z) > 49.4 && y < 14) return true;
+  if (x > 3 && y < 4.6) for (const t of E.sim.trains) { if (!t.atPlatform && t.state != 'arriving' && t.state != 'departing') continue; const tz = trackZ(t.track); if (Math.abs(z - tz) < 1.75) for (const c of t.cars) if (Math.abs(x - c.x) < c.plan.len / 2 + .4) return true; }
+  return false;
+}
