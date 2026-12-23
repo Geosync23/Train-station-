@@ -38,7 +38,7 @@ export class Player {
       const st = P.v * dt; let nx = P.x + lx * st, nz = P.z + lz * st, moved = true; const f = (a, b) => P.free(a, b), stuck = !f(P.x, P.z) && !P.train;
       if (!stuck && !f(nx, nz)) {
         if (f(nx, P.z) && Math.abs(lx) > .12) nz = P.z; else if (f(P.x, nz) && Math.abs(lz) > .12) nx = P.x; else { let ok = false; // slide round corners, into doorways and gate lanes
-          for (const s of [.25, -.25, .5, -.5, .8, -.8]) { if (Math.abs(lz) >= Math.abs(lx) ? f(P.x + s, nz) || f(P.x + s, P.z + Math.sign(lz) * .25) : f(nx, P.z + s) || f(P.x + Math.sign(lx) * .4, P.z + s)) { const e = Math.sign(s) * Math.min(st, Math.abs(s)); if (Math.abs(lz) >= Math.abs(lx)) { nx = P.x + e; nz = P.z; } else { nx = P.x; nz = P.z + e; } if (f(nx, nz)) { ok = true; break; } } } if (!ok) { nx = P.x; nz = P.z; moved = false; } }
+          for (const s of P.train ? [.2, -.2, .4, -.4, .6, -.6, .8, -.8, 1, -1, 1.2] : [.25, -.25, .5, -.5, .8, -.8]) { if (Math.abs(lz) >= Math.abs(lx) ? f(P.x + s, nz) || f(P.x + s, P.z + Math.sign(lz) * .25) : f(nx, P.z + s) || !P.train && f(P.x + Math.sign(lx) * .4, P.z + s)) { const e = Math.sign(s) * Math.min(st, Math.abs(s)); if (Math.abs(lz) >= Math.abs(lx)) { nx = P.x + e; nz = P.z; } else { nx = P.x; nz = P.z + e; } if (f(nx, nz)) { ok = true; break; } } } if (!ok) { nx = P.x; nz = P.z; moved = false; } }
       }
       const ax = nx - P.x, az = nz - P.z; P.x = nx; P.z = nz; if (P.train) P.cross(); if (moved) { P.steps += Math.hypot(ax, az); if (P.steps > (P.v > 3 ? 1.5 : .85)) { P.steps = 0; P.onStep?.(P.v); } } else P.v *= .5; const ang = Math.atan2(lx, lz); P.ry = lerpA(P.ry, ang, Math.min(1, dt * 11));
     } else if (P.sit) P.v = 0;
