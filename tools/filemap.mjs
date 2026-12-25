@@ -1,0 +1,6 @@
+// node tools/filemap.mjs : rewrites docs/FILES.md from the first comment line and the exports of every source file and tool
+import fs from 'fs'; import path from 'path';
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : /\.(js|mjs|cjs|sh|py)$/.test(e.name) ? [path.join(d, e.name)] : []);
+const row = f => { const s = fs.readFileSync(f, 'utf8'), c = (s.match(/^(?:\/\/|#(?!!)) ?(.*)$/m) || ['', ''])[1].slice(0, 230).replace(/\|/g, '/'), x = [...s.matchAll(/^export (?:async )?(?:const|let|function\*?|class) (\w+)/gm)].map(m => m[1]).slice(0, 10).join(', '); return `| \`${f}\` | ${s.length / 1024 | 0} | ${c} | ${x} |`; };
+let out = '# Every file\nMade by `node tools/filemap.mjs`. Run it again after adding files. The first comment line of each file is its description, so keep that line true.\n'; const by = {}; for (const f of [...walk('src'), ...walk('tools')].sort()) (by[path.dirname(f)] ||= []).push(f);
+for (const [d, L] of Object.entries(by)) out += `\n## ${d}\n| File | KB | What it is | Exports |\n|---|---|---|---|\n${L.map(row).join('\n')}\n`; fs.writeFileSync('docs/FILES.md', out); console.log(Object.values(by).flat().length, 'files');

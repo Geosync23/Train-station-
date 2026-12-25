@@ -1,0 +1,30 @@
+# How it is drawn
+Target: a high-end phone. Everything is made by code at start; no image, sound or model files.
+
+## The kit (`src/kit.js`)
+`Builder` collects boxes, slabs, cylinders, extrusions and surfaces and merges them into one geometry. Colour, roughness, metalness, glow and pattern travel as vertex attributes, so a whole building is **one draw call with one material**. `m('#colour', { r, m, e, p: PAT.brick })` describes a surface; `PAT` patterns (tile, brick, wood, terrazzo, roof, windows, leaves, water and so on) are drawn in the shader and fade out with distance so that nothing shimmers. `Signs` packs all lettering into one texture. `makeOpaque`, `makeGlass`, `patch` give any material the same light, snow, style and night behaviour.
+
+Shared dials `U`: `uNight` 0..1, `uSnow`, `uWet`, `uStyle` (0 museum miniature, 1 architect's model, 2 travel poster, 3 night blueprint), `uSleep` (parts of the station that are closed), `uTime`.
+
+At night the hall and square glow from light pools in the shader; there are almost no real lights. That is why night costs nothing.
+
+## Trains (`src/trains.js`, `src/trains/`)
+Outside: one instanced draw call per kind of car and livery, near and far version. Windows are true interior mapping: a ray is traced into a virtual saloon, so you look into depth without geometry. The focused train changes to cut shells with full interiors built on first use, at the very coordinates the simulation walks people to (`carplans.js`); that shared plan is the most important idea in the trains. Paint, lettering and destination boards are vertex data and one atlas.
+
+## People (`src/people.js`, `src/people/`)
+One rig in the vertex shader, three levels of detail, three draw calls for everybody. Joint angles are computed per visible person, stride length matches real speed, so feet do not slide. Look, clothes and luggage come from one number (`look`) and accessory bits. `crowd.skip(i, x, z)` hides somebody who blocks the camera.
+
+## Light and picture (`src/render.js`)
+HDR scene with multisampling, half-size ambient occlusion, blur pyramid used for both bloom and tilt-shift, then colour grade. One shadow map that follows the camera. Quality steps down by itself when frames are slow (pixel ratio first, then ambient occlusion).
+
+## Style in words
+Proportions close to real, slightly toy-like; faces simple; materials honest; warm low sun; navy, cream, coral and brass. The miniature look (shallow focus) fades when you come close. Interface: solid navy panels, cream text, the Overpass typeface (drawn after road and rail signs), coral only for the active thing.
+
+## Performance rules
+Merge, instance, share the material. No geometry or arrays made per frame. Cull what is behind the camera and simplify what is far. Measure `renderer.info` before and after. Transparent surfaces and shadows cost most on phones.
+
+## Traps
+- `renderer.info` counts only the last pass unless reset by hand.
+- A material patched twice needs its own cache key.
+- The first live frame can arrive with no time passed; every update must survive `dt = 0`.
+- Hidden scenes still cost memory; prototypes hide the station with `E.away`.

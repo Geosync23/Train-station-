@@ -45,3 +45,13 @@ A proper, traditional management game about a station, except that you run the p
 - BIRDS on screen: instanced, animated (peck, walk, hop, flap, glide, puff up in the cold), hundreds, flocking properly, readable from high up and adorable close. They land by the people who are really eating. This is the visual heart: spend effort here.
 - SHAPE: 4 seasons compressed into a run of about 25–30 minutes, with clear goals per season, ending in a decision by the station: eviction, or official mascots with a statue on the plaza. Then free play.
 - Interface: its own world: scratched pigeon-ish field notes, ringed-bird tags, ledger of grain, whatever is best; warm and funny, but the management information must be first-class: what is limiting me, where are my birds, what happens tonight.
+
+## THE NIGHT TRAIN (`night`)
+A half-hour story on foot. First shift as conductor, the Sunday before Christmas, under Otti who retires that night. Five chapters: changing room and hall; platform and departure at 22:00; tickets and supper on board; a power cut in the snow with a stowaway and an old letter; Stockholm in the morning. Choices (a flag object `G.F`) change who arrives and how their stories end. Everyone in the station can be spoken to and answers from their own simulated day.
+Design notes: printed matter is the interface (dialogue on ticket card, every choice is punched); one tune carries the feeling; real passengers do as they like around the story. Technically: `story.js` is async functions; `cast.js` borrows simulated people; `country.js` moves the landscape past a standing train; `player.js` walks.
+
+## What testing showed
+- **Line by Line**: sensible robot won three full games, idle lost. Too forgiving: about 13,000 left over at the end. A game takes about an hour.
+- **COO**: sensible wins with 6 to 7 council votes, casual narrowly with 5, greedy and idle lose. About half an hour. Known flaw: can be won with Notoriety at 100.
+- **The night train**: all chapters pass on two story paths with the real buttons; every carriage can be walked end to end. Length 20 to 30 minutes is a guess.
+- None of them has been judged on a real phone or by ear.
