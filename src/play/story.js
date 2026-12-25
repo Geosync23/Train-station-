@@ -30,6 +30,9 @@ const LINKS = {
   drive_in: r => r.water < .8 ? ['They come off that train holding their heads, and their coffee, and each other.', () => [-.12, 'thrown about in the last metres']] : r.water > .96 ? ['They step off that train in a good mood and could not say why.', () => [.06, 'a gentle arrival']] : null,
   pass_case: r => r.score < .7 ? ['Somebody with a suitcase came through here. You can tell by the ankles.', () => [-.04, 'a suitcase with a bad wheel']] : null,
   desk_announce: r => r.score < .55 ? ['Half of them ran to the wrong platform and back. They are here now, and warm.', () => [-.08, 'sent to the wrong platform']] : null,
+  arr_gates: r => r.score < .5 ? ['Some of them are still queueing at the gates. The next ones have to climb round them.', () => [-.05, 'a crush at the gates']] : null,
+  arr_left: r => r.back > 1 ? [`${r.back == 3 ? 'Three' : 'Two'} people walk home with something they had already given up.`, () => [.04, 'somebody ran after a stranger with a scarf']] : null,
+  arr_crowd: r => r.angry > 2 ? ['A handful of people have not calmed down. They are getting on this train.', () => [-.1, 'nobody would tell them anything']] : r.gone > 8 ? [`${r.gone} people have left by other ways. There are free seats, and it is quieter.`, () => [.06, 'a seat for the coat as well']] : null,
   plat_dispatch: r => /left behind/.test(r.note || '') ? ['There is a face missing on this train. Everybody saw the door shut on it.', () => [-.08, 'saw somebody left behind']] : /late|waiting/.test(r.note || '') && r.score < .7 ? ['It left late, and all of them know a connection they will miss.', () => [-.07, 'left late']] : null,
   drive_out: r => r.water < .85 ? ['People in the aisle are still picking up their things.', () => [-.1, 'a rough start']] : null,
 };
