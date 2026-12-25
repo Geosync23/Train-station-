@@ -15,10 +15,10 @@ function extra(K) { const R = roles(K), S = usable(); return `<h2 style="font-si
 function act(q, K) { const [a, id] = q.split(':'); if (a == 'open') { openG = openG == id ? null : id; return; } const R = roles(K), isScene = !!SCENES[id]; if (isScene) { const n = R[id] ? NEXT[R[id]] : 'on'; n == 'auto' ? delete R[id] : R[id] = n; } else R[id] = NEXT[R[id] || 'auto']; K.save('roles', R); }
 // draw the cast: every locked scene, the key scenes, then others by weight, favouring groups not yet used and scenes not seen lately
 export function cast(K, kind, n) {
-  const R = roles(K), parts = PARTS[kind], seen = K.load('seen') || {}, pool = usable().filter(s => parts.includes(s.part) && modeOf(R, s) != 'off'), out = [], used = {}; const add = s => { if (out.includes(s)) return; out.push(s); used[s.group] = (used[s.group] || 0) + 1; };
+  const R = roles(K), parts = PARTS[kind], seen = K.load('seen') || {}, pool = usable().filter(s => parts.includes(s.part) && modeOf(R, s) != 'off'), out = [], used = {}; const add = s => { if (out.includes(s) || s.alike && out.some(q => q.alike == s.alike) && R[s.id] != 'on') return; /* never two of the same sort in one story */ out.push(s); used[s.group] = (used[s.group] || 0) + 1; };
   pool.filter(s => R[s.id] == 'on').forEach(add); const strict = pool.some(s => modeOf(R, s) == 'on'); for (const g of GROUPS) if (R[g.id] == 'on') { const L = pool.filter(s => s.group == g.id && !out.includes(s) && modeOf(R, s) == 'on'); for (let k = 0; k < 3 && L.length; k++) add(L.splice(K.rng() * L.length | 0, 1)[0]); }
   if (!strict) pool.filter(s => s.key).forEach(add);
-  while (out.length < n) { const L = pool.filter(s => !out.includes(s)); if (!L.length) break; const w = L.map(s => s.weight * (s.key ? 2 : 1) / (1 + (used[s.group] || 0) * 1.3) / (1 + (seen[s.id] || 0) * .6)); let r = K.rng() * w.reduce((a, b) => a + b, 0), i = 0; while ((r -= w[i]) > 0 && i < L.length - 1) i++; add(L[i]); }
+  while (out.length < n) { const L = pool.filter(s => !out.includes(s) && !(s.alike && out.some(q => q.alike == s.alike))); if (!L.length) break; const w = L.map(s => s.weight * (s.key ? 2 : 1) / (1 + (used[s.group] || 0) * 1.3) / (1 + (seen[s.id] || 0) * .6)); let r = K.rng() * w.reduce((a, b) => a + b, 0), i = 0; while ((r -= w[i]) > 0 && i < L.length - 1) i++; add(L[i]); }
   for (const k in seen) seen[k] *= .7; for (const s of out) seen[s.id] = (seen[s.id] || 0) + 1; K.save('seen', seen); return out.sort((a, b) => a.order - b.order);
 }
 const NUM = t => t.turn?.out?.number || t.number || '';

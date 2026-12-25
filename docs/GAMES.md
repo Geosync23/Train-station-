@@ -21,6 +21,7 @@ scene({ id: 'disp_flag', group: 'platform', role: 'Dispatcher', name: 'Right awa
 ```
 `yield 2` waits two seconds of play, `yield () => test` waits for something, bare `yield` waits a frame, `yield* other()` runs another generator. Quitting calls `return()` on the generator, so **clean-up belongs in `finally`**; hooks from `K.on` are removed by the kit.
 - `c` (context): `train` (live train or null), `turn` (its place in the timetable), `story` (true inside Story of a Train), plus whatever a game adds.
+- `alike: 'face'`: scenes with the same word never appear together in one story.
 - `solo: true` keeps a scene out of stories; `key: true` always includes it; `cap: 60` most play-seconds a story waits before leaving it out.
 - A scene works on any suitable train, by night and in snow, cleans up, and can be finished by the autopilot.
 
