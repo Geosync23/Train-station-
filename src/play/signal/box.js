@@ -63,7 +63,7 @@ export class Box {
 }
 // ---- a sensible person at the desk, for the autopilot and for measuring levels. skill 0..1
 export class Hand {
-  constructor(box, skill = .9) { this.b = box; this.k = skill; this.t = 0; this.wait = new Map(); }
+  constructor(box, skill = .9) { this.b = box; this.k = skill; this.t = 0; this.wait = new Map(); this.mode = 1; }
   // before: a thought takes a moment, longer for the clumsy
   ripe(t, key) { const k = t.id + key; let w = this.wait.get(k); if (w === undefined) this.wait.set(k, w = this.b.now + .5 + (1 - this.k) * (4 + this.b.rnd() * 14)); return this.b.now >= w; }
   // every move of the next minute and a half: when it is wanted, how long it locks the throat, how many people sit in it
