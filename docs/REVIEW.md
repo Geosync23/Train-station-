@@ -1,25 +1,55 @@
 # Review: playing the games as a stranger
 By `critic`, who built none of them. Played with real touches at 412x915 and 915x412 in a software-rendered browser, so frame rate, vibration and sound were not judged. "Lazy" means a strategy without thought: do nothing, always the same answer, mash. Scores are 1 to 10. Commits differ from section to section because builders are still working.
 
-## Ranking (second round, on 5ae82ff and 3c098a1)
-Fun, clarity and beauty. Marked * = played again in the second round; the others keep their old scores until their turn comes.
-1. Help desk 8 · 8 · 9
-2. Conductor 8 · 8 · 9
-3. Signal box* 8 · 7 · 9
-4. Earworm* 8 · 7 · 8
-5. Night attendant* 8 · 7 · 9
-6. Announcer* 8 · 7 · 9
-7. Story of a Train* 7 · 8 · 9
-8. Under the clock* 7 · 7 · 8
-9. Dispatcher* 7 · 6 · 8
-10. Two by two* 7 · 7 · 7
-11. The cake* 5 · 7 · 8 (7 for fun once the train can be caught)
-12. Driver 7 · 6 · 8
-13. Shunter 7 · 6 · 7
-14. Trolley* 6 · 6 · 8
-15. Station manager 6 · 7 · 7 (not played again yet)
-16. Night shift 6 · 7 · 7
-17. Technician 6 · 5 · 7 (not played again yet)
+## Ranking (after the second round, on 6703cb8)
+Fun, clarity and beauty. Help desk was not played again; the shunter was not judged by thumb.
+1. Conductor 9 · 8 · 9
+2. Help desk 8 · 8 · 9
+3. Signal box 8 · 7 · 9
+4. Earworm 8 · 7 · 8
+5. Night attendant 8 · 7 · 9
+6. Announcer 8 · 7 · 9
+7. Station manager 8 · 7 · 8 (was 6 · 7 · 7)
+8. Driver 8 · 7 · 8
+9. Story of a Train 7 · 8 · 9
+10. The cake 7 · 8 · 8
+11. Technician 7 · 8 · 8 (was 6 · 5 · 7)
+12. Trolley 7 · 8 · 8 (was 6 · 6 · 8)
+13. Dispatcher 7 · 7 · 9
+14. Under the clock 7 · 7 · 8
+15. Shunter 7 · 7 · 8
+16. Two by two 7 · 7 · 7
+17. Night shift 6 · 7 · 8
+
+**Checked on 6703cb8 after the builders' last repairs**: The cake can be won (three stars for care, two for clumsiness, one for a rush, 10 to 31 seconds to spare); the crowded door stands in the middle of the upright picture; the first trolley customer can be seen, three rings announce the jolt and the autopilot earns three stars. Points 0, 1, 2 and 3 of the list "Second round" are settled.
+
+**The three weakest now**
+- **Night shift**: short, and it wakes the train for you. Let nobody win by watching.
+- **Two by two**: children too small to be counted sideways; the counting is the heart of the game.
+- **Shunter**: a good puzzle that nobody pushes; without a touch it waits for ever.
+
+## Second round, last group (61b71b8): what is still wrong
+Asked for by the lead: (1) punching everybody and waving everybody through give no star in shifts 1, 2 and 4; (2) ignoring somebody unwell costs a star, stands on the end card and blocks "Faultless" (shifts 3, 5 and 6: two stars); (3) the cough panel closes, after a good cough, after a short one, and by itself when the train has left the stop. All three are right. Most serious first:
+1. **Night shift: doing nothing earns a star and opens the next night.** Not one touch: after 133 seconds "It is awake", one star, "Cold start: Woken without a flicker" and "Two halves: the day crew was faster". Suggest: no star, and "Somebody else woke it".
+2. **Conductor: the wrong remedy is as good as the right one.** "Bleeding a little, from a tin", answer "Open the window, walk to the door together": three stars and "Faultless" in shift 4. Suggest: "Faultless" only with the right remedy, and the person says what would have helped.
+3. **Conductor: nobody is pointed at the sick for long, and the card contradicts itself.** "Somebody unwell: waited in vain" stands below "The carriage: They would like you to stay". Suggest: at most "Quiet".
+4. **Manager: an unanswered question holds the day.** "Next" jumps well from event to event, but each question then stands for 30 to 40 seconds at normal speed if one does not answer. The first day takes 150 seconds like that. Suggest: pressing "Next" again takes the second answer.
+5. **Manager: the reason for losing is the last detail, not the reason.** "The ministry signs. What was missing: Sea 2 has a contract but no track", while the desk showed 1 of 3 trains and no bakery. A greedy campaign ended with "Agnes Holm needs a day to calm down". Suggest: name the goal that was missed first.
+6. **Driver: without a touch the train stands for ever** (200 seconds, "+1:14", one hint at the beginning). Everywhere else somebody speaks up or takes over by now.
+7. **Driver, upright: a post of the window stands on the track** and the ribbon covers a sixth of the view. The start is now two seconds of closed doors, and the end card tells the truth ("They noticed the station", 0%, 2 missed): both fixed.
+8. **Shunter: without a touch the yard waits for ever** after old Benno has made the first coupling; he repeats one sentence every minute.
+9. **Counting the children**: "0 so far" on the sign still counts for the player.
+What is clearly better: the technician (one sentence at a time, "Tap a wheel"; passengers and dispatcher push after the departure time; the end card "For about four hundred metres"); the manager (the lamp as the first act, a ministry that counts, an idle campaign lost on day 7, a greedy one in chapter 2, and an ending with a pen and clock four that is the best scene in the game); the conductor's shifts 3 to 8.
+Played: conductor all eight shifts to the end by touch, with the class, the telephone and the sick; the toilet door did not come up. Technician: signing at once, no touch, clumsy thumbs in the second level (three stars), autopilot in the last two. Manager: first two days by touch, campaigns of 22 days (sensible), 7 (idle), 8 (greedy) without a picture, the winning and the losing end by touch. Driver: no touch, lever at the top, autopilot. Shunter and night shift: autopilot, no touch, clumsy thumbs in "By lamplight" (not finished).
+
+## The station page
+Seen at noon, in the evening rush and on a rainy December night, upright and sideways. It is beautiful: the hall lit from inside, the tram in the snow, the harbour with its swans and houseboat, the crane, the fish rolls. Things a proud owner would still notice:
+1. **Nine signs without words** at the right edge cover a tenth of the picture sideways and the most interesting third upright. Nobody can guess the mountain, the arch and the three circles. Suggest: fold them into one button, with names.
+2. **At noon the page does not show its own miracle.** The clock tower opens at 12:00, and nothing leads the eye there. Suggest: a small bell in the news line that takes one to the tower.
+3. **Trams follow each other nose to tail** in the evening: four on two hundred metres of the boulevard. Suggest: a gap of at least a minute.
+4. **The throat is still a brown plain**, the largest empty area on the map, and the signal box looks straight at it. Suggest: weeds, huts, a path for the shunters, buffer stops with flowers.
+5. The platform I looked at (track 1 side, 12:01) had not one person on it while the hall was full.
+Not judged: frame rate, sound, the noon ritual itself.
 
 ## Second round: what is still wrong (5ae82ff, 3c098a1)
 No lazy strategy wins any more in the games played again: no touch gives no star in announcer, dispatcher, signal box, Two by two and Earworm; every zone open gives none at the announcer; mashing gives one star in Earworm and in the night attendant. Most serious first.
