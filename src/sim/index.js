@@ -75,7 +75,7 @@ export function createSim({ seed = 7, extraSolids = [], start = [9, 1, 470], gam
   sim.setGame = o => { if (o) Object.assign(W.G ||= {}, o); else W.G = null; /* null gives the station back its own timetable at the next jump */ buildNav([...extraSolids, ...townSolids, ...(W.G && W.G.solids || [])], W.G && W.G.staffDoor); };
   sim.addTurns = list => { const L = handTurns(seed, list, W.day0); W.turns.push(...L); W.turns.sort((a, b) => a.arr - b.arr); tableView(); return L; };
   sim.skip = min => { W.day0 -= min * 3; for (const u of W.turns) { u.a += min * 3; u.d += min * 3; } wx = null; clockIt(); };
-  sim.hold = (id, on) => { const t = W.trains.find(q => q.id == id); if (!t) return false; t.hold = !!on; W.event('hold', on ? `${t.number} is held by the station manager.` : `${t.number} is released.`, { train: t }); return true; };
+  sim.hold = (id, on) => { const t = W.trains.find(q => q.id == id); if (!t) return false; t.hold = t.byHand = !!on; W.event('hold', on ? `${t.number} is held by the station manager.` : `${t.number} is released.`, { train: t }); return true; };
   sim.setOpen = (id, on) => { const f = W.facilities[id]; if (!f) return false; f.forced = on === null ? null : on ? (W.F.scheduledOpen(f) ? null : true) : false; if (on === false) for (const L of f.lanes) for (const i of L.q.slice()) X.turnedAway(i, f, 'closed'); return true; };
   // for games: see docs/ARCHITECTURE.md, "Games"
   sim.onward = W.onward; sim.jobs = W.jobs; sim.life = W.life; sim.depot = W.depot; sim.ticket = W.tix.ticket; sim.truth = W.tix.truth; sim.askTicket = W.tix.ask; sim.people = W.tix; sim.follow = W.jobs.follow; sim.stage = W.jobs.stage; sim.getPerson = i => { const g = W.I.getPerson(i); if (g) g.memory = W.M.P[i].memory || []; return g; };
