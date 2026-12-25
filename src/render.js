@@ -52,7 +52,7 @@ vec3 aces(vec3 x){x*=.62;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1
 float vz(vec2 u){float d=texture2D(tD,u).r;vec4 p=iP*vec4(vec3(u,d)*2.-1.,1.);return -p.z/p.w;}
 void main(){vec2 u=vUv;vec3 c=texture2D(tC,u).rgb;float z=vz(u);float ao=texture2D(tA,u).r;ao=mix(1.,ao,aoOn*(1.-smoothstep(900.,2200.,z)));
 c*=mix(vec3(1.),mix(vec3(.36,.31,.36),vec3(1.),ao),1.);
-float coc=dof*smoothstep(fr*.75,fr*4.,abs(z-fd))*1.;coc=max(coc,dof*.42*smoothstep(.34,.56,abs(u.y-.5)));vec3 b1=texture2D(t1,u).rgb,b2=texture2D(t2,u).rgb;c=mix(c,mix(b1,b2,smoothstep(.4,1.,coc)),smoothstep(0.,.45,coc));
+float coc=dof*smoothstep(fr*.75,fr*4.,abs(z-fd))*1.;coc=max(coc,dof*.42*smoothstep(.34,.56,abs(u.y-.5)));if(dof>0.){vec3 b1=texture2D(t1,u).rgb,b2=texture2D(t2,u).rgb;c=mix(c,mix(b1,b2,smoothstep(.4,1.,coc)),smoothstep(0.,.45,coc));}
 vec3 bl=texture2D(tB,u).rgb;c+=max(bl-.75,0.)*.22+bl*(.035+.05*night);
 c*=expo;c=aces(c);
 c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));
