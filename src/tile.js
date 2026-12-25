@@ -16,6 +16,17 @@ function cutField(o, size, most) {
   const m = o.instanceMatrix.array.slice(), c = o.instanceColor?.array.slice(), L = cells(Array.from({ length: o.count }, (_, i) => i), i => m[i * 16 + 12], i => m[i * 16 + 14], o.geometry.index.count / 3, size, most); if (L.length < 2) return;
   L.forEach((t, n) => { const im = n ? new THREE.InstancedMesh(o.geometry, o.material, t.length) : o; if (n) share(o, im); t.forEach((i, j) => { im.setMatrixAt(j, M.fromArray(m, i * 16)); if (c) im.setColorAt(j, C.fromArray(c, i * 3)); }); im.count = t.length; im.computeBoundingSphere(); });
 }
+// Neighbours that share a material but overlap (the districts, the tree fields) are first put together, so that a cell is one piece and not one per neighbour. Only for things that never move and are never hidden by themselves.
+export function gather(root, from) {
+  const sets = new Map(), at = o => { o.updateWorldMatrix(true, false); return o.matrixWorld.elements.every((v, i) => v == (i % 5 ? 0 : 1)); };
+  for (const o of from) if (o.isMesh && o.geometry.index && at(o)) { const k = [o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, o.isInstancedMesh ? o.geometry.uuid + !!o.instanceColor : Object.entries(o.geometry.attributes).map(([n, a]) => n + a.itemSize + a.normalized + a.array.constructor.name).join()].join(); (sets.get(k) || sets.set(k, []).get(k)).push(o); }
+  for (const L of sets.values()) { if (L.length < 2) continue; const a = L[0]; let r;
+    if (a.isInstancedMesh) { r = new THREE.InstancedMesh(a.geometry, a.material, L.reduce((n, o) => n + o.count, 0)); let j = 0; for (const o of L) for (let i = 0; i < o.count; i++, j++) { o.getMatrixAt(i, M); r.setMatrixAt(j, M); if (o.instanceColor) { o.getColorAt(i, C); r.setColorAt(j, C); } } r.computeBoundingSphere(); }
+    else { let nv = 0, ni = 0; const maps = L.map(o => { const ix = o.geometry.index.array, m = new Int32Array(o.geometry.attributes.position.count).fill(-1); for (const i of ix) if (m[i] < 0) m[i] = nv++; ni += ix.length; return m; }); const g = new THREE.BufferGeometry(), I = new Uint32Array(ni);
+      for (const k in a.geometry.attributes) { const q = a.geometry.attributes[k], n = q.itemSize, out = new q.array.constructor(nv * n); L.forEach((o, z) => { const src = o.geometry.attributes[k].array, m = maps[z]; for (let i = 0; i < m.length; i++) if (m[i] >= 0) for (let c = 0; c < n; c++) out[m[i] * n + c] = src[i * n + c]; }); g.setAttribute(k, new THREE.BufferAttribute(out, n, q.normalized)); }
+      let j = 0; L.forEach((o, z) => { for (const i of o.geometry.index.array) I[j++] = maps[z][i]; }); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); r = new THREE.Mesh(g, a.material); }
+    r.castShadow = a.castShadow; r.receiveShadow = a.receiveShadow; r.renderOrder = a.renderOrder; root.add(r); for (const o of L) o.removeFromParent(); }
+}
 export function tile(root, size, { pad = 2, most = 9000 } = {}) {
   const L = []; root.traverse(o => { if (o.isMesh && o.frustumCulled && !Array.isArray(o.material) && o.geometry.index) L.push(o); });
   for (const o of L) if (o.isInstancedMesh) { if (o.boundingSphere) cutField(o, size, most); } else cutMesh(o, size, pad, most);

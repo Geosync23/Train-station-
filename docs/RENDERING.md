@@ -17,6 +17,10 @@ One rig in the vertex shader, three levels of detail, three draw calls for every
 ## Light and picture (`src/render.js`)
 HDR scene with multisampling, half-size ambient occlusion, blur pyramid used for both bloom and tilt-shift, then colour grade. One shadow map that follows the camera. Quality steps down by itself when frames are slow (pixel ratio first, then ambient occlusion).
 
+## Big things in pieces (`src/tile.js`)
+The buildings are merged and the trees instanced over hundreds of metres; one corner in sight, or in the shadow map, used to draw all of it. After building, `gather` joins neighbours that share a material and `tile` cuts everything standing into cells by density (the station up to 24,000 triangles a cell, the rest 30,000). Same picture, 15 to 25% fewer triangles, 20 to 90 more draw calls. Smaller cells save more triangles but cost calls: under 350 calls upright is the limit. `?whole` draws the old way. Gather only what never moves and is never hidden by itself.
+`node tools/break/cost.cjs 412x915 [views=hall,cab] [games=driver:local]` lists triangles and calls by owner, picture and shadow apart.
+
 ## Style in words
 Proportions close to real, slightly toy-like; faces simple; materials honest; warm low sun; navy, cream, coral and brass. The miniature look (shallow focus) fades when you come close. Interface: solid navy panels, cream text, the Overpass typeface (drawn after road and rail signs), coral only for the active thing.
 
