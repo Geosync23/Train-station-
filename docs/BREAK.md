@@ -8,27 +8,29 @@ By `breaker`, who built none of the games. Software-drawn browser on four cores:
 | `gametest`, 30 more seeds at six times of day | b328ca4 | no crash, no stuck train; two false alarms, corrected in the test |
 | `standtest`: every car can be walked | 0d50289 | pass |
 | 89 games, levels and scenes with the autopilot at .9 and .3, one size each | 8840c5f, unfinished and failed ones again on faec846 | all reach the end; no page or console errors in any full game |
-| The same 96 (with the newer ones), current main | fe393e2 | still running |
-| Each left by the real buttons at three random moments, then five minutes of railway | same | still running |
-| Clumsy thumbs for a minute: taps, drags, two fingers, pause, turning the phone | same | still running |
+| The same 96 (with the newer ones), good and bad player, 192 runs | 4883ea1 | pass: all reach the end without errors. Only `mgr_day` started alone fails, it needs its game around it; Cold start and Two halves found no sleeping train at a quarter past five and ended at once (both pass at night, on faec846) |
+| Each left by the real buttons at three random moments, then five minutes of railway, 96 runs | 4883ea1, two again on fe3635b | 93 pass and leave nothing behind; `mgr_day` as above; two showed finding 1 and pass on the fixed version |
+| Clumsy thumbs for a minute each, 96 runs: 18,222 touches, 572 turns of the phone, 880 pauses | 4883ea1 | pass: no game broke, nobody was stuck, nothing left behind (`mgr_day` as above) |
+| Smoke test, 73 games and levels in one page, both shapes | 4977f85 | pass (in two parts; my time limit cut the first) |
 | Main menu: every page looked at, then mishandled for a minute (taps, back, turning, close and reopen, games started and left), both shapes | 9e1688d | pass: 1,285 touches, 33 turns, 21 games left, no error, no dead end. One wish: the switches in Settings are 34 pixels high, small for a thumb |
 | Twelve games one after another, then again | faec846 | no leak: second round flat (first 8 games of it; my time limit ended the run) |
 | Clean copy: clone, `npm ci`, both builds, one game in each | fe393e2 | pass: Driver and Conductor played to the end; the small build is 2.4 MB, .9 MB packed |
 
 ## Findings, most serious first
-1. **A waiting train was overtaken for ever.** Fixed in main (73a3910). RB 6206 stood 200 s overdue while later trains of its line left, without any job taken. `node tools/break/overtaken.mjs 0` (also 1, 2). Cause: in `src/sim/trains.js` the block ahead went to whoever was asked first in the tick it fell free.
-2. **A crash when a train ended out of sight with somebody in its door.** Fixed in main since 7d44004. `node tools/break/foot.mjs` crashes three times out of three without the guard in `boarded()` (`src/sim/onboard.js`): the person was put into a train whose slot was already empty.
-3. **Looking at the depot threw an error in every picture** (main from 3c43a78 until 22305cf): the new passengers were to be seated in the shunting engine.
-4. **The picture cost too much** (next chapter): up to 5.6 million triangles, half of it for shadows. Mostly cut.
-5. **Short freezes.** Longest single frames of script on this machine; a phone is likely slower.
+1. **The station could freeze for good.** Fixed in main (fe3635b). The menu or a game has the camera on a train, its journey ends meanwhile, and back in the station the info bar asks for a train that is gone. The error stopped the loop, because three.js asks for the next picture only after the present one. `node tools/break/gone.cjs`. `carbar()` in `src/main.js` lets go of the train, and the loop in `src/engine.js` survives a bad picture. Found by 2 of 96 leaving runs.
+2. **A waiting train was overtaken for ever.** Fixed in main (73a3910). RB 6206 stood 200 s overdue while later trains of its line left, without any job taken. `node tools/break/overtaken.mjs 0` (also 1, 2). Cause: in `src/sim/trains.js` the block ahead went to whoever was asked first in the tick it fell free.
+3. **A crash when a train ended out of sight with somebody in its door.** Fixed in main since 7d44004. `node tools/break/foot.mjs` crashes three times out of three without the guard in `boarded()` (`src/sim/onboard.js`): the person was put into a train whose slot was already empty.
+4. **Looking at the depot threw an error in every picture** (main from 3c43a78 until 22305cf): the new passengers were to be seated in the shunting engine.
+5. **The picture cost too much** (next chapter): up to 5.6 million triangles, half of it for shadows. Mostly cut.
+6. **Short freezes.** Longest single frames of script on this machine; a phone is likely slower.
    - Driver: .7 to .9 s at the start, looking for a place for the glass of water. Fixed here (`src/play/drive/glass.js`): same place in every cab, .01 to .3 s. Another .07 s builds the cab.
    - Conductor and Trolley: .2 to .4 s in the middle of play when the first passenger is seen close up (`bodyGeo`, `makeHead` in `src/play/crew/person.js`, about .14 to .22 s) together with the first cut-open car (`_cutPools` in `src/trains.js`, .12 s). Now built ahead: people in small pieces (`src/chores.js`), carriages behind the loading picture.
    - Jumping the calendar takes .3 to .7 s, but in the dark.
-6. **The whole station was drawn behind the technician's opaque bench**, 2.6 million triangles nobody sees. Fixed here for every table with a background (`src/play/kit.js`, `E.covered`).
-7. **"Start again" in the pause menu forgot the chosen level.** Fixed here (`src/play/kit.js`).
-8. **A single scene crashed when no fitting train was there, and its "Play again" did nothing.** Fixed here: it waits up to 40 s for a train. Only tests start single scenes; `mgr_day` still needs its game around it.
-9. **Scores where the robot or the scale is wrong** (first matrix, 8840c5f; several of these games were changed since): Trolley 3 gave 0 stars to the good player, Trolley 2 as well; The cake, rush and change, 0 stars for the good one and 1 for the bad one; Dispatcher 2 and four levels of the signal box do not tell careful from careless.
-10. **After an early departure from the game the station keeps the game's day** in the first matrix (snow after Dispatcher 2 and 4, Announcer 4, Signal box snow). Closing the menu now goes back to the day before (ddac18c).
+7. **The whole station was drawn behind the technician's opaque bench**, 2.6 million triangles nobody sees. Fixed here for every table with a background (`src/play/kit.js`, `E.covered`).
+8. **"Start again" in the pause menu forgot the chosen level.** Fixed here (`src/play/kit.js`).
+9. **A single scene crashed when no fitting train was there, and its "Play again" did nothing.** Fixed here: it waits up to 40 s for a train. Only tests start single scenes; `mgr_day` still needs its game around it.
+10. **Scores where the robot or the scale is wrong** (first matrix, 8840c5f): Trolley 3 gave 0 stars to the good player, Trolley 2 as well; The cake, rush and change, 0 stars for the good one and 1 for the bad one; Dispatcher 2 and four levels of the signal box do not tell careful from careless. In the last matrix (4883ea1) two are left: The cake, rush, gives 0 stars to the good and the bad player, and Signal out alone gives the good player .34 and the bad one .67.
+11. **After an early departure from the game the station keeps the game's day** in the first matrix (snow after Dispatcher 2 and 4, Announcer 4, Signal box snow). Closing the menu now goes back to the day before (ddac18c).
 
 ## What a picture costs
 Thousands of triangles (picture plus shadow) and draw calls, on the evening of a working day, upright 412x915 / sideways 915x412. "Before" is the state in front of the five cuts and before every train had its real passengers (branch at 61b71b8); "now" is 4883ea1, with real passengers in every train.
