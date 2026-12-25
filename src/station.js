@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Builder, Signs, m, PAT, makeOpaque, makeGlass, U } from './kit.js';
 import { FLOOR as Y, HALL, SHED, platforms, gates, COLS, benches, bins, planters, tables, facilities, facilityById, clocks, trackZ } from './layout.js';
+import { dress } from './dress.js';
 export const NAME = 'Sankt Aurel';
 let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0];
 export const W = { // material palette
@@ -27,7 +28,7 @@ export class Station {
     this.group = new THREE.Group(); scene.add(this.group);
     this.uRoof = { value: 1 }; this.signs = new Signs(2048);
     const b = this.b = new Builder(), roof = this.roof = new Builder();
-    const fac = this.fac = new Builder(); this.signsF = new Signs(1024); this.floors(b); this.vaults(roof); this.hallRoof(roof); this.walls(b, fac); this.shops(b); this.kiosks(b); this.tickets(b); this.info(b); this.gateline(b); this.platformKit(b); this.furniture(b); this.plaza(b);
+    const fac = this.fac = new Builder(); this.signsF = new Signs(1024); this.floors(b); this.vaults(roof); this.hallRoof(roof); this.walls(b, fac); this.shops(b); this.dressMesh = dress(this, b); this.kiosks(b); this.tickets(b); this.info(b); this.gateline(b); this.platformKit(b); this.furniture(b); this.plaza(b);
     this.opaqueMat = makeOpaque({ outdoor: false }); this.glassMat = makeGlass();
     const add = (bd, om, gm, cast = true) => { const g = bd.build(); this.tris = (this.tris || 0) + g.tris; if (g.opaque) { const k = new THREE.Mesh(g.opaque, om); k.castShadow = cast; k.receiveShadow = true; this.group.add(k); g.om = k; } if (g.glass) { const k = new THREE.Mesh(g.glass, gm); k.renderOrder = 5; this.group.add(k); g.gm = k; } return g; };
     add(b, this.opaqueMat, this.glassMat);
