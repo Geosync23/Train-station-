@@ -7,7 +7,7 @@ The documents are part of the work: whoever changes how something works updates 
 
 ## Rules
 - One simulation. A game never starts its own copy of a train, platform or passenger. It takes over a real job on a real train and hands it back, also when the player quits half way.
-- Invented names only: no real railways, companies or people.
+- Invented names only: no real railways, companies, people or station names. Real cities as destinations are fine (Paris, never "Paris Est").
 - This repository is public: no personal details, no keys, no model names, nothing the owner said word for word.
 - Player text: short, plain, sentence case, readable at arm's length. Touch first; keyboard and mouse also work.
 - Say what was not tested. A real phone and the sound cannot be tested here.

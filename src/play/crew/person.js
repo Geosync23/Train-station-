@@ -24,7 +24,7 @@ float up_(float d){float f=fwidth(d)+1e-5;return smoothstep(-f,f,d);}
 vec3 face(vec3 R){vec3 c=uSkin;vec3 q=R-vec3(0.,${HEAD_Y.toFixed(3)},0.);float ax=abs(q.x),sd=q.x<0.?0.:1.;if(q.z<0.)return c;
  c=mix(c,c*vec3(1.12,.68,.62),(.42+.55*uMood.x)*(1.-smoothstep(.1,1.+.5*uMood.x,length(vec2(ax-.058,q.y+.032)/vec2(.03,.024)))));
  c=mix(c,c*vec3(.72,.95,.66),uMood.y*.55);c=mix(c,c*vec3(.8,.66,.74),(.25+uMood.y*.5+uKind.w*.45)*(1.-smoothstep(.3,1.,length(vec2(ax-.04,q.y+.013)/vec2(.021,.009)))));
- if(uKind.x>.5)c=mix(c,uHair*(.85+.3*sin(q.x*900.)*sin(q.y*700.)),(1.-smoothstep(-.044,-.036,q.y-.35*max(0.,ax-.045)))*(1.-el(vec2(q.x,q.y+.066),vec2(.03,.0105+uMouth.z*.012))));
+ if(uKind.x>.5)c=mix(c,uHair*(.85+.3*sin(q.x*900.)*sin(q.y*700.)),max(1.-smoothstep(-.074,-.058,q.y-.5*max(0.,ax-.03)+.004*sin(q.x*260.)),.95*(1.-smoothstep(.6,1.1,length(vec2(q.x,q.y+.053+ax*.16)/vec2(.036,.0085)))))*(1.-smoothstep(.75,1.15,length(vec2(q.x,q.y+.070)/vec2(.031,.0095+uMouth.z*.012))))*.93);
  float op=q.x<0.?uLid.x:uLid.y;vec2 e=vec2(ax-.04,q.y-.006);vec2 er=vec2(.0195,.0168);float inE=el(e,er);
  // the lids: upper comes down, lower comes up a little
  float hi=er.y*(op*2.-1.)*1.02-.10*e.x*(uLid.w),lo=-er.y*(1.-uLid.z*.7);float vis=inE*(1.-up_(e.y-hi))*up_(e.y-lo);

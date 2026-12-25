@@ -32,7 +32,7 @@ The same wrong ticket has three stories. *Yesterday's date*: bought at 23:58 (mi
 Three stars need all three: **eyes** (found what was wrong), **heart** (judged why), **hands** (pace and clean holes). Money is what the railway remembers, names are what the passengers remember. The forty people you met last are saved with your notebook; whoever travels again greets you according to what you did.
 
 ## How it grows
-1 **First shift**: day, distance, no ticket. 2 **The express**: class, seats, phones. 3 **Student days**: railcards, conditions. 4 **Faces**: borrowed cards, people who move when you come. 5 **Fourteen and two**: a school class, one ticket, children who will not stay counted. 6 **Copies**: foil, frozen screens, retired hearts. 7 **The one before was cancelled**: packed, strange but valid tickets, somebody unwell, a connection to beg for. 8 **The inspector**: one of these people is writing down what *you* do.
+1 **First shift**: day, distance, no ticket. 2 **The express**: class, seats, phones. 3 **Student days**: railcards, conditions. 4 **Faces**: borrowed cards, people who move when you come. 5 **Fourteen and two**: a school class, one ticket, children who will not stay counted. 6 **Copies**: foil, frozen screens, retired hearts. 7 **Twice as full**: packed, strange but valid tickets, somebody unwell, a connection to beg for. 8 **The inspector**: one of these people is writing down what *you* do.
 
 ## A second time, because
 the train, the people and the cases are drawn fresh from the station; people you met before say so; a perfect shift is rare; and the endless **Any train** takes whatever is at the platform now.

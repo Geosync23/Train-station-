@@ -8,12 +8,13 @@ import { regionOf, freeNear } from './nav.js';
 import { stopById } from './rail.js';
 import { BOARD_GOODS } from './text.js';
 import { hash } from './rng.js';
+import { createStands } from './stand.js';
 const TRAIN = new Set(['drive', 'dispatch', 'tickets', 'trolley', 'clean', 'stock', 'couple', 'prepare', 'repair', 'assist', 'night']);
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export function createJobs(W) {
   const J = { why: '' }, live = new Set(), { A, H, P } = W.M, X = W.pax, F = W.F, rng = W.rng; let id = 0;
   const pace = 1, aboard = (i, t) => A.alive[i] && A.train[i] == t.slot, first = i => W.nameOf(i);
-  J.reset = () => { for (const j of [...live]) { j.done = true; j.lost = true; } live.clear(); if (W.facilities) for (const k in W.facilities) { W.facilities[k].jobs = null; W.facilities[k].mine = false; } J.moved = 0; held.length = 0; };
+  const stands = J.stands = createStands(W); J.reset = () => { stands.reset(); for (const j of [...live]) { j.done = true; j.lost = true; } live.clear(); if (W.facilities) for (const k in W.facilities) { W.facilities[k].jobs = null; W.facilities[k].mine = false; } J.moved = 0; held.length = 0; };
   J.list = () => [...live]; J.of = (t, kind) => t.jobs && t.jobs[kind] || null;
   const findTrain = x => typeof x == 'number' ? W.trains.find(t => t.id == x) : x && x.cars ? x : null;
   J.take = (kind, target, opts = {}) => {
@@ -26,7 +27,7 @@ export function createJobs(W) {
     const attach = q => { t = q; (q.jobs ||= {})[kind] = j; j.begin?.(q); return q; };
     const api = make(j, t, opts); if (!api) { J.why ||= 'not possible now'; return null; } Object.defineProperties(j, Object.getOwnPropertyDescriptors(api)); live.add(j); if (t) attach(t); return j; };
   J.lost = t => { if (!t.jobs) return; for (const k in t.jobs) { const j = t.jobs[k]; if (j && !j.done) { j.lost = true; j.release(); } } };
-  const held = []; J.tick = dt => { for (let k = held.length - 1; k >= 0; k--) if (W.now > held[k].until) { held[k].t.hold = false; held.splice(k, 1); } if (!live.size) return; for (const j of [...live]) { const t = j.train; if (t && t.gone) { j.lost = true; j.release(); continue; } j.tick?.(dt, t); } };
+  const held = []; J.tick = dt => { for (let k = held.length - 1; k >= 0; k--) if (W.now > held[k].until) { held[k].t.hold = false; held.splice(k, 1); } stands.tick(); if (!live.size) return; for (const j of [...live]) { const t = j.train; if (t && t.gone) { j.lost = true; j.release(); continue; } j.tick?.(dt, t); } };
   // ---- asked by the railway and by the crowd every now and then; cheap while no job is taken
   J.signal = t => { if (!live.size || t.r && t.r.yard) return null; for (const j of live) if (j.kind == 'signal' && j.lines.has(t.line)) return j; return null; };
   J.announcer = () => { if (!live.size) return null; for (const j of live) if (j.kind == 'announce') return j; return null; };
@@ -137,7 +138,7 @@ export function createJobs(W) {
   // ---- stage(train, { dwell: seconds from now, why, story }) → { until, late, why, scene(s, secs), extend(secs), release() }: the stop lasts longer, for a reason people are told.
   // scene() keeps the train at the platform for as long as that scene needs (s.cap, or secs), 240 s in all; release() lets it go as soon as it may
   const WHYS = ['waiting for a connecting train', 'a signal check up the line', 'topping up the water tanks', 'a brake test that had to be repeated'], NAMED = { defect: 'a small repair', crew: 'the crew is changing over' };
-  J.stage = (t, o = {}) => { t = findTrain(t); if (!t || t.gone) return null; const why = NAMED[o.why] || o.why || WHYS[hash(t.id, 5) % WHYS.length], h = { train: t, why, until: 0, late: 0, used: 0, over: false }; let told = false;
+  J.stage = (t, o = {}) => { t = findTrain(t); if (!t || t.gone) return null; const why = NAMED[o.why] || o.why || WHYS[hash(t.id, 5) % WHYS.length]; if (o.story && !(t.dir == 'out' && !t.atPlatform)) { if (t.stand) t.stand.release(); return stands.make(t, why); } const h = { train: t, why, until: 0, late: 0, used: 0, over: false }; let told = false;
     const need = until => { if (h.over || t.gone) return false; if (t.state == 'stop') { if (t.leaveAt) t.leaveAt = Math.max(t.leaveAt, until); else t.stage = Math.max(29, t.stopT + until - W.now); h.until = until; return true; } if (!t.atPlatform && t.dir != 'in') return false; const u = t.turn; h.until = Math.max(until, h.until); if (until > u.dep) { t.readyAt = Math.max(t.readyAt || 0, until); const late = Math.min(until, t.readyAt) - u.dep; h.late = Math.max(h.late, late); if (late > 15 && !told && !o.quiet) { told = true; W.T.delay(t, late, why); W.event('delay', `${t.number} waits a little longer: ${why}.`, { train: t }); } } return true; };
     h.extend = secs => { const d = cl(secs, 0, 420 - h.used); h.used += d; return need((t.atPlatform || t.state == 'stop' ? W.now : t.est.arr * 3) + d); };
     h.scene = (s, secs) => { const here = t.atPlatform || t.state == 'stop'; if (!here && t.dir != 'in') return false; const d = cl(secs ?? (s && (s.stay ?? s.cap)) ?? 45, 5, 90); if (h.used + d > 240) return false; const free = Math.max(0, Math.max(t.turn.dep, h.until) - (here ? W.now : t.est.arr * 3 + 20)); if (free >= d) return true; h.used += d - free; return need((here ? W.now : t.est.arr * 3 + 20) + d); };

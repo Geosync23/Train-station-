@@ -27,8 +27,8 @@ Status: [ ] open · [~] in work · [x] done and looked at
 - [~] Signal box · Shunter · Technician (helper `signal`)
 
 - [~] Dispatcher, help desk, announcer, lost property, assistance, duty manager (helper `platform`)
-- [~] Passenger stories (helper `stories`)
-- [~] Something nobody asked for (helper `stories`)
+- [x] Passenger stories: Under the clock, Two by two, The cake (helper `stories`, waiting for reviews)
+- [x] Something nobody asked for: Earworm (helper `stories`)
 ### Round 3: hard looks
 - [~] Two independent reviewers who try to break it and say which parts are chores (each in a cloud session on its own machine: `critic` plays as a stranger, branch `review`, docs/REVIEW.md; `breaker` breaks and measures, branch `breaker`, docs/BREAK.md)
 - [ ] Weakest games sent back and improved

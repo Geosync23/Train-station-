@@ -43,12 +43,41 @@ Checks: `node tools/simtest.mjs` runs all parts side by side; `node tools/simtes
 `game` is a plain object of optional rules: `turns()`, `manual` (trains wait for `T.setRoute`, `T.send`), `late(turn)`, `closed(facId)`, `seat(s)`, `post(p)`, `ways`, `cars`, `gatePace`, `doorPace`, `pace(f)`, `weather(min)`, `solids`, `staffDoor`, `home`, `roam(x,z)`, `hook(kind, i, o)` with kinds aboard, missed, moved, gaveup, nothing, gone, departed, feel.
 `sim.setGame(patch)`, `sim.addTurns(list)`, `sim.skip(minutes)`. `world.T`: `tryRoute / setRoute(train, track)`, `dropRoute(train)`, `trySend / send(train)` return `{ok}` or `{ok:false, why, by, route}`.
 
+## Town life (`src/sim/town*.js`, drawn by `src/town/life.js` + `lifekit.js`)
+Every position comes from `src/town/plan.js`. The town runs when `createSim` gets no `game`; `game.town` (true or false) decides otherwise. With the town off, people start at the old entrances as before.
+
+| file | what |
+|---|---|
+| `town.js` | pavement graph and `T.send(i, toNode, finalSpot, cb)`, crossings and lights, who comes and goes by what (`wayOf`, `arrange`, `come`, `exitFor`, `out`), noon |
+| `townroads.js` | timetable (tram 3 and 5 both ways, bus 12 and 27), trams, buses, stops, taxis and their rank |
+| `townbikes.js` | 96 real slots; a bicycle stays until its owner comes back |
+| `townfolk.js` | residents, shops with hours and takings, market (Wed and Sat 07:00 to 14:00), musician, dogs, ducks, swings |
+| `cars.js` | the lanes. Buses and taxis are guests there (`C.guests`), so everybody keeps distance from everybody |
+
+**An agent belongs to the town while `P[i].tw` is set.** Its act is `TOWN_ACT` (60), so arriving goes to `W.town.arrive`, thinking to `W.town.think`; `tw.mode` says what it is doing. Role 4 is a resident: not a passenger, not in the station's statistics. `T.joined(i)` hands an agent to the hall, `T.out(i, exit)` takes it back.
+
+**`sim.town`**: `on, noon` (0..1 during the ritual, else null), `market, count, lights, crossings, trams, buses, taxis, stops, bikes, shops, dogs, ducks, swings, musician, board(n)`, `today {in, out` (people by way)`, late, takings, taxiFares, unjams, ghosts, gaveUp}`, `yesterday`. Everything that moves has `x z h` and `px pz ph` (previous tick) for the picture. `sim.getPerson(i).travel = { came, home }`. `sim.objectInfo(id)` knows `tram…`, `bus…`, `taxi…`, `bike…`, `dog…`, `duck…`, `musician`, shops, benches, tables, stalls, stops (`stop-north` …), `rank`, `rack-north`, `rack-south`.
+
+**Traffic cannot stop for good.** `c.by` is whoever a vehicle stands behind: the one in front, the owner of a reserved junction, somebody alongside when it wants to pull out. A ring of those is a gridlock; a queue at a light is not one. `unjam()` in `cars.js` gives one of the ring right of way after 25 s (`today.unjams`) and lets it drive slowly through the others after 45 s (`today.ghosts`). `c.merge`: 1 asks to be let out, 2 is on its way out, and nobody behind its middle may move up beside it. Without that rule a bus leaving the bay and a taxi swinging into the rank crossed each other and the whole street died in the evening.
+
+**Waiting.** After 18 s any line will do, after 45 s (a quarter of an hour) people walk (`today.gaveUp`). A stop takes about 20 people, counting those still walking to it (`R.heading`); the rest go by U-Bahn.
+
+**Traps.**
+- 1 s of the simulation is a third of a clock minute. "15 minutes" is 45.
+- `agents.MAX` (motion.js) is 6144; the picture takes its size from it. Never write a second number.
+- Plan service hours with the time of the ride (`at`), not with the time of planning, or nobody comes by tram in the morning.
+- A person who is left behind by a party must notice it themselves (`lost` in `joinTaxi`).
+- Instanced colour: only faces with tag 7 in `lifekit.js` take it; 5 is window glass, 6 the inside of a door.
+
+**Tests.** `node tools/simtest.mjs town` runs two days: vehicles apart, nobody forgotten, all counters agree with real people, the town does not empty. The same checks run inside every other part.
+
 ## Games: taking part in the railway (`src/sim/jobs.js onward.js tickets.js life.js depot.js`)
 Everything here works on the one running simulation. Nothing happens until it is called, and everything can be handed back at any moment. "s" are motion seconds (3 to a clock minute), distances metres, speeds m/s. `t` is a train from `sim.trains`, `i` an agent index.
 
 ### Finding a train and giving a scene time
 - `sim.follow(query)` → train or null. `{ type, line, state, dir, at: 'platform'|'line'|'away'|'coming', arr: [min, max] s until arrival, dep: [min, max], pax: [..], full: [0..1], delay: [..] clock minutes, not: [trains], free: false (also trains somebody has taken), turn: true (also a turn whose train does not exist yet: returns the turn) }`. Each of type, line, state, dir may be a list. Short forms: `state: 'coming'` (inbound, not in yet), `state: 'depot'`, `full: true`, `late: true`, `turnaround: true` (prefer, do not insist).
-- `sim.stage(t, { dwell, why, story })` → `{ until, late, why, scene(s, secs), extend(secs), release() }` or null. The stop lasts longer for a reason people are told. With `story: true` nothing is added until `scene(s)`, which takes `secs`, `s.stay` or `s.cap`. Also for a train that is still outside.
+- `sim.stage(t, { dwell, why, story })` → `{ until, late, why, scene(s, secs), extend(secs), release() }` or null. The stop lasts longer for a reason people are told. Also for a train that is still outside.
+  - With `story: true` the train gets a long stand BY TIMETABLE instead: departure (`turn.dep`, `out.sched`, boards) moves ahead of time, trains that wanted the platform go to another one, its passengers come aboard and the few who cannot make it are rebooked calmly. Nobody is late. `scene(s)`: for `s.order` 84 to 95 the departure is `s.lead` s away (default 45, at 95: 15; up to 30 more to find a minute in which the way out is free); for any other scene at least `s.stay` or `s.cap` + 75 s, and it keeps moving while the scene lasts. Between two scenes the train waits up to 8 s with its doors shut, and opens them again if the next scene needs them. A red signal while the dispatcher job is held moves the time too. In the depot, scenes of `part: 'C'` hold it, the next scene sends it off. `release()`: it leaves in 25 s, or at its original time if that is later. Handle: `{ until, late, why, orig, over, scene, extend, release }`.
 - Rails: rain and snow lower the grip a little for every train (`W.grip`); set `W.slip` (0.5..0.99) to decide it yourself, 0 or 1 gives it back to the weather.
 
 ### Jobs: `sim.jobs.take(kind, train | turn | place, opts)` → job or null (`sim.jobs.why` says why)
@@ -67,7 +96,7 @@ Every job: `ready` (can be worked on now), `state` (short text), `done`, `lost` 
 - `shunt`: `take('shunt', null, { rows: { 0: ['h_coach', 'n_seat'], 1: ['h_tea'] }, loco: 4, goal: { 3: ['n_seat'] } })` (all optional; rows are listed from the buffers): `set(power -1..1, brake 0..1)`, `points(siding)` (only when everything is out on the lead: `canThrow()`), `uncouple(n)` leaves the n cars nearest the buffers, coupling happens by touching. Reads `rows() coupled() cars() loco() siding gap() room(k) east() hit bumps moves stopped solved()`.
 
 ### The depot: `sim.depot` and `src/sim/yard.js`
-Five sidings (z 80 to 100, buffers at x 226) fan into a lead (from x 372, z 90) that joins the S line's outward track at (562, 50); all curves have a radius of 110 m or more. `YARD`, `sidings[k] {edge, len, clear}`, `leadEdge` give the rails. The first S train of each day sleeps on siding 3 (index 2), in two halves, cold and dark (`t.cold`, `t.dark`, `t.split {at, gap}`, `t.state == 'depot'`, `t.go` = when it should leave). Its crew wakes it in the last 210 s; then it runs out, stops, changes ends and runs in to its platform.
+Five sidings (z 80 to 100, buffers at x 226) fan into a lead (from x 372, z 90) that joins the S line's outward track at (562, 50); all curves have a radius of 110 m or more. `YARD`, `sidings[k] {edge, len, clear}`, `leadEdge` give the rails. The first S train of each day sleeps on siding 3 (index 2), in two halves, cold and dark (`t.cold`, `t.dark`, `t.split {at, gap}`, `t.state == 'depot'`, `t.go` = when it should leave). In the evening the last S train (`turn.home`, no passengers out) runs back to that siding (`t.stabled`) and is the same unit next morning. Its crew wakes it in the last 210 s; then it runs out, stops, changes ends and runs in to its platform.
 - `sim.depot.next()` → `{ turn, train, leaves, minute, secs }` for the first train of the day. It exists from 11 minutes of play before it leaves: to begin a story with it, jump to `minute - 80` or so.
 - `sim.depot.spare({ secs, load })` → a sleeping train for an extra S service, at any time of day (null if the depot is full).
 - `sim.depot.extra`: the standing carriages and the shunting engine as train-like objects of one car each, for drawing.
