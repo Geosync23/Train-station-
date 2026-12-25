@@ -10,7 +10,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/engine.js` | 17 | THE ENGINE: the living station without any interface. Each prototype in src/games/<name>/ builds on this. See GAMES.md. | TEST, createEngine |
 | `src/kit.js` | 23 | GEOMETRY + MATERIAL KIT. Everything solid in the world shares ONE uber-material driven by vertex attributes, so a whole building is one draw call. | U, PAT, m, patch, makeOpaque, makeGlass, Builder, Signs, peelable |
 | `src/layout.js` | 10 | THE STATION PLAN. Single source of truth for where everything is. Metres. | FLOOR, HALL, SHED, PLAZA, PLATFORM, platforms, trackZ, trackPlatform, BUFFER_X, gates |
-| `src/main.js` | 34 | THE STATION PAGE: everything around the picture (clock, buttons, sheets, calendar, lenses, film). The picture itself is engine.js; the games are play/. |  |
+| `src/main.js` | 35 | THE STATION PAGE: everything around the picture (clock, buttons, sheets, calendar, lenses, film). The picture itself is engine.js; the games are play/. |  |
 | `src/network.js` | 6 | RAIL GEOMETRY as an arc-length parametrised graph. Shared by the simulation (movement, interlocking) and the renderer (rails, terrain). | Edge, THROAT, lines, SEP, edges, conflicts, Path, arrivalPath, departurePath |
 | `src/people.js` | 22 | THE CROWD. Three instanced draw calls (near / far / tiny detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader. | POSES, lookOf, strideOf, Crowd, personPreview |
 | `src/pitches.js` | 5 | The five game directions, the activity deck and the art directions. shot = camera pose shown behind the card. | pitches, recommend, activities, styles |
@@ -67,8 +67,9 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | File | KB | What it is | Exports |
 |---|---|---|---|
 | `src/play/all.js` | 0 | Every group of games, one line each. A group's index.js registers its scenes and games. |  |
+| `src/play/guide.js` | 9 | WHAT THE MAIN MENU SAYS: how to approach the station, which games belong together by what one feels like doing, and three steps per game. | MOODS, STEPS, MOMENTS, HOW, picto |
 | `src/play/kit.js` | 28 | THE STAGE FOR EVERY GAME: runs scripts written as generators, gives them the figure, the camera, the thumbs and the interface, and always cleans up after them. | createPlay |
-| `src/play/menu.js` | 5 | THE MENU: groups of games beside the living station; the camera goes and looks at the place you are reading about. | makeMenu |
+| `src/play/menu.js` | 14 | THE MAIN MENU. A split-flap departure board to choose from, a printed sheet to read about one game, the living station behind both. What it says is in guide.js. | makeMenu |
 | `src/play/reg.js` | 1 | THE REGISTER: every scene and every game announces itself here. See docs/GAMES.md. | SCENES, scene, game, GROUPS |
 | `src/play/selftest.js` | 3 | A hidden game (?play=_kit) that uses every part of the kit once, so that the kit can be tested without the games. |  |
 | `src/play/story.js` | 13 | STORY OF A TRAIN: one real train, followed from beginning to end, and you are whoever matters most right now. Scenes come from every group. | cast |
@@ -352,6 +353,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `tools/review/phone.cjs` | 1 | under the clock: ask every question on the phone once, look at the answers and the pictures. arg: option |  |
 | `tools/review/press.cjs` | 1 | always the same button. arg: game,regex of the button,max : e.g. night,Knock,200 or technician:hiss,Sign,150. Choices: the first one |  |
 | `tools/review/quit.cjs` | 0 | arg: game,sec  : real pause button, Leave the job; then look at the station |  |
+| `tools/review/riders.cjs` | 1 | people behind the windows: real or painted, what a picture costs here (software renderer: only the comparison counts), and close-ups. arg: 1 real / 0 painted |  |
 | `tools/review/sigbox.cjs` | 2 | signal box with real fingers. arg: level,policy(book/mash/none),max,every. book: pulls every train to the number on its label, presses every lever that is due. mash: random pulls and levers |  |
 | `tools/review/troll.cjs` | 3 | trolley with real fingers. arg: option,policy(push/serve),max. push: hold for ever, never stop. serve: let go at "Points!" and when somebody asks; tap or drag the asked thing to the person |  |
 | `tools/review/walk.cjs` | 3 | arg: game[:opt],pick(first/last/rand),max,every  : a person who runs at the pin, presses the big button, and gives the same answer to everything |  |

@@ -41,6 +41,8 @@ game({ id: 'conductor', group: 'crew', name: 'Conductor', line: 'Everybody has a
   options: K => [{ id: 'shift1', name: 'First shift', text: 'Valid and expired', stars: 2, locked: false }],   // optional: days, levels
   *script(H, c, K) { const r = yield* H.play('cond_check', { train, rules }); ...; return { title, text, rows: [['Fines', '€120']], score }; } });
 ```
+**The main menu** (`src/play/menu.js`, words in `src/play/guide.js`): home (watch, play, once more, how it works, settings) as a split-flap board over the live station; *Watch* offers moments of the year, *Play* asks what one feels like doing (`MOODS`) and leads to the games; every game has a sheet with three steps (`STEPS`: pictogram and sentence), its levels and the start button. **A new game needs an entry in `MOODS` and in `STEPS`.** `?home` shows the menu in test mode, `play.menu('home' | 'play' | 'watch' | 'how:0' | 'mood:think' | 'set')` opens a page.
+
 Extras for a game's menu page: `first` (option chosen at first), `extra(K)` returns HTML, buttons in it with `data-q="x"` call `act('x', K)`. End card: `next: { id, option, label }` offers the next level; `quiet: true` leaves out the card (the game showed its own).
 
 Test: `node tools/play.cjs <game[:option]|scene> 412x915 shots/x_ "" t=1035` lets the autopilot play and takes a picture at every change of scene (`quit=9` leaves after nine seconds, `skill=.4` plays badly, `skill=none` does nothing). `src/play/selftest.js` (`_kit`) shows every part of the kit in use.
