@@ -37,7 +37,7 @@ const LINKS = {
   drive_out: r => r.water < .85 ? ['People in the aisle are still picking up their things.', () => [-.1, 'a rough start']] : null,
 };
 // where a scene belongs, whatever else it asks for
-const belongs = (s, t) => s.part == 'C' ? true : s.part == 'A' ? t.dir == 'in' || t.atPlatform : s.part == 'D' ? t.atPlatform || s.order >= 95 : t.dir == 'out' && !t.atPlatform && t.pax > 1;
+const belongs = (s, t) => s.part == 'C' ? true : s.part == 'A' ? t.dir == 'in' || t.atPlatform : s.part == 'D' ? t.atPlatform || s.order >= 95 : t.dir == 'out' && !t.atPlatform && t.pax >= (s.pax || 2);
 const LATER = { D: 'A little later, at the platform', O: 'A little later, on the way', A: 'A little later', C: '' };
 // the dull part passes in the dark: at most six seconds
 function* nap(K, until, cap, text) { const t0 = K.W.now, sp = K.E.speed; K.ui.fade(true, K.esc(text)); let t = 0; try { yield .4; K.E.speed = 48; while (!until() && K.W.now - t0 < cap && t < 14) t += yield; } finally { K.E.speed = sp; K.ui.fade(false); } yield .3; }
