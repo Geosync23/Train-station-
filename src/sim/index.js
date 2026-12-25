@@ -14,6 +14,11 @@ import { createStats, createMoney, REV, COST } from './stats.js';
 import { createCars } from './cars.js';
 import { createStories } from './stories.js';
 import { createInspect } from './inspect.js';
+import { createOnward } from './onward.js';
+import { createJobs } from './jobs.js';
+import { createTickets } from './tickets.js';
+import { createLife } from './life.js';
+import { createDepot } from './depot.js';
 import { GOODS, CATEGORY } from './text.js';
 export { STATE, POSE, ACC, HOME };
 // average takings per traveller, measured from full simulated days; only used to sketch the hours before a jump
@@ -27,7 +32,7 @@ export function createSim({ seed = 7, extraSolids = [], start = [9, 1, 470], gam
   W.feel = (i, d, why) => { const p = W.M.P[i]; W.M.A.mood[i] = Math.max(0, Math.min(1, W.M.A.mood[i] + d)); if (p) { p.why.unshift([d, why]); if (p.why.length > 5) p.why.pop(); } if (W.G && !W.warping) W.G.hook?.('feel', i, d, why); };
   let evId = 0; W.event = (kind, text, o = {}) => { const e = { id: ++evId, t: W.clock(), at: W.now, text, kind, x: o.x, z: o.z, agent: o.agent, train: o.train ? o.train.id : undefined }; if (o.agent >= 0) { const q = W.M.worldPos(o.agent, {}); e.x = q.x; e.z = q.z; } else if (o.train && e.x === undefined) { e.x = o.train.cars[0].x; e.z = o.train.cars[0].z; } W.events.push(e); if (W.events.length > 80) W.events.shift(); };
   buildNav([...extraSolids, ...(game && game.solids || [])], game && game.staffDoor);
-  W.M = createAgents(W); W.stats = createStats(W); W.money = createMoney(W); W.F = createFacilities(W); W.T = createTrains(W); W.pax = createPax(W); W.on = createOnboard(W); W.cars = createCars(W); W.crew = createStaff(W); W.I = createInspect(W); W.stories = createStories(W);
+  W.M = createAgents(W); W.stats = createStats(W); W.money = createMoney(W); W.F = createFacilities(W); W.T = createTrains(W); W.pax = createPax(W); W.on = createOnboard(W); W.cars = createCars(W); W.crew = createStaff(W); W.I = createInspect(W); W.stories = createStories(W); W.onward = createOnward(W); W.jobs = createJobs(W); W.tix = createTickets(W); W.life = createLife(W); W.depot = createDepot(W);
   const { A, H, P } = W.M, X = W.pax, staffActs = new Set([2, 3, 6, 7, 40]);
   W.arrived = i => { const a = H.act[i], r = A.role[i]; if (A.train[i] >= 0) return r == 2 ? W.crew.arrive(i, a) : W.on.arrive(i, a); if (r == 1 && !staffActs.has(a)) return W.crew.arrive(i, a); X.arrive(i, a); };
   W.trainCarMoved = (t, i, a, b) => { if (A.role[i] == 0) { t.cars[a].load--; t.cars[b].load++; } };
@@ -40,7 +45,7 @@ export function createSim({ seed = 7, extraSolids = [], start = [9, 1, 470], gam
   function tick() {
     const dt = TICK; W.tickNo++; W.now += dt; if (W.now - W.day0 >= DAY) rollover(); const n = W.tickNo;
     W.T.tick(dt); W.M.move(dt); W.F.tick(); X.doors(); W.cars.tick(dt); const wake = H.wake, now = W.now; for (let i = 0; i < A.n; i++) if (wake[i] <= now && A.alive[i]) { if (A.train[i] >= 0) W.on.think(i); else if (A.role[i] == 1) W.crew.think(i); else X.think(i); }
-    if (n % 5 == 0) { X.spawnDue(); W.on.localTick(); } if (n % 10 == 3) W.F.slow(); if (n % 20 == 7) W.crew.manage(); if (n % 100 == 50) { W.crew.wages(10 / 3); W.crew.observe(); for (const t of W.trains) for (const c of t.cars) { c.temp += (20.5 + c.load * .035 + (t.doorOpen > .5 ? (W.weather().temp - 20) * .08 : 0) - c.temp) * .15; if (t.atPlatform && t.type != 'commuter') c.litter = Math.max(.02, c.litter - .012); } } if (n % 300 == 0) { W.stats.sample(); W.cars.sample(); } if (n % 10 == 5) { W.stories.tick(); if (W.stuckAt.length > 200) W.stuckAt.splice(0, 100); } if (!W.owls && W.minute() > 25 && W.minute() < 120) owls(7, false);
+    if (n % 5 == 0) { X.spawnDue(); W.on.localTick(); } if (n % 10 == 3) W.F.slow(); if (n % 20 == 7) W.crew.manage(); if (n % 100 == 50) { W.crew.wages(10 / 3); W.crew.observe(); for (const t of W.trains) for (const c of t.cars) { c.temp += (20.5 + c.load * .035 + (t.doorOpen > .5 ? (W.weather().temp - 20) * .08 : 0) - c.temp) * .15; if (t.atPlatform && t.type != 'commuter') if (!(t.jobs && t.jobs.clean)) c.litter = Math.max(.02, c.litter - .012); } } if (n % 300 == 0) { W.stats.sample(); W.cars.sample(); } if (n % 10 == 5) { W.stories.tick(); W.life.tick(); if (W.stuckAt.length > 200) W.stuckAt.splice(0, 100); } if (!W.owls && W.minute() > 25 && W.minute() < 120) owls(7, false);
   }
   // The part of today that happened before we looked: totals from the same demand curves, booked as transactions so the books still balance.
   function backfill(minute) {
@@ -59,7 +64,7 @@ export function createSim({ seed = 7, extraSolids = [], start = [9, 1, 470], gam
   let acc = 0; const clockIt = () => { W.time.minute = Math.max(0, W.minute()) + acc * CLOCK; W.time.weather = W.weather(); W.time.clock = W.clock(); };
   sim.step = dt => { acc += Math.min(dt, 2); let n = 0; while (acc >= TICK - 1e-9 && n++ < 40) { acc -= TICK; tick(); } if (acc > TICK) acc = 0; if (acc < 0) acc = 0; sim.alpha = acc / TICK; clockIt(); };
   sim.jump = (week, day, minute) => {
-    const warm = 18; W.day0 = 0; W.now = minute * 3 - warm; W.tickNo = 0; W.rng.s = hash(seed, week, day, minute | 0); setTime(week, day); W.M.reset(); W.T.reset(); W.stats.reset(); W.events.length = 0; W.stuck = 0; W.doubleBooked = 0; W.F.build(); W.stories.reset(); W.cars.reset(minute); const [pw, pd] = prev(week, day), [nw, nd] = next(week, day); const shift = (L, d) => L.map(u => { u.a += d; u.d += d; return u; }); W.turns = [...shift(buildDay(seed, pw, pd, -DAY).turns.filter(u => u.out.t1 > W.now), -DAY), ...buildDay(seed, week, day, 0).turns, ...shift(buildDay(seed, nw, nd, DAY).turns, DAY)]; if (W.G && W.G.turns) W.turns.push(...handTurns(seed, W.G.turns(), 0));
+    const warm = 18; W.day0 = 0; W.now = minute * 3 - warm; W.tickNo = 0; W.rng.s = hash(seed, week, day, minute | 0); setTime(week, day); W.M.reset(); W.T.reset(); W.stats.reset(); W.events.length = 0; W.stuck = 0; W.doubleBooked = 0; W.F.build(); W.stories.reset(); W.onward.reset(); W.jobs.reset(); W.tix.reset(); W.life.reset(); W.depot.reset(); W.cars.reset(minute); const [pw, pd] = prev(week, day), [nw, nd] = next(week, day); const shift = (L, d) => L.map(u => { u.a += d; u.d += d; return u; }); W.turns = [...shift(buildDay(seed, pw, pd, -DAY).turns.filter(u => u.out.t1 > W.now), -DAY), ...buildDay(seed, week, day, 0).turns, ...shift(buildDay(seed, nw, nd, DAY).turns, DAY)]; if (W.G && W.G.turns) W.turns.push(...handTurns(seed, W.G.turns(), 0));
     W.warping = true; W.crew.build(); W.crew.populate(); W.crew.planDay(minute); W.T.warp(); W.cars.populate(); backfill(minute); for (const u of W.turns) { const r = u.out; if (r.empty || u.state == 'done' || u.state == 'cancelled' || r.sched <= W.now + 4 || r.sched - W.now > 900) continue; X.preparePending(r); const late = u.dep - W.now; while (r.pp < r.pending.length && r.pending[r.pp][0] <= W.now) { const q = r.pending[r.pp++]; X.spawnOne(r, q, Math.min(late > 0 ? 600 : 0, W.now - q[0])); W.M.hash(); } } W.warping = false; W.owls = minute > 25 && minute < 300; if (W.owls) owls(9, true); tableView();
     for (let i = 0; i < warm * 10; i++) tick(); W.events.splice(0, Math.max(0, W.events.length - 14)); W.stats.histograms(); acc = 0; sim.alpha = 0; clockIt(); return sim; };
   sim.getPerson = W.I.getPerson; sim.stateText = W.I.stateText; sim.objectInfo = W.I.objectInfo; sim.board = W.I.board; sim.population = W.I.population; sim.staffList = W.staffList;
@@ -71,6 +76,8 @@ export function createSim({ seed = 7, extraSolids = [], start = [9, 1, 470], gam
   sim.skip = min => { W.day0 -= min * 3; for (const u of W.turns) { u.a += min * 3; u.d += min * 3; } wx = null; clockIt(); };
   sim.hold = (id, on) => { const t = W.trains.find(q => q.id == id); if (!t) return false; t.hold = !!on; W.event('hold', on ? `${t.number} is held by the station manager.` : `${t.number} is released.`, { train: t }); return true; };
   sim.setOpen = (id, on) => { const f = W.facilities[id]; if (!f) return false; f.forced = on === null ? null : on ? (W.F.scheduledOpen(f) ? null : true) : false; if (on === false) for (const L of f.lanes) for (const i of L.q.slice()) X.turnedAway(i, f, 'closed'); return true; };
+  // for games: see docs/ARCHITECTURE.md, "Games"
+  sim.onward = W.onward; sim.jobs = W.jobs; sim.life = W.life; sim.depot = W.depot; sim.ticket = W.tix.ticket; sim.truth = W.tix.truth; sim.askTicket = W.tix.ask; sim.people = W.tix; sim.follow = W.jobs.follow; sim.stage = W.jobs.stage; sim.getPerson = i => { const g = W.I.getPerson(i); if (g) g.memory = W.M.P[i].memory || []; return g; };
   let yearCache = null; sim.year = () => yearCache ||= Array.from({ length: 52 }, (_, w) => ({ week: w, theme: weekTheme(w), season: season(w), label: dateOf(w, 0).label.slice(4), month: dateOf(w, 0).monthName, days: Array.from({ length: 7 }, (_, d) => { const f = forecastDay(seed, w, d), p = dayProfile(w, d); return { day: d, date: dateOf(w, d).label, demand: Math.round(p.factor * 100) / 100, passengers: f.passengers, revenue: f.revenue, holiday: p.holiday, match: p.match, timetable: p.table, weather: weatherAt(seed, w, d, 720).kind }; }) }));
   sim.forecast = (w, d) => ({ ...forecastDay(seed, w, d), date: dateOf(w, d).label, weather: [6, 10, 14, 18, 22].map(h => ({ hour: h, ...weatherAt(seed, w, d, h * 60) })) });
   sim.debug = () => ({ stuck: W.stuck, doubleBooked: W.doubleBooked, nav: navStats() });

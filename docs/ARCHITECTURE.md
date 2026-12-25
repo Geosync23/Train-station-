@@ -42,3 +42,39 @@ Checks: `node tools/simtest.mjs` runs all parts side by side; `node tools/simtes
 ### Sim additions for games (off unless `createSim({ game })` is given)
 `game` is a plain object of optional rules: `turns()`, `manual` (trains wait for `T.setRoute`, `T.send`), `late(turn)`, `closed(facId)`, `seat(s)`, `post(p)`, `ways`, `cars`, `gatePace`, `doorPace`, `pace(f)`, `weather(min)`, `solids`, `staffDoor`, `home`, `roam(x,z)`, `hook(kind, i, o)` with kinds aboard, missed, moved, gaveup, nothing, gone, departed, feel.
 `sim.setGame(patch)`, `sim.addTurns(list)`, `sim.skip(minutes)`. `world.T`: `tryRoute / setRoute(train, track)`, `dropRoute(train)`, `trySend / send(train)` return `{ok}` or `{ok:false, why, by, route}`.
+
+## Games: taking part in the railway (`src/sim/jobs.js onward.js tickets.js life.js depot.js`)
+Everything here works on the one running simulation. Nothing happens until it is called, and everything can be handed back at any moment. "s" are motion seconds (3 to a clock minute), distances metres, speeds m/s. `t` is a train from `sim.trains`, `i` an agent index.
+
+### Finding a train and giving a scene time
+- `sim.follow(query)` → train or null. `{ type, line, state, dir, at: 'platform'|'line'|'away'|'coming', arr: [min, max] s until arrival, dep: [min, max], pax: [..], full: [0..1], delay: [..] clock minutes, not: [trains], free: false (also trains somebody has taken), turn: true (also a turn whose train does not exist yet: returns the turn) }`. Each of type, line, state, dir may be a list. Short forms: `state: 'coming'` (inbound, not in yet), `state: 'depot'`, `full: true`, `late: true`, `turnaround: true` (prefer, do not insist).
+- `sim.stage(t, { dwell, why, story })` → `{ until, late, why, scene(s, secs), extend(secs), release() }` or null. The stop lasts longer for a reason people are told. With `story: true` nothing is added until `scene(s)`, which takes `secs`, `s.stay` or `s.cap`.
+
+### Jobs: `sim.jobs.take(kind, train | turn | place, opts)` → job or null (`sim.jobs.why` says why)
+Every job: `ready` (can be worked on now), `state` (short text), `done`, `lost` (the train went away), `train`, `finish(result)`, `release()`. Give a turn to wait for its train. One job of a kind per train; different kinds may be held together. The usual member of staff stands aside and carries on from the present state after `release()`.
+- `drive`: `set(power, brake)` 0..1, `stopNow()`, `horn()`, `setBack()` (ran past the mark by up to 32 m), `info()` → `{ v, limit, nextLimit: {v, dist, why}, signal: {dist, aspect}, stop: {name, dist, brakeAt, terminus}, doors, standing, dep, late, over, forced, power, brake }`. Counts `stops: [{name, err}]`, `missed`, `harsh`, `over`, `maxOver`, `guard`. The train protection stops it before a red signal and the buffers; doors open only when it stands at the mark (within 11 m).
+- `dispatch`: `secs` (to departure), `state` 'arriving' 'doors open' 'doors closing' 'doors shut' 'gone', `runners()` → `[{agent, name, secs, running, x, z}]`, `doors()`, `whistle()`, `close()` → `{ok, left, caught}`, `open()`, `signalClear()`, `go({force})` → `{ok, why: 'doors'|'someone in the door'|'signal'|'early', late, left}`. Works at small stops too. If something is `caught`, open again before `go()`.
+- `tickets` (also `night`): `people({car, unchecked})`, `enter(car, x, dirn)` when the player walks into a car (some people make themselves scarce), `ticket(i)`, `ask(i, q)`, `decide(i, what)`. Counts `checked found wrongly let money`. `night` adds `berths()`.
+- `trolley`: `stock`, `car(k)` → `[{agent, item, second, pay, text, hint}]`, `wants(i)`, `sell(i, item, {price, gift})`.
+- `clean`: train or `'all'` (the station list): `items()`, `do(id)`, `found()` (things left behind). `stock`: train or facility id: `list()`, `forecast()`, `load(name, n)`.
+- `signal`: `'S'`, `['N','E']` or `'all'`: `list()`, `setRoute(t, track)`, `tryRoute(t, track)`, `clearOut(t)`, `cancel(t)`, `platform(turn, track)`, `hold(t, on)`, `blocks()`.
+- `announce`: `pending()` (changes people do not know), `say('platform', {run, track})`, `'delay' {run, min}`, `'last' {run}`, `'spread' {run, part}`, `'calm' {track}`, `'lost' {what}`. While taken, people go to the platform they were told, right or wrong.
+- `help`: facility id (`'info'`, a ticket office): `next()` → `{agent, name, text, options, right}`, `answer(agent, k)`.
+- `assist`: train or null: `requests()`, `call('ramp'|'arm'|'child')`, `start(r)`, `help(r, score)`. `gate`: platform index: `queue()`, `ticket`, `ask`, `pass(i, {how})`.
+- `repair`: train or `'all'`: `faults()`, `fix(id, score)`. `couple`, `prepare`, `shunt`: see the depot.
+
+### Tickets, people, memory
+- `sim.ticket(i)` → `{ date: {label, name}, train ('any' or a number), bound, from, to, class, seat: {car, seat}|null, name|null, age: 'child'|'adult'|'senior', discount, railcard: {kind, name, until, valid}|null, type, medium: 'paper'|'phone'|'card', until, price, boughtWhere, boughtWhen, serial, conditions: [], looks }`, `{ none: true }`, or null (not a passenger).
+- `sim.truth(i)` → `{ ok, reason, intent: 'honest'|'careless'|'cheat', clues: [], why, story, goodStory, owes, borrowedFrom, payer }`. Reasons: `day train seat short class card nocard expired overage borrowed forged screenshot none`.
+- `sim.askTicket(i, q)`, q one of `ticket from to name age card when where why neighbour` → `{ text, tell: 'calm'|'nervous'|'vague'|'helpful', agent, saw? }`.
+- `sim.people.decide(i, what, {train, by})` with `ok warn sell excess fine report move` → `{ ok, right, wrongTicket, reason, intent, harsh, lenient, paid, text }`. Money, mood, neighbours and memory follow.
+- `sim.people.make(i, { what, why })` turns a real passenger into a case (`none day train beyond class seat card_missing card_expired borrowed forged screenshot overage ok`; `mistake trick luck`) → false if it does not fit.
+- `sim.people.remember(i, who, what, feel)`; `person.memory` = `[{day, t, who, what, feel}]`. A person is known by `person.seed`. Commuters and students who remember something come back later (`person.regular`), also after `sim.jump`; `save()` and `load(list)` for a game's own store.
+
+### Life on board: `sim.life`
+`happen(t, 'unwell'|'explore'|'sleeper'|'quarrel')` → event `{agent, name, text, options?, ...}` or null, `now(t)`, `settle(event, how)`; `knock(t, car)` empties an occupied toilet; `leftBehind(t)`, `faults(t)`, `breakDown(t, kind)`, `mend(t, fault, score)`, `berths(t)`, `wears(i)`.
+
+### Onward: beyond the edge of the map (`sim.onward`)
+- `keep(t, { why, legs })` → truthy: the train does not vanish. `legs: 1` out and stay at the last stop, `2` out and home again as the unit's next real service (default), `3` for an arriving train: in, out and home. About 5 to 6 minutes out and 6 home. `release(t)`: out of sight it ends quietly, on the map it goes on as usual.
+- `meet(turn, minutes)` → `{ turn, train, ready, at, cancel() }`: a planned inbound train, that many minutes of play before arrival, full of its real passengers.
+- `t.away` = null on the map, else `{ line, dir, d, stops: [{name, d, len, side, last}], end, limits: [{d0, d1, v, why}], signals: [{d, dir, aspect}], next, cross }` with `d` metres past the edge. `info(line)`, `list()`.

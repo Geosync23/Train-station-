@@ -19,8 +19,8 @@ export function control(v, s, L, lim, stopAt, acc, dt) {
   const d = stopAt - s; let q = d <= 0 ? 0 : Math.max(Math.sqrt(2 * BRK * .92 * d) - .06, Math.min(.35, d / dt * .5)); if (q < a) a = q;
   let n = v + acc * dt; if (n > a) n = Math.max(a, v - 2.6 * dt); return n < 0 ? 0 : n;
 }
-function profile(r, C) { // free run: position every second, call times
-  let v = r.start == 0 ? Math.min(C.vmax, r.lim[0].v) : 0, s = r.start, t = 0, k = 0, hold = 0; const pts = [], call = []; for (let n = 0; n < 9000 && s < r.end - .06; n++) { if (n % 10 == 0) pts.push(s); const tgt = k < r.stops.length ? r.stops[k].s : (r.start == 0 ? r.end : 1e9);
+export function profile(r, C) { // free run: position every second, call times. r.inn: runs into the terminus, r.v0: speed at the start (both given by onward.js only)
+  const inn = r.inn ?? r.start == 0; let v = r.v0 ?? (r.start == 0 ? Math.min(C.vmax, r.lim[0].v) : 0), s = r.start, t = 0, k = 0, hold = 0; const pts = [], call = []; for (let n = 0; n < 9000 && s < r.end - .06; n++) { if (n % 10 == 0) pts.push(s); const tgt = k < r.stops.length ? r.stops[k].s : (inn ? r.end : 1e9);
     if (hold > 0) { hold -= .1; } else if (k < r.stops.length && tgt - s < .1) { call.push(t); hold = STOP_DWELL; k++; v = 0; } else { v = control(v, s, r.L, r.lim, tgt, C.acc * .8, .1); s += v * .1; } t += .1; }
   pts.push(s); return { pts, T: t, call };
 }

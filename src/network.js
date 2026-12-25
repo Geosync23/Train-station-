@@ -1,7 +1,7 @@
 // RAIL GEOMETRY as an arc-length parametrised graph. Shared by the simulation (movement, interlocking) and the renderer (rails, terrain).
 import { trackZ } from './layout.js';
 const STEP = 2;
-class Edge { // polyline sampled ~every 2m
+export class Edge { // polyline sampled ~every 2m
   constructor(id, pts, meta) { Object.assign(this, meta); this.id = id; this.pts = pts; const s = this.s = [0]; for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2])); this.len = s[s.length - 1]; }
   at(d, out = {}) { const { s, pts } = this; d = Math.max(0, Math.min(this.len, d)); let lo = 0, hi = s.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; s[m] <= d ? lo = m : hi = m; } const t = (d - s[lo]) / (s[hi] - s[lo] || 1), a = pts[lo], b = pts[hi]; out.x = a[0] + (b[0] - a[0]) * t; out.y = a[1] + (b[1] - a[1]) * t; out.z = a[2] + (b[2] - a[2]) * t; out.dx = b[0] - a[0]; out.dz = b[2] - a[2]; return out; }
 }
@@ -33,7 +33,7 @@ export const edges = E;
 export const conflicts = {}; { const T = Object.values(E).filter(e => e.kind == 'throat'); for (const a of T) conflicts[a.id] = []; for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { let hit = false; for (let k = 0; k < T[i].pts.length && !hit; k += 2) { const p = T[i].pts[k]; for (let m = 0; m < T[j].pts.length; m += 2) { const q = T[j].pts[m]; if (Math.abs(p[0] - q[0]) < 4 && Math.abs(p[2] - q[2]) < 3.6) { hit = true; break; } } } if (hit) { conflicts[T[i].id].push(T[j].id); conflicts[T[j].id].push(T[i].id); } } }
 // A path is a list of edges with direction, giving one continuous distance axis. Trains arriving run line -> throat -> platform (platform edge reversed), departing the opposite.
 export class Path {
-  constructor(parts) { this.parts = []; let s = 0; for (const [id, rev] of parts) { const e = E[id]; this.parts.push({ e, rev: !!rev, s0: s }); s += e.len; } this.len = s; }
+  constructor(parts) { this.parts = []; let s = 0; for (const [id, rev] of parts) { const e = typeof id == 'string' ? E[id] : id; this.parts.push({ e, rev: !!rev, s0: s }); s += e.len; } this.len = s; }
   part(s) { const P = this.parts; let i = P.length - 1; while (i > 0 && s < P[i].s0) i--; return P[i]; }
   at(s, out = {}) { const p = this.part(s), over = s < 0 ? s : s > this.len ? s - this.len : 0; p.e.at(p.rev ? p.e.len - (s - p.s0) : s - p.s0, out); if (p.rev) { out.dx = -out.dx; out.dz = -out.dz; } if (over) { const l = Math.hypot(out.dx, out.dz); out.x += out.dx / l * over; out.z += out.dz / l * over; } return out; }
 }
