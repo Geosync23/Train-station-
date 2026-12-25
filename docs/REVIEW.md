@@ -1,9 +1,48 @@
 # Review: playing the games as a stranger
 By `critic`, who built none of them. Played with real touches at 412x915 and 915x412 in a software-rendered browser, so frame rate, vibration and sound were not judged. "Lazy" means a strategy without thought: do nothing, always the same answer, mash. Scores are 1 to 10. Commits differ from section to section because builders are still working.
 
+## Ranking (on 7e371eb, with the builders' first round of fixes)
+Fun, clarity and beauty as scored below; conductor, help desk, dispatcher and driver as they are after the re-test.
+1. Help desk 8 · 8 · 9
+2. Conductor 8 · 8 · 9
+3. Signal box 8 · 6 · 9
+4. Earworm 8 · 7 · 8
+5. Under the clock 7 · 7 · 8
+6. Night attendant 7 · 7 · 8
+7. Driver 7 · 6 · 8
+8. Dispatcher 7 · 6 · 8
+9. The cake 7 · 7 · 6
+10. Shunter 7 · 6 · 7
+11. Story of a Train 6 · 7 · 9
+12. Two by two 6 · 7 · 7
+13. Station manager 6 · 7 · 7
+14. Trolley 6 · 6 · 8
+15. Night shift 6 · 7 · 7
+16. Announcer 6 · 5 · 8
+17. Technician 6 · 5 · 7
+
+**The three weakest, and what would make each clearly better**
+- **Technician**: it explains in 65 words what the hands should discover, and nothing happens when time runs out. Teach by three single moments, and let the train, the driver and the passengers push.
+- **Announcer**: a wonderful desk that is silent for a third to a half of the shift, with its one skill (speaking slowly) hidden in the last line of a card. Make the words visibly turn to mush, and never leave the desk empty.
+- **Trolley**: the wishes are gone when serving begins, and the jolt comes with its own warning. Keep the wish as a drawing, let the cups rattle a second earlier, start in the aisle and not in a form.
+
+**In every game**: (1) lazy play must lose: signal box with no touch, conductor by punching all in shift 1, Earworm by mashing in level 1 still earn stars; (2) no waiting: manager's first day, "Wait here" in Two by two, the quiet announcer, fifteen seconds of closed doors for the driver; (3) end cards that say what happened, not something kind.
+
+## Re-test of reported fixes (7e371eb)
+- **Menu: fixed.** The start button stands on the bottom edge on every page in both shapes. Left: "An arrival: five or six short jobs" (it is four), "About 10 min" for a story that takes one to four.
+- **Conductor: much better.** Fixed: the glove says "Give back" always; faces are in the picture however fast one taps (0 of 5 missing); waving everybody through earns one star; 5 to 8 odd people in a shift; the counting begins in the aisle and works by tapping; chips at the edge. All eight shifts were played to the end or, for shift 4, up to eight people; careful play earns three stars in all that ended.
+  1. **Back again: punching everybody earns two stars in shift 1** (71%, "2 of 4 odd ones found"). People without a ticket count as found by themselves, so the half that lets the cap go is given away. In shift 2 it gives one star, as it should. Suggest: no credit for "no ticket" unless the story was checked, or the cap at two thirds.
+  2. **"Somebody is unwell in car 3" can be ignored for free.** In shifts 3, 5, 6 and 8 the player walked past it to the end: "Faultless", "They would like you to stay". Suggest: it costs mood after a minute, and the end card remembers it.
+  3. Sideways the ticket covers the end of the date on the card, exactly where the ink is. A tap there answers for the ticket behind which it hides. Suggest: the card half a width further to the left, or in front.
+  4. Counting: "14 so far" does the work for the player. Suggest: no number, only who has been tapped.
+- **Help desk: fixed.** Lesson cards lie on top, twelve people, a coach at the end, the end card tells the truth ("Almost nobody came back"). Left: "Which track, for Seebad?" shows the same lesson twice in ten seconds.
+- **Dispatcher: fixed in what was tested.** The first look is at the doors and the crowd, arrows say "runner" and "20 waiting", the scale says "if you wait" and "if you leave". Left: with no touch the first train never leaves: after five minutes "+3:16 late", 1,636 minutes; somebody should take over. The people in front of the player are so close that the doors are behind their hair.
+- **Driver: glass and arms are fixed**, the window is larger upright. Left: "Wait for the doors" for 15 seconds at the start, with no word why the lever sleeps; "749 metres short. Pull a little more" to somebody who has not moved yet; upright a green window post stands in the middle of the track. The end card was not tested again.
+- **Stories: the empty announcer is gone** (three stories, none), and "An arrival" has a fourth job, the gates, which is a good one. The links between jobs are still missing.
+
 ## Menu
 Clear, funny and handsome: the station moves beside the list.
-1. **(fixed in 3ea6621, according to the lead; not yet re-tested here)** The start button was below the edge of the screen in both shapes on Driver, Conductor, Earworm and Story (y = 1031 and 1197 of 915).
+1. **(fixed, re-tested on 7e371eb)** The start button was below the edge of the screen in both shapes on Driver, Conductor, Earworm and Story (y = 1031 and 1197 of 915).
 
 ## Driver: Nobody noticed
 *The glass of water is a real idea and carries the game; the first seconds, the upright picture and the words at the end let it down.* Fun 7, clarity 6, beauty 7 (sideways 8, upright 6).
