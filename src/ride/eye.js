@@ -16,7 +16,7 @@ export class Eye {
   turnTo(yaw, pitch) { this.ty = yaw * DEG; this.tp = pitch * DEG; }
   zoomBy(f) { this.zoom = cl(this.zoom * f, .55, 1.15); }
   world(x, y, z, o = new THREE.Vector3()) { return o.set(x, y + CAR_FLOOR, z).applyMatrix4(this.m); }
-  aim(dt) { const E = this.E, t = this.train, c = t.cars[this.car], a = E.paused || !E.speed ? 1 : E.sim.alpha; this.t += dt; E.land?.aim(c, a); const p = carPose(c, a, this.pose), v = t.speed || 0, T = this.t;
+  aim(dt) { const E = this.E, t = this.train, c = t.cars[this.car], a = E.paused || !E.speed ? 1 : E.sim.alpha; this.t += dt; const p = carPose(c, a, this.pose), v = t.speed || 0, T = this.t;
     // the car sways a little on its springs, more at speed
     const w = Math.min(1, v / 35) * this.motion, sy = (Math.sin(T * 7.1) * .4 + Math.sin(T * 11.7 + 1) * .3 + Math.sin(T * 2.3) * .5) * .006 * w, sr = (Math.sin(T * 1.9) + Math.sin(T * 3.7 + 2) * .5) * .0035 * w; this.sway = sy;
     this.m = M.compose(P.set(p.x, p.y, p.z), Q.setFromEuler(E1.set(0, p.h, p.pitch, 'YZX')), ONE); this.group.matrix.copy(M); this.group.matrixWorldNeedsUpdate = true;

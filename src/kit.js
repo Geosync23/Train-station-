@@ -1,7 +1,7 @@
 // GEOMETRY + MATERIAL KIT. Everything solid in the world shares ONE uber-material driven by vertex attributes, so a whole building is one draw call.
 import * as THREE from 'three';
 export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uStyle: { value: 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uGlow: { value: new THREE.Color(1, .66, .34) }, uSleepOn: { value: 0 }, uSleep: { value: new Float32Array(10) }, uHead: { value: new THREE.Vector4(0, 0, 0, 0) }, uHeadD: { value: new THREE.Vector3(1, 0, 0) } }; // uHead: headlight of the train you ride (place, strength), uHeadD: its direction
-// // uNight 0 day..1 night; uStyle 0 real,1 clay,2 poster,3 blueprint; uSnow 0..1 snow on outdoor tops
+// uNight 0 day..1 night; uStyle 0 real,1 clay,2 poster,3 blueprint; uSnow 0..1 snow on outdoor tops
 export const PAT = { none: 0, tile: 1, brick: 2, wood: 3, brushed: 4, concrete: 5, terrazzo: 6, roof: 7, grass: 8, asphalt: 9, fabric: 10, windows: 11, herring: 12, leaves: 13, sleepers: 14, water: 15 };
 // material descriptor: m(colorHex, {r:roughness, m:metalness, e:emissive strength (night-weighted), p:PAT, g:glass?, a:glass alpha, t:tag float})
 export const m = (c, o = {}) => ({ c, r: .7, m: 0, e: 0, p: 0, g: 0, a: .25, t: 0, ...o });
@@ -21,7 +21,7 @@ void pattern(int id,vec3 P,vec3 N,inout vec3 c,inout float r,inout vec3 em,float
  else if(id==8){float n=vn(q*.06)*.5+vn(q*.35)*.3+vn(q*2.3)*.2;c*=.72+.56*n;c=mix(c,c*vec3(1.1,1.03,.78),smoothstep(.45,.8,vn(q*.03+4.)));}
  else if(id==9){c*=.86+.18*vn(q*.8)+.1*h21(floor(q*14.))*near;}
  else if(id==10){c*=mix(1.,.9+.2*h21(floor(q*46.)),near*step(fw,.05));}
- else if(id==11){vec2 cell=vec2(2.4,3.1);vec2 t=q/cell;vec2 f=fract(t);vec2 aa=fwidth(t)+1e-4;float w=an.y>.6?0.:smoothstep(.2-aa.x,.2+aa.x,f.x)*(1.-smoothstep(.8-aa.x,.8+aa.x,f.x))*smoothstep(.18-aa.y,.18+aa.y,f.y)*(1.-smoothstep(.8-aa.y,.8+aa.y,f.y));float k=h21(floor(t)+floor(P.xz*.01));float ledge=an.y>.6?0.:(1.-smoothstep(.0,.05+aa.y,abs(f.y-.14)));c*=1.+.12*ledge;vec3 glass=vec3(.16,.21,.26)*(.7+.6*k);c=mix(c,glass,w);r=mix(r,.12,w);float on=step(.52,h21(floor(t)*1.7+3.1+floor(P.x*.02)));em+=w*on*vec3(1.,.66,.32)*(.6+.9*k)*night;}
+ else if(id==11){vec2 cell=vec2(2.4,3.1);vec2 t=q/cell;vec2 f=fract(t);vec2 aa=fwidth(t)+1e-4;float w=an.y>.6?0.:smoothstep(.2-aa.x,.2+aa.x,f.x)*(1.-smoothstep(.8-aa.x,.8+aa.x,f.x))*smoothstep(.18-aa.y,.18+aa.y,f.y)*(1.-smoothstep(.8-aa.y,.8+aa.y,f.y));float k=h21(floor(t)+floor(P.xz*.01));float ledge=an.y>.6?0.:(1.-smoothstep(.0,.05+aa.y,abs(f.y-.14)));c*=1.+.12*ledge;vec3 glass=vec3(.16,.21,.26)*(.7+.6*k);c=mix(c,glass,w);r=mix(r,.12,w);float bar=w*near*max(1.-smoothstep(.012,.012+aa.x,abs(f.x-.5)),1.-smoothstep(.01,.01+aa.y,abs(f.y-.61)));c=mix(c,vec3(.80,.77,.70),bar);float on=step(.52,h21(floor(t)*1.7+3.1+floor(P.x*.02)));float cur=smoothstep(.05,.0,abs(f.x-.5)-.24)*.45+.55;em+=w*on*(1.-.85*bar)*cur*mix(vec3(1.,.60,.26),vec3(1.,.74,.44),k)*(.45+.75*k)*night;}
  else if(id==13){float n=vn(q*2.2+P.y*2.)*.6+vn(q*7.)*.4*near+.2*(1.-near);c*=.62+.7*n;c+=vec3(.05,.045,0.)*step(.62,n);}
  else if(id==14){float a=abs(fract(vTag/.7)-.5);float f=fwidth(vTag/.7);float s=smoothstep(.2-f,.2+f,a);float n=h21(floor(P.xz*7.));c=mix(vec3(.33,.27,.22),vec3(.40,.37,.33)*(.75+.4*n),mix(s,.6,smoothstep(.3,.9,f)));r=.95;}
  else if(id==15){float w1=vn(P.xz*.22+uTime*vec2(.25,.12)),w2=vn(P.xz*.9-uTime*vec2(.2,.3));c*=.8+.35*w1+.18*w2*near;r=.05+.12*w2;}
