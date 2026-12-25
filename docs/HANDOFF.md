@@ -1,7 +1,7 @@
 # Handing the project over (or picking it up after a break)
 
 ## Where things stand (25 December, 08:20 UTC)
-The owner's page shows commit `fe3635b`. Phase 3 is built: 17 games with 73 levels and scenes inside the one simulation, a main menu, two rounds and a short third by an independent reviewer (docs/REVIEW.md: nothing seriously wrong left, no game weak), tests by an independent tester (docs/BREAK.md). The builders have finished. The branches `review` and `breaker` are merged; `wip` is history.
+The owner's page shows commit `2b4f287`. Phase 3 is built: 17 games with 73 levels and scenes inside the one simulation, a main menu, two rounds and a short third by an independent reviewer (docs/REVIEW.md: nothing seriously wrong left, no game weak), tests by an independent tester (docs/BREAK.md). The builders have finished. The branches `review` and `breaker` are merged; `wip` is history.
 
 Known and open, none of it stops anybody playing:
 1. **Not testable here:** a real phone beyond the owner's short look (heat, long sessions), sound, vibration, Safari, Firefox.
