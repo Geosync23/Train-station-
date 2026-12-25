@@ -73,6 +73,8 @@ Emre with Bo makes one normal child. Luise calms whoever she holds. Two hungry i
 
 **Consequences.** Case down: a storey leans. Coffee knocked out of a hand: a real spill, a real person, a real apology. Missed: the next real train, an hour later, and the same sister. At the end the case is opened and you see the cake exactly as you treated it.
 
+**Time.** `slack` in `LEVEL` is what a level promises. The pair of trains just below it is chosen, and the connection moved a few minutes later by timetable. A careful player has about 25 seconds to spare on Sunday, about ten at rush hour. Measure it in the real page: the autopilot walks through real carriages there.
+
 **How it grows.** 1. *Sunday best*: quiet, long connection. 2. *Rush hour*. 3. *Platform change*: the board changes when you are half way, and three hundred people turn round with you.
 
 **First two minutes.** 0:00 in the train, the case, a message: "Is it still standing?" 0:15 one carriage forward, first scrape past a knee. 0:50 the doors, the stream. 1:10 first curve, the case swings, a stranger jumps.
