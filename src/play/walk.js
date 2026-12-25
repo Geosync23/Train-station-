@@ -3,22 +3,17 @@ import * as THREE from 'three';
 import { gates, facilities, FLOOR, HALL, trackZ, platforms, benches, tables } from '../layout.js';
 import { blockedAt } from '../sim/nav.js';
 import { CAR_FLOOR, GAP } from '../carplans.js';
+import { canStand, nearest, path as carPath } from '../ride/stand.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), DEG = Math.PI / 180;
 const lerpA = (a, b, t) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * t; };
 // where a person can stand inside each carriage (car-local metres)
-export function canStand(car, x, z, room) {
-  const p = car.plan, L = p.len / 2; if (Math.abs(x) > L + GAP / 2 + .1) return false; if (Math.abs(x) > L - .75) return Math.abs(z) < .42;
-  if (Math.abs(x) > 7.25) return z > -.12 && z < 1.15; // vestibule; the WC is on the other side
-  if (p.rooms.length) { if (z > .7 && z < 1.22) return true; for (const r of p.rooms) { if (Math.abs(x - r.doorX) < .36 && z > -.2 && z <= .75) return true; if (z <= .42 && z > (p.kind == 'n_sleeper' ? -.42 : -1.15)) { if (p.kind == 'n_sleeper' ? Math.abs(x - r.x) < 1.02 : Math.abs(x - r.x) < .42) return true; } } return false; }
-  if (p.kind == 'n_diner') return x > 4.45 ? z > -.02 && z < 1.05 : Math.abs(z) < .5; return z > -.42 && z < .2;
-}
 export class Walker {
   constructor(E, look, set) { this.set = set || { invert: true, look: 1 };
     this.E = E; const W = this.W = E.sim.world, M = this.M = W.M, i = this.i = M.alloc(); const p = M.P[i] = W.pax.newP(i, 'crew', { seed: look, age: 24 }); p.phase = 'crew'; p.job = 'conductor'; p.roster = { name: 'You', role: 'conductor', morale: 1, shift: 'tonight' };
     const A = this.A = M.A; A.role[i] = 2; A.look[i] = look; A.state[i] = 18; M.H.wake[i] = 1e15; M.H.mv[i] = 0; this.x = this.z = 0; this.y = FLOOR; this.ry = 0; this.v = 0; this.train = null; this.car = 0; this.stick = { x: 0, y: 0 }; this.frozen = false; this.yaw = 0; this.pitch = 17 * DEG; this.dist = innerWidth < innerHeight ? 8.2 : 6.6; this.pose = 0; this.sit = null; this.cam = { x: 0, y: 2, z: 0, yaw: 0, pitch: .3, dist: 6 }; this.shot = null; this.outside = null; this.auto = null; this.steps = 0; this.onStep = null;
   }
   put(x, z, ry, y = FLOOR) { this.train = null; Object.assign(this, { x, z, y, ry, sit: null, pose: 0 }); this.A.train[this.i] = -1; this.sync(); }
-  board(t, car, x, z) { this.train = t; this.car = car; this.x = x; this.z = z; this.y = 0; this.sit = null; this.pose = 0; this.outside = null; this.sync(); }
+  board(t, car, x, z) { const q = nearest(t.cars[car], x, z); if (q) { x = q.x; z = q.z; } this.train = t; this.car = car; this.x = x; this.z = z; this.y = 0; this.sit = null; this.pose = 0; this.outside = null; this.sync(); }
   sync() { const A = this.A, i = this.i; A.x[i] = A.px[i] = this.x; A.z[i] = A.pz[i] = this.z; A.y[i] = A.py[i] = this.y; A.ry[i] = A.pry[i] = this.ry; A.speed[i] = this.v; A.pose[i] = this.v > .15 ? 1 : this.pose; A.train[i] = this.train ? this.train.slot : -1; A.car[i] = this.car; this.M.H.fry[i] = this.ry; this.M.H.mv[i] = 0; }
   world(x = this.x, z = this.z) { if (!this.train) return { x, y: this.y, z }; const c = this.E.carPose(this.train.cars[this.car], this.E.sim.alpha), C = Math.cos(c.h), s = Math.sin(c.h); return { x: c.x + x * C + z * s, y: c.y + CAR_FLOOR, z: c.z - x * s + z * C, h: c.h }; }
   free(x, z) {
@@ -51,19 +46,22 @@ export class Walker {
   cross() { const t = this.train, c = t.cars[this.car], L = c.plan.len / 2 + GAP / 2; if (Math.abs(this.x) < L) return; const up = (c.flip ? 1 : -1) * Math.sign(this.x), n = t.cars[this.car + up]; if (!n || n.plan.crewOnly || (this.noCar && this.noCar(this.car + up))) { this.x = Math.sign(this.x) * (L - .05); return; } this.car += up; this.x = -Math.sign(this.x) * (n.plan.len / 2 + GAP / 2 - .06); if (c.flip != n.flip) { this.x = -this.x; this.z = -this.z; this.ry += Math.PI; } this.onCar?.(this.car); }
   go(x, z, ry) { return new Promise(done => { this.auto = { x, z, ry, done }; }); }
   // ---- camera. Outdoors it follows behind the shoulder; on board it looks through the cut wall.
+  // the carriage you are in is cut open, so that you can see yourself
+  open(on) { const E = this.E, t = on ? this.train : null; if (t) { E.focusOverride = { trainId: t.id, car: this.car, mode: 'iso' }; E.fleet.setFocus(t.id, this.car, 'iso'); this.opened = true; } else if (this.opened) { this.opened = false; E.focusOverride = null; E.fleet.setFocus(null); } }
   camYaw() { return this.cam.yaw; }
   // walk somewhere the way a person would: a coarse search over the floor, then straight lines between corners. Also used by tap-to-walk.
   route(x1, z1) { return findPath((x, z) => this.free(x, z), this.x, this.z, x1, z1); }
-  *walk(x1, z1, ry, max = 60) { const pts = this.train ? [[x1, z1]] : this.route(x1, z1); if (!pts) return false; let t = 0; for (const [x, z] of pts) { this.lead = { x, z }; while (this.lead && t < max) t += (yield) || 0; } this.lead = null; if (ry != null) this.ry = ry; return Math.hypot(this.x - x1, this.z - z1) < .8; }
+  inCar(x1, z1) { const L = this.train.cars[this.car].plan.len / 2; if (Math.abs(x1) > L) return [[x1, 0]]; const P = carPath(this.train.cars[this.car], this.x, this.z, x1, z1); return P && P.slice(1).map(p => [p.x ?? p[0], p.z ?? p[1]]); }
+  *walk(x1, z1, ry, max = 60) { const pts = this.train ? this.inCar(x1, z1) : this.route(x1, z1); if (!pts) return false; let t = 0; for (const [x, z] of pts) { this.lead = { x, z }; while (this.lead && t < max) t += (yield) || 0; } this.lead = null; if (ry != null) this.ry = ry; return Math.hypot(this.x - x1, this.z - z1) < .8; }
   follow(pts) { this.trail = pts && pts.slice(); this.lead = null; }
   // a ring and an arrow, so that you can find yourself in the crowd from above
   mark(w) { const on = this.above && !this.train && !this.shot; if (!this.ring) { if (!on) return; const m = new THREE.MeshBasicMaterial({ color: '#ff5a2c' }), g = this.ring = new THREE.Group(), r = new THREE.Mesh(new THREE.RingGeometry(.62, .86, 36).rotateX(-Math.PI / 2), m), a = new THREE.Mesh(new THREE.ConeGeometry(.3, .55, 4).rotateX(Math.PI), m); r.position.y = .05; g.add(r, a); this.E.S.scene.add(g); } this.ring.visible = on; if (!on) return; const t = performance.now() / 1000; this.ring.position.set(w.x, w.y, w.z); this.ring.children[0].scale.setScalar(1 + .07 * Math.sin(t * 4)); this.ring.children[1].position.y = 2.5 + .12 * Math.sin(t * 4); }
   behind() { this.yaw = Math.atan2(-Math.cos(this.ry), -Math.sin(this.ry)); this.snap = true; }
-  release() { if (this.ring) { this.E.S.scene.remove(this.ring); for (const c of this.ring.children) { c.geometry.dispose(); c.material.dispose(); } this.ring = null; } const i = this.i; if (i < 0) return; this.M.release(i); this.i = -1; }
+  release() { this.open(false); if (this.ring) { this.E.S.scene.remove(this.ring); for (const c of this.ring.children) { c.geometry.dispose(); c.material.dispose(); } this.ring = null; } const i = this.i; if (i < 0) return; this.M.release(i); this.i = -1; }
   look(dx, dy) { if (this.shot) return; if (this.above && !this.train) { this.aYaw = (this.aYaw ?? this.yaw) + dx * .005; return; } if (this.train) { this.tYaw = cl((this.tYaw || 0) + dx * .004, -.7, .7); this.tPitch = cl((this.tPitch || 0) + dy * .003 * (this.set.invert ? -1 : 1), -.22, .5); } else { this.yaw += dx * .0058 * this.set.look; this.pitch = cl(this.pitch + dy * .004 * (this.set.invert ? -1 : 1) * this.set.look, 4 * DEG, 62 * DEG); this.lookT = 2.2; } }
   zoom(f) { if (this.above && !this.train) this.aDist = cl((this.aDist || 30) * f, 14, 75); else if (this.train) this.tZoom = cl((this.tZoom || 1) * f, .6, 1.9); else this.dist = cl(this.dist * f, 3, 30); }
   camera(dt) {
-    const E = this.E, S = E.S, c = this.cam, w = this.world(), port = innerWidth < innerHeight; this.mark(w); let g, k = 7, near = .15;
+    const E = this.E, S = E.S, c = this.cam, w = this.world(), port = innerWidth < innerHeight; this.mark(w); this.open(!!this.train && !this.shot); let g, k = 7, near = .15;
     if (this.shot) { g = this.shot(dt, w, port); k = g.k ?? 4; near = g.near ?? .15; }
     else if (this.train) { const side = this.camSide || 1, base = Math.atan2(Math.cos(w.h) * side, Math.sin(w.h) * side), hf = Math.atan(Math.tan(S.cam.fov * DEG / 2) * S.cam.aspect), q = this.with && this.with(), d = (port ? q ? 2.05 : 2.75 : q ? 4.2 : 5.6) / Math.tan(hf) * (this.tZoom || 1); g = { x: q ? (w.x + q.x) / 2 : w.x, y: w.y + (port ? .55 : .8), z: q ? (w.z + q.z) / 2 : w.z, yaw: base + (this.tYaw || 0) + (q ? .22 : .1), pitch: (port ? 21 : 17) * DEG + (this.tPitch || 0), dist: d }; near = .5; k = 8; }
     else if (this.above) { const L = this.v > .3 ? 2.2 : 0; g = { x: w.x + Math.sin(this.ry) * L, y: w.y + .6, z: w.z + Math.cos(this.ry) * L, yaw: this.aYaw ?? (this.aYaw = this.yaw), pitch: 1.2, dist: this.aDist || (port ? 34 : 27) }; k = 5; near = Math.max(1, this.cam.dist - 5.5); }
