@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { createSim } from '../src/sim/index.js';
 import * as LAY from '../src/layout.js';
 import { conflicts } from '../src/network.js';
-const PARTS = ['moments', 'sweep0', 'sweep1', 'sweep2', 'sweep3', 'shows', 'day'], part = process.argv[2];
+const PARTS = ['moments', 'sweep0', 'sweep1', 'sweep2', 'sweep3', 'shows', 'games', 'day'], part = process.argv[2];
+if (part == 'games') { process.argv.length = 2; await import('./gametest.mjs'); process.exit(); }
 if (!part) { const res = await Promise.all(PARTS.map(p => new Promise(ok => { let out = ''; const c = spawn(process.execPath, [fileURLToPath(import.meta.url), p]); c.stdout.on('data', d => out += d); c.stderr.on('data', d => out += d); c.on('close', code => ok({ p, code, out })); }))); for (const q of res) console.log(`\n===== ${q.p}: ${q.code ? 'FAILED' : 'passed'}\n${q.out}`); process.exit(res.some(q => q.code) ? 1 : 0); }
 const on = n => part == n || part == 'quick' && n != 'day'; const { solids, platforms } = LAY; const quick = process.argv.includes('quick'), fails = new Map(), fail = (k, m) => { const f = fails.get(k); if (f) f.n++; else fails.set(k, { n: 1, m }); };
 const cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; }; // processor time, so parts running side by side do not slow each other's numbers
