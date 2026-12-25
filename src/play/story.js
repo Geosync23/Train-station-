@@ -2,7 +2,7 @@
 import { game, SCENES, GROUPS } from './reg.js';
 const PARTS = { arrival: ['A'], quick: ['A', 'D'], turnaround: ['A', 'D'], first: ['C', 'D', 'O'], bad: ['A', 'D', 'O'] };
 const KINDS = [
-  { id: 'arrival', name: 'An arrival', text: 'A full train comes in. Five or six short jobs', n: 6 },
+  { id: 'arrival', name: 'An arrival', text: 'A full train comes in, and everybody wants out', n: 6 },
   { id: 'turnaround', name: 'Turnaround', text: 'In, emptied, cleaned, filled and out again', n: 10 },
   { id: 'quick', name: 'Quick stop', text: 'A local, a crowd and hardly any time', n: 7 },
   { id: 'first', name: 'First train of the day', text: 'From a cold depot to a full carriage', n: 10 },
