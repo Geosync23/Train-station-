@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Builder, Signs, m, PAT, makeOpaque, makeGlass, patch, U } from './kit.js';
 import { edges, lines, SEP, THROAT } from './network.js';
-import { CarPark } from './carpark.js'; import { Town } from './town/index.js'; import { canal as CANAL } from './town/plan.js';
+import { CarPark } from './carpark.js'; import { Town } from './town/index.js'; import { canal as CANAL } from './town/plan.js'; import { RECT as DEPOT } from './town/yard.js'; import { leadEdge, sidings } from './sim/yard.js'; const YARD_EDGES = [leadEdge, ...sidings.map(q => q.edge)], inDepot = (x, z) => x > DEPOT.x0 && x < DEPOT.x1 && z > DEPOT.z0 && z < DEPOT.z1;
 import { W, tree as tree0, BLOB } from './station.js';
 const tree = (b, x, y, z, s) => tree0(b, x, y, z, s, R() < .5 ? W.leaf : m('#5f8f45', { r: .9 }), R() < .6 ? W.leaf2 : m('#a3b84e', { r: .9 }), 56);
 let sd = 4242; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0];
@@ -12,10 +12,10 @@ const fb = (x, y) => vn(x, y) * .55 + vn(x * 2.1 + 5, y * 2.1) * .28 + vn(x * 4.
 const segD = (x, z, P) => { let d = 1e9; for (let i = 0; i < P.length - 1; i++) { const [a, b] = P[i], [c, e] = P[i + 1], ux = c - a, uz = e - b, t = Math.max(0, Math.min(1, ((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz))); d = Math.min(d, Math.hypot(x - a - ux * t, z - b - uz * t)); } return d; };
 const RIVER = [[1060, -1700], [1020, -1000], [985, -520], [935, -160], [915, 60], [880, 240], [790, 420], [660, 560], [560, 640]], LAKE = { x: 470, z: 655, rx: 235, rz: 150 }; export const WATER = -2;
 // nearest rail lookup
-const cell = 24, grid = new Map(); for (const L of Object.values(lines)) for (const p of L.centre.pts) { const k = Math.floor(p[0] / cell) + ',' + Math.floor(p[2] / cell); (grid.get(k) || grid.set(k, []).get(k)).push(p); }
+const cell = 24, grid = new Map(); for (const L of [...Object.values(lines).map(q => q.centre), leadEdge]) for (const p of L.pts) { const k = Math.floor(p[0] / cell) + ',' + Math.floor(p[2] / cell); (grid.get(k) || grid.set(k, []).get(k)).push(p); }
 export const railNear = (x, z) => { let bd = 1e9, by = 0; const i = Math.floor(x / cell), j = Math.floor(z / cell); for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const c = grid.get((i + a) + ',' + (j + b)); if (c) for (const p of c) { const d = (p[0] - x) ** 2 + (p[2] - z) ** 2; if (d < bd) { bd = d; by = p[1]; } } } return [Math.sqrt(bd), by]; };
 const canalD = (x, z) => z > -470 && z < 640 && x > 150 && x < 420 ? segD(x, z, CANAL.pts) : 1e9;
-const inYard = (x, z) => x > -8 && x < 440 && Math.abs(z) < (x < 190 ? 51 : mix(51, 34, sm(190, 420, x)));
+const inYard = (x, z) => inDepot(x, z) || x > -8 && x < 440 && Math.abs(z) < (x < 190 ? 51 : mix(51, 34, sm(190, 420, x)));
 const VILL = []; Object.values(lines).forEach(L => L.stops.forEach(s => VILL.push(s)));
 export function height(x, z) {
   const dc = Math.hypot(Math.max(0, Math.abs(x + 180) - 560) * 1, Math.max(0, Math.abs(z) - 420)); const city = sm(0, 260, dc); // 0 in the city
@@ -45,8 +45,8 @@ export class World {
     let off = 0; const strip = (e, step, f) => { const n = Math.max(1, Math.ceil(e.len / step)); let prev; const p = {}; for (let i = 0; i <= n; i++) { e.at(e.len * i / n, p); const l = Math.hypot(p.dx, p.dz) || 1, q = { x: p.x, y: p.y, z: p.z, nx: -p.dz / l, nz: p.dx / l, s: e.len * i / n }; if (prev) f(prev, q); prev = q; } };
     const K = b.o, quad = (mt, a, b2, c, d, n, ta = 0, tb = 0) => { const v = K.v, col = new THREE.Color(mt.c); [a, b2, c, d].forEach((q, i) => { K.p.push(...q); K.n.push(...n); K.c.push(col.r, col.g, col.b); K.b.push(mt.r, mt.m, mt.e, mt.p); K.t.push(i < 2 ? ta : tb); }); K.v += 4; K.i.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); };
     const at = (q, o, y) => [q.x + q.nx * o, q.y + y, q.z + q.nz * o];
-    for (const e of Object.values(edges)) { off = (off + 1) % 24; const y0 = -.30 + off * .0025, st = e.kind == 'line' ? 4 : e.kind == 'platform' ? 40 : 4; strip(e, st, (p, q) => { quad(bed, at(p, -1.3, y0), at(p, 1.3, y0), at(q, -1.3, y0), at(q, 1.3, y0), [0, 1, 0], p.s, q.s); for (const s of [-.76, .76]) { quad(steel, at(p, s - .05, 0), at(p, s + .05, 0), at(q, s - .05, 0), at(q, s + .05, 0), [0, 1, 0]); quad(W.bronze, at(p, s + .05, 0), at(p, s + .05, -.28), at(q, s + .05, 0), at(q, s + .05, -.28), [p.nx, 0, p.nz]); quad(W.bronze, at(p, s - .05, -.28), at(p, s - .05, 0), at(q, s - .05, -.28), at(q, s - .05, 0), [-p.nx, 0, -p.nz]); } }); }
-    for (const L of Object.values(lines)) strip(L.centre, 6, (p, q) => { quad(bal, at(p, -5, -.42), at(p, 5, -.42), at(q, -5, -.42), at(q, 5, -.42), [0, 1, 0]); quad(bal, at(p, 5, -.42), at(p, 9, -3), at(q, 5, -.42), at(q, 9, -3), [p.nx * .5, .85, p.nz * .5]); quad(bal, at(p, -9, -3), at(p, -5, -.42), at(q, -9, -3), at(q, -5, -.42), [-p.nx * .5, .85, -p.nz * .5]); });
+    for (const e of [...Object.values(edges), ...YARD_EDGES]) { off = (off + 1) % 24; const y0 = -.30 + off * .0025, st = e.kind == 'line' ? 4 : e.kind == 'platform' ? 40 : 4; strip(e, st, (p, q) => { quad(bed, at(p, -1.3, y0), at(p, 1.3, y0), at(q, -1.3, y0), at(q, 1.3, y0), [0, 1, 0], p.s, q.s); for (const s of [-.76, .76]) { quad(steel, at(p, s - .05, 0), at(p, s + .05, 0), at(q, s - .05, 0), at(q, s + .05, 0), [0, 1, 0]); quad(W.bronze, at(p, s + .05, 0), at(p, s + .05, -.28), at(q, s + .05, 0), at(q, s + .05, -.28), [p.nx, 0, p.nz]); quad(W.bronze, at(p, s - .05, -.28), at(p, s - .05, 0), at(q, s - .05, -.28), at(q, s - .05, 0), [-p.nx, 0, -p.nz]); } }); }
+    for (const c of [...Object.values(lines).map(L => L.centre), leadEdge]) strip(c, 6, (p, q) => { quad(bal, at(p, -5, -.42), at(p, 5, -.42), at(q, -5, -.42), at(q, 5, -.42), [0, 1, 0]); quad(bal, at(p, 5, -.42), at(p, 9, -3), at(q, 5, -.42), at(q, 9, -3), [p.nx * .5, .85, p.nz * .5]); quad(bal, at(p, -9, -3), at(p, -5, -.42), at(q, -9, -3), at(q, -5, -.42), [-p.nx * .5, .85, -p.nz * .5]); });
     b.box(bal, 133.2, -.9, 0, 146.4, .92, 76); b.box(bal, 328.8, -.9, 0, 222.4, .92, 76);
     this.put(b, false);
     // masts and wires; portals over the throat
@@ -65,8 +65,6 @@ export class World {
   }
   city() { // streets, park, shops, districts and suburbs live in src/town/
     this.town = new Town(this, height, railNear);
-    // depot with turntable
-    const d = new Builder(); d.push(318, .2, 112); d.slab(m('#8b8378', { r: 1, p: PAT.asphalt }), 0, -.6, 0, 120, .7, 86); d.cyl(W.stoneD, -10, .12, 6, 14, 14, .3, 40); d.cyl(m('#4b443c', { r: 1 }), -10, .2, 6, 13, 13, .3, 40); for (let i = 0; i < 9; i++) { const a = -.4 - i * .3; d.push(-10 + Math.cos(a) * 34, 0, 6 + Math.sin(a) * 34, -a); d.slab(W.brick, 0, 0, 0, 24, 7.5, 9.8); d.box(W.dark, -12.02, 3, 0, .1, 5.4, 5); d.extrude(m('#5b6670', { r: .7, p: PAT.roof }), [[-5.4, 0], [5.4, 0], [0, 2.6]], 25, 0, 7.5, 0, { ry: Math.PI / 2 }); d.pop(); } d.pop(); d.push(250, .8, 86); d.cyl(W.brick, 0, 5, 0, 2.6, 3, 10, 18); d.cyl(m('#5b4a3c', { p: PAT.wood }), 0, 12.4, 0, 4, 3.7, 5, 20); d.geo(W.copper, new THREE.ConeGeometry(4.5, 2.6, 20), new THREE.Matrix4().makeTranslation(0, 16.2, 0)); d.pop(); this.put(d); const tt = new Builder(); tt.box(W.steelG, 0, .3, 0, 25, .5, 3.6); tt.box(W.yellow, 10, 1.4, 1.9, 2, 1.8, 1.6, { b: .1 }); for (const s of [-1, 1]) for (let i = -5; i <= 5; i++) tt.bar(W.yellow, [i * 2.4, .5, s * 1.75], [i * 2.4, 1.4, s * 1.75], .06); const t2 = this.put(tt); t2.position.set(308, .4, 118); this.spin.push([t2, 'y', .05]);
     // Ferris wheel
     const fw = new Builder(), wm = m('#f4f1ea', { r: .4 }); for (const s of [-1, 1]) { fw.torus(wm, 0, 0, s * 1.2, 22, .28, { seg: 48 }); fw.torus(m('#ffb35c', { e: 3 }), 0, 0, s * 1.35, 22.2, .12, { seg: 48 }); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; fw.bar(wm, [0, 0, s * 1.2], [Math.cos(a) * 22, Math.sin(a) * 22, s * 1.2], .14); } } for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + .2; fw.sphere(m(pick(['#f0532d', '#1b7f86', '#f6c445', '#e88aa0']), { r: .4 }), Math.cos(a) * 23.2, Math.sin(a) * 23.2, 0, 1.4, 10); } const w2 = this.put(fw); w2.position.set(-280, 26, 380); w2.rotation.y = .7; this.spin.push([w2.children[0], 'z', .09]); const fl = new Builder(); fl.push(-280, 0, 380, .7); for (const s of [-1, 1]) for (const t of [-1, 1]) fl.bar(wm, [t * 9, 0, s * 4], [0, 26, s * 1.6], .6); fl.pop(); this.put(fl);
   }
