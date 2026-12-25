@@ -75,7 +75,7 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 ## What exists
 | Game | Group | Files | State |
 |---|---|---|---|
-| Story of a Train | story | `src/play/story.js` | the director is ready, waiting for scenes |
+| Story of a Train | story | `src/play/story.js` | five kinds, three to ten jobs each; links between the jobs |
 | Under the clock | pass | `src/play/pass/clock.js`, `chess.js` | three people to find by what they see; design in docs/games/passenger.md |
 | Two by two | pass | `src/play/pass/class.js` | a line of eight children, out and back again |
 | The cake | pass | `src/play/pass/cake.js` | a case with a bad wheel, three connections |
