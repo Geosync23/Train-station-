@@ -10,7 +10,6 @@ export class CarPark {
       // hedges, lamps, trees
       for (const [x, z, w, d] of [[-105.9, s * 92, .7, 38], [-67.7, s * 92, .7, 50], [-88, s * 117.7, 36, .7]]) { b.slab(W.stoneD, x, Y, z, w + .15, .3, d + .15); const n = Math.round(Math.max(w, d) / .9); for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5; b.sphere(i % 2 ? W.leaf : W.leaf2, x + (w > d ? t * w : 0), Y + .62, z + (w > d ? 0 : t * d), .58, 8); } }
       for (const z of [74.3, 92, 111.6]) for (const x of [-90, -71]) { b.cyl(W.dark, x, Y + 2.6, s * z, .06, .09, 5.2, 6); for (const q of [-1, 1]) { b.box(W.dark, x + q * .6, Y + 5.2, s * z, 1.2, .08, .26); b.box(W.lampW, x + q * .8, Y + 5.14, s * z, .7, .05, .2); } }
-      for (const z of [73.8, 112]) for (const x of [-103.5, -76.5]) tree(b, x, Y, s * z, 1.25, W.leaf, W.leaf2, 150);
       // barriers' housings and booth, sign
       for (const z of [L.entryZ, L.exitZ]) { b.slab(m('#f6c445', { r: .4 }), -107, Y, z + 3.1, .5, 1.15, .5, { b: .06 }); b.box(m('#7fd0ff', { e: 1.4 }), -107.27, Y + .85, z + 3.1, .02, .2, .28); } for (const x of [-105.6]) { b.slab(W.dark, x, Y, L.entryZ + 3.6 * s, .16, 4.6, .16); b.box(m('#1766b8', { r: .35 }), x, Y + 4.1, L.entryZ + 3.6 * s, .14, 2.4, 2.4, { b: .05 }); } for (const [dx, ry] of [[-.09, -Math.PI / 2], [.09, Math.PI / 2]]) S.place('P', -105.6 + dx, Y + 4.45, L.entryZ + 3.6 * s, ry, 1.5, 1.5, { bg: null, px: 110, k: .98, weight: 800, e: 1 });
     }

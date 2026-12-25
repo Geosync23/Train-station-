@@ -61,7 +61,7 @@ export const marketHall = { x0: -61, z0: 70.5, x1: -14, z1: 90, doorX: -38 };
 shop('t_hall', 'markethall', 'Alte Güterhalle', -38, 70.5, Math.PI, { signs: ['Everything that no longer comes by rail'], hours: [420, 1200], w: 6, serve: { x: -38, z: 76 }, inside: { x: -38, z: 73 } });
 
 // Kornmarkt: an open square; stalls Wednesday and Saturday 07:00 to 14:00
-export const square = { x0: -197, z0: 34, x1: -147, z1: 76, stalls: [], pump: { x: -156, z: 55, r: 2.4 } };
+export const square = { x0: -197, z0: 34, x1: -147, z1: 76, stalls: [], pump: { x: -156, z: 55, r: 2.4 }, carousel: { x: -152.4, z: 66.4, r: 4, hours: [600, 1200] } };
 ['Potatoes, honest ones', 'Honey', 'Eggs', 'Mushrooms, all known', 'Wool', 'Olives', 'Apples', 'Brushes'].forEach((name, i) => { const k = i % 4, s = i < 4 ? -1 : 1; square.stalls.push({ id: `stall${i}`, name, x: -190 + k * 8, z: 55 + s * 8, ry: s < 0 ? 0 : Math.PI, w: 3.6, d: 2.2, serve: { x: -190 + k * 8, z: 55 + s * 5.9 } }); });
 
 // ---------------------------------------------------------------- sitting down. Sitters face +local z, like layout.js
@@ -75,7 +75,7 @@ for (const x of [-154, -160, -187.4, -204, -242, -245.6, -265, -286.5, -298]) fo
 
 // ---------------------------------------------------------------- the park (north block)
 export const park = { x0: -214.5, z0: -76.5, x1: -141.8, z1: -8.4,
-  pond: [{ x: -188, z: -49, rx: 17, rz: 12 }, { x: -162, z: -56, rx: 11, rz: 8 }], channel: { x0: -176, x1: -168, z: -54, half: 2.6 }, waterY: .62,
+  pond: [{ x: -188, z: -49, rx: 17, rz: 12 }, { x: -162, z: -56, rx: 11, rz: 8 }], channel: { x0: -176, x1: -168, z: -54, half: 2.6 }, waterY: .88,
   bridge: { x: -172.4, z0: -61, z1: -43, w: 2.2, top: 1.9 }, // people climb over it: y = 1 + .9 * sin(PI * (z - z0) / (z1 - z0))
   boats: [{ x: -189, z: -46, r: 9, squash: .55 }, { x: -186, z: -51, r: 11, squash: .5 }], ducks: [{ x: -160, z: -56, r: 6 }, { x: -194, z: -52, r: 6 }],
   jetty: { x: -188, z0: -37.4, z1: -41.5, w: 2.4, hut: [-184.6, -36.4, -181.6, -33.6] },
@@ -131,6 +131,6 @@ for (const [x, z, ry] of [[-198.9, 44.8, N], [-198.9, 54.4, N], [-198.9, 64, N]]
 // spots on the forecourt and the boulevard from which the clock is watched at noon
 export const clock = { x: -56, z: -68, y: 38.8, ritual: { y: 29.2, r: 5.9 }, watch: [[-100, -44], [-94, -40], [-88, -44], [-84, -40], [-79, -43], [-91, -47], [-97, -36], [-73, -40], [-87, -52], [-101, -50]].map(([x, z]) => ({ x, z, ry: Math.atan2(-56 - x, -68 - z) })) };
 // what station people must also walk around on the forecourt (rects x0 z0 x1 z1). Racks: only the bicycles, the aisle stays free
-export const solids = [[-80.2, 51.6, -64.4, 53.6], [-80.2, 55.2, -64.4, 57.2], [-80.2, -53.6, -64.4, -51.6], [-80.2, -57.2, -64.4, -55.2]];
+export const solids = [[-91.7, -5.7, -80.3, 5.7], ...[-48, -27, -11.5, 11.5, 27, 48].flatMap(z => [-78, -95].filter(x => x == -78 || Math.abs(z) != 27).map(x => [x - 1.15, z - 1.15, x + 1.15, z + 1.15])), [-80.2, 51.6, -64.4, 53.6], [-80.2, 55.2, -64.4, 57.2], [-80.2, -53.6, -64.4, -51.6], [-80.2, -57.2, -64.4, -55.2]];
 // the canal: south from a tunnel in the hills, under ten station tracks, through a lock, under the S line into the lake. y = water level
 export const canal = { half: 4.5, y: -3.6, pts: [[212, -452], [212, 404], [216, 440], [238, 505], [285, 575], [360, 625]], lock: { z0: 372, z1: 396 }, yAfter: -2, boat: { len: 14, w: 2.1 } };
