@@ -47,7 +47,7 @@ function findTrain(K, kind) {
   const W = K.W, sim = K.sim, q = { arrival: { state: 'coming', full: true }, turnaround: { state: 'coming', turnaround: true, full: true }, quick: { state: 'coming', type: 'local' }, first: { state: 'depot' }, bad: { state: 'coming', full: true, late: true } }[kind]; const f = sim.follow?.(q); if (f) return f.train || f;
   const L = sim.trains.filter(t => t.dir == 'in' && !t.atPlatform && t.turn && (kind != 'quick' || t.type == 'local')); return L.sort((a, b) => b.pax - a.pax)[0] || null; void W;
 }
-game({ id: 'story', group: 'story', name: 'Story of a Train', line: 'One real train, and you are whoever matters most right now', mins: 10, first: 'turnaround', go: 'Follow a train', extra, act,
+game({ id: 'story', group: 'story', name: 'Story of a Train', line: 'One real train, and you are whoever matters most right now', mins: 5, first: 'turnaround', go: 'Follow a train', extra, act,
   pitch: 'We pick a real train and stay with it. Now you are its driver, now the person holding the door, now someone running for it with an ice cream. What you do in one job is what the next one has to live with.',
   options: () => KINDS.map(k => ({ ...k })),
   *script(H, c, K) {
@@ -64,6 +64,6 @@ game({ id: 'story', group: 'story', name: 'Story of a Train', line: 'One real tr
       }
       const R = H.results.filter(r => !r.missing), sum = R.reduce((a, r) => a + r.score, 0) / Math.max(1, R.length), best = [...R].sort((a, b) => b.score - a.score)[0], worst = [...R].sort((a, b) => a.score - b.score)[0]; H.left = left.map(s => s.id);
       const text = ctx.chain.length ? ctx.chain.slice(-2).join(' ') : !R.length ? 'It went without you. Trains do that.' : best === worst || worst.score > .7 ? `${NUM(t)} never knew how well it was looked after.` : `The ${best.role.toLowerCase()} saved the day. We will not mention the ${worst.role.toLowerCase()}.`;
-      return { title: ['Nobody will write about this one', 'It arrived. It left', 'A proper railway', 'Like clockwork'][sum >= .84 ? 3 : sum >= .6 ? 2 : sum >= .32 ? 1 : 0], text, score: sum, rows: R.map(r => [r.role, `${r.note || ''} ${'★'.repeat(r.score >= .84 ? 3 : r.score >= .6 ? 2 : r.score >= .32 ? 1 : 0) || '–'}`.trim()]) };
+      return { title: ['Nobody will write about this one', 'It arrived. It left', 'A proper railway', 'Like clockwork'][sum >= .84 ? 3 : sum >= .6 ? 2 : sum >= .32 ? 1 : 0], text, score: sum, rows: R.map(r => [r.role, `${r.note || ''} ${'★'.repeat(r.score >= .84 && !/left behind/.test(r.note || '') ? 3 : r.score >= .6 ? 2 : r.score >= .32 ? 1 : 0) || '–'}`.trim()]) };
     } finally { sc?.release?.(); const q = turn?.train || t; if (q) K.sim.onward.release(q); }
   } });
