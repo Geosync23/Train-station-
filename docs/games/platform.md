@@ -61,3 +61,8 @@ High over the station, the desk below. The words are tape cartridges; the platfo
 - **First look.** Always at the door about nine metres away; then the head turns once to the fullest door.
 - **Announcer scene.** `chances()` lists what could truly be said now: a delay of this train, a change of track, a last call. If the list is empty the scene is not offered.
 - **Help desk.** A train that cannot be reached any more is struck out on the paper. No sentence is used twice in a shift while another is left. The last six people come together.
+- **The announcer's desk is never empty.** When it is free, the next tape follows after about three seconds; `rumour()` fills the gaps. A rumour is real: some people in the hall believe a wrong track (`P[i].told`), and it spreads to those standing near them until it is corrected. Zones close after every message.
+- **Speed.** Simply holding the key (`EASY`) is slow enough for a quiet hall. Too fast: the words fall to pieces over the zone, the tape shakes, and a label says what to do.
+- **Nobody at the whistle.** 38 s late (red signals not counted) the driver asks; after 60 s the supervisor sends the train and the shift ends without stars.
+- **Marks.** Somebody left behind is never three stars; minutes of waiting always cost a little.
+- Scenes return facts for the story: `plat_dispatch` left, late, minutes, caught; `desk_ask` wrong, lost; `desk_announce` kind, knew, of.

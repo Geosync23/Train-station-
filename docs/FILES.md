@@ -12,16 +12,16 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/layout.js` | 10 | THE STATION PLAN. Single source of truth for where everything is. Metres. | FLOOR, HALL, SHED, PLAZA, PLATFORM, platforms, trackZ, trackPlatform, BUFFER_X, gates |
 | `src/main.js` | 33 | THE STATION PAGE: everything around the picture (clock, buttons, sheets, calendar, lenses, film). The picture itself is engine.js; the games are play/. |  |
 | `src/network.js` | 6 | RAIL GEOMETRY as an arc-length parametrised graph. Shared by the simulation (movement, interlocking) and the renderer (rails, terrain). | Edge, THROAT, lines, SEP, edges, conflicts, Path, arrivalPath, departurePath |
-| `src/people.js` | 20 | THE CROWD. Three instanced draw calls (near / far / tiny detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader. | POSES, lookOf, strideOf, Crowd, personPreview |
+| `src/people.js` | 21 | THE CROWD. Three instanced draw calls (near / far / tiny detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader. | POSES, lookOf, strideOf, Crowd, personPreview |
 | `src/pitches.js` | 5 | The five game directions, the activity deck and the art directions. shot = camera pose shown behind the card. | pitches, recommend, activities, styles |
 | `src/render.js` | 15 | Light, sky and the post chain: MSAA HDR scene -> half-res AO -> blur pyramid (bloom + tilt-shift) -> grade. | Stage |
 | `src/rig.js` | 5 | Camera rig: map-style gestures, smoothed; plus a train-focus mode that slides along the cars. | Rig |
 | `src/sound.js` | 4 | Procedural ambience, no samples. Everything is driven by what the simulation is doing near the camera. | Sound |
 | `src/station.js` | 52 | THE TERMINUS: architecture, shops, furniture. All merged into a handful of draw calls through the kit. | NAME, W, tree, Station |
 | `src/tile.js` | 5 | BIG THINGS IN PIECES. The buildings are merged and the trees instanced over hundreds of metres, so a single corner in sight (or in the shadow map) used to draw all of it. | gather, tile |
-| `src/trains.js` | 12 | THE FLEET. Exteriors: one instanced draw call per car kind + livery (near and far detail). The focused train swaps to cutaway shells with full interiors. | TrainFleet |
+| `src/trains.js` | 14 | THE FLEET. Exteriors: one instanced draw call per car kind + livery (near and far detail). The focused train swaps to cutaway shells with full interiors. | TrainFleet |
 | `src/works.js` | 4 | WORKS: eight live pictures of everything the simulation does. DISPATCH: the overhead panel. Drawing kit in works/ui.js. | TABS, Works |
-| `src/world.js` | 30 | Everything outside the station walls: terrain, rails, city, villages, viaduct, water, vehicles, weather. | railNear, height, World |
+| `src/world.js` | 31 | Everything outside the station walls: terrain, rails, city, villages, viaduct, water, vehicles, weather. | railNear, height, World |
 
 ## src/games/coo
 | File | KB | What it is | Exports |
@@ -102,7 +102,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 ## src/play/depot
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/play/depot/bench.js` | 21 | The underside of a train from the inspection pit, by lamplight: wheels that ring, bearings that warm the hand, hoses that hiss, a gauge with a pump. Drawn with K.table(). | Bench |
+| `src/play/depot/bench.js` | 23 | The underside of a train from the inspection pit, by lamplight: wheels that ring, bearings that warm the hand, hoses that hiss, a gauge with a pump. Drawn with K.table(). | Bench |
 | `src/play/depot/fault.js` | 3 | TECHNICIAN: the train as air, steel and heat, without a picture. Cocks sit behind each carriage; the pump is at the front. | PARTS, Train, make, report, CASES |
 | `src/play/depot/index.js` | 0 |  |  |
 | `src/play/depot/night.js` | 16 | NIGHT SHIFT: the first train of the day sleeps in the depot, cold, dark and in two halves. sim.jobs 'prepare' and 'couple' on the real train. | LIMIT, Current |
@@ -144,13 +144,13 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/play/pass/class.js` | 35 | TWO BY TWO: lead eight children through the station with one finger, from above. They walk the way you walked. Nobody tells you if one is missing. | lead |
 | `src/play/pass/clock.js` | 28 | UNDER THE CLOCK: find somebody you have never seen by what they see. Every answer on the phone is read from the simulation at that moment. | hunt |
 | `src/play/pass/index.js` | 0 | PASSENGER: all scenes and games of this group. |  |
-| `src/play/pass/lib.js` | 15 | PASSENGER GAMES, SHARED: borrowing real people and giving them back, seeing with their eyes, colours in words, two people talking, small panels of our own. | cl, borrow, pauseOne, colour, traits, MARKS, sees, inView, hallCount, goodHour |
+| `src/play/pass/lib.js` | 16 | PASSENGER GAMES, SHARED: borrowing real people and giving them back, seeing with their eyes, colours in words, two people talking, small panels of our own. | cl, borrow, pauseOne, colour, traits, MARKS, sees, inView, hallCount, goodHour |
 | `src/play/pass/scenes.js` | 10 | SHORT SCENES FOR STORY OF A TRAIN: somebody you have never seen, the bad wheel, the late runner. | doorNear |
 
 ## src/play/platform
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/play/platform/announce.js` | 36 | ANNOUNCER, "Your attention please": the station from above, a wooden mixing desk below. Slot a tape, open the right zones, hold the key and pace the words between the trains. The crowd believes what it heard, and nothing else. | chances, mic |
+| `src/play/platform/announce.js` | 37 | ANNOUNCER, "Your attention please": the station from above, a wooden mixing desk below. Slot a tape, open the right zones, hold the key and pace the words between the trains. The crowd believes what it heard, and nothing else. | chances, mic |
 | `src/play/platform/ask.js` | 8 | WHAT PEOPLE ASK at the information desk, made from what they really need. Every question knows which places are a right answer and how the person says it a second time, more plainly. | kindsFor, strip, viaOf, REACH, placeQuestion, trainQuestion, foreign, BACK, THANKS |
 | `src/play/platform/desk.js` | 29 | HELP DESK, "Ask me": the person at the counter is real, so is the queue. Pick up their little wooden figure and set it down where they should go. They walk there. If you were wrong, they walk back. | lookAt, describe, desk |
 | `src/play/platform/dispatch.js` | 34 | DISPATCHER: "Right away". One hand on the whistle, one on the baton, eyes down the train. Design: docs/games/platform.md | stand, verdict |
@@ -224,14 +224,16 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | File | KB | What it is | Exports |
 |---|---|---|---|
 | `src/town/clock.js` | 10 | THE NOON RITUAL. A gallery round the clock tower: at twelve the shutters open, Otti raises the signal disc, a small brass train runs once round the tower, five bells swing, the pigeon called Direktor inspects it all. | track, Ritual |
-| `src/town/districts.js` | 23 | Everything further out: town blocks, streets beside the tracks, allotments, canal, suburbs that thin into gardens and fields. | build |
+| `src/town/districts.js` | 24 | Everything further out: town blocks, streets beside the tracks, allotments, canal, suburbs that thin into gardens and fields. | build |
+| `src/town/edges.js` | 12 | WHERE THINGS END: the ragged rim of the depot, gardens behind it, orchards, sheep and a windmill in the fields round the town. Everything here follows the real ground. | edges |
 | `src/town/facade.js` | 19 | Houses. house(): a real front with frames, sills, shutters, shop windows with goods behind them. far(): a cheap one for the distance. | plate, flat, tri, roof, far, chimneys, house |
 | `src/town/fun.js` | 8 | Things that move by themselves: fountain jets, the carousel on the Kornmarkt, smoke from the chimneys. | Jets, Carousel, Smoke, Swings, Lights |
+| `src/town/harbour.js` | 13 | THE HARBOUR: a small basin beside the canal, below the end of the platforms. Bus 12 has always claimed to go there. Steps down to the water, two warehouses, a crane that turns, moored boats, swans, a tour boat. | LAMPS, strings, harbour |
 | `src/town/index.js` | 5 | The town in front of the station. Looks only: positions come from plan.js, life from src/sim/town*.js. | Town |
 | `src/town/life.js` | 13 | EVERYTHING THAT MOVES IN TOWN: trams, buses, taxis, bicycles, dogs, ducks, pigeons, a boat, the accordion. (Crossing lights and swings: fun.js.) | Life |
 | `src/town/lifekit.js` | 11 | Shapes for life.js. Forward is +x, doors on the right-hand side (+z), wheels stand on y = 0. White paint takes the instance colour. | lifeMat, lampMat, tramHead, tramMid, busBody, doorLeaf, taxiBody, taxiSign, bike, dogBody |
 | `src/town/mats.js` | 5 | Town materials: one shared opaque material (windows that light up by the hour, shops that light up when open), leaves, light pools, water. | T, townMat, townGlass, leafMat, Pools, waterMat |
-| `src/town/plan.js` | 19 | THE TOWN PLAN. Pure data, no three.js: the simulation imports it in node, src/town/build.js draws it. | FLOOR, street, service, medians, tram, bus, taxi, sideStreets, walkStreet, bikes |
+| `src/town/plan.js` | 20 | THE TOWN PLAN. Pure data, no three.js: the simulation imports it in node, src/town/build.js draws it. | FLOOR, street, service, medians, tram, bus, taxi, sideStreets, walkStreet, bikes |
 | `src/town/plants.js` | 7 | Trees, hedges, flower beds. Trees are instanced per species and per map tile. | lump, SPECIES, TreeField, hedge, flowers |
 | `src/town/quarter.js` | 37 | The quarter in front of the station: street, tram stops, boulevard, Kornmarkt, park with pond, market hall. | lamp, benchG, street, boulevard, kornmarkt, stalls, parkland, forecourt, marketHall |
 | `src/town/yard.js` | 16 | The depot: sheds round the south side of the turntable, five sidings (rails: src/sim/yard.js, drawn by world.js rails()), and everything that gathers in such a place. | GROUND, RECT, TABLE, yard |

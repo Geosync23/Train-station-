@@ -52,15 +52,17 @@ It rings; it does not stop the clock. Two answers, each with its price in people
 Easy to finish: a level ends after its trains, whatever the counter says. Hard to perfect: three stars mean losing clearly fewer minutes than the automatic box does on the same traffic (measured, not guessed).
 
 ## Measured
-Lost minutes on the same trains (seed 7, `src/play/signal/box.js` runs without a picture). *par* is what the automatic box loses, *gold* (three stars) what a planning autopilot reaches or nearly reaches. Runs differ by up to a fifth.
+Lost minutes on the same trains (seed 7; the rules run without a picture). *Careful* and *careless* are the autopilot at .9 and .3, *labels* sends every train to its booked platform and nothing else, *random* pulls anything anywhere.
 
-| Level | Automatic box | Autopilot | par | gold |
-|---|---|---|---|---|
-| Quiet Sunday | 344 | 343 | 344 | 360 |
-| Saturday shoppers | 9,900 to 12,400 | 11,400 to 14,400 | 11,000 | 9,900 |
-| Monday morning | 8,100 to 8,400 | 6,600 to 7,200 | 8,300 | 6,900 |
-| Points out of order | 15,800 | 12,300 to 13,100 | 15,800 | 13,200 |
-| Snow | 6,400 | 4,700 to 5,000 | 6,400 | 5,000 |
-| Harbour festival | 8,800 | 6,700 to 7,500 | 8,700 | 7,000 |
+| Level | Automatic box | Careful | Careless | Labels | Random | par | gold |
+|---|---|---|---|---|---|---|---|
+| Quiet Sunday | 346 | 344 | 764 | 390 | 12,010 | 346 | 360 |
+| Saturday shoppers | 12,785 | 14,162 | 19,778 | 15,058 | 43,382 | 12,800 | 12,900 |
+| Monday morning | 6,410 | 6,705 | 10,782 | 9,359 | 77,514 | 6,500 | 6,800 |
+| Points out of order | 15,850 | 14,505 | 16,164 | 32,367 | 88,480 | 15,800 | 14,600 |
+| Snow | 6,282 | 3,734 | 10,951 | 26,870 | 84,014 | 6,300 | 4,500 |
+| Harbour festival | 8,332 | 6,763 | 15,670 | 9,361 | 95,170 | 8,300 | 7,000 |
 
-Weak: on Saturday the autopilot never beat the automatic box, so three stars there are not proven.
+Three stars up to gold, two up to par plus a quarter, one up to three times par, then none and the next level stays shut. The same when more than a third of the moves were never made, or when nobody touches the desk for a minute and the loss runs away: somebody else comes upstairs. Another platform than the booked one costs a minute for everybody who waits there (a change is still right for a full express, never for nothing).
+
+Weak: on Saturday nobody but the automatic box has reached gold; on points a careless player is hardly worse than a careful one.

@@ -18,7 +18,7 @@ function* shift(K, o) {
 function suggest(box) { const T = box.trains(), I = T.filter(t => box.incoming(t) && box.dist(t) < 900).sort((a, b) => box.dist(a) - box.dist(b))[0], O = T.filter(t => box.leaving(t) && box.now > box.need(t) - 5).sort((a, b) => box.need(a) - box.need(b))[0]; if (O && box.tryOut(O).ok) return { id: O.r.secs[1].id }; if (I) { const n = [I.track, ...lines[I.line].serves].find(k => box.tryIn(I, k).ok); if (n) return { id: `T${n}${I.line}in` }; } return null; }
 // ---- the game
 // par: what the automatic box loses on the same trains (measured); gold: what a planning player reaches
-const stars = (lost, par, gold) => lost > par * 4 ? 0 : lost <= gold ? 3 : lost <= Math.max(par, gold) * 1.15 ? 2 : 1;
+const stars = (lost, par, gold) => lost > par * 3 ? 0 : lost <= gold ? 3 : lost <= Math.max(par, gold) * 1.25 ? 2 : 1;
 game({ id: 'signal', group: 'signal', name: 'Signal box', line: 'Draw the way, and four hundred tonnes will take it', mins: 5, order: 1, go: 'Climb the stairs', first: undefined,
   pitch: 'Through the window: the real station. On the desk: ten tracks, three lines and a finger. Nothing moves in the throat unless you drew its way, and everybody who waits is waiting for somebody.',
   options: K => { const S = K.load('stars') || {}, got = i => S['signal.' + LEVELS[i].id] || 0; return [...LEVELS.map((l, i) => ({ id: l.id, name: l.name, text: l.text, stars: got(i), locked: i > 0 && !got(i - 1), lockText: `First: ${LEVELS[i - 1]?.name.toLowerCase()}` })), { id: 'open', name: 'Open shift', text: 'The station as it is right now, for five minutes', free: true, stars: S['signal.open'] || 0, locked: !got(1), lockText: 'After two levels' }]; },

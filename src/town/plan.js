@@ -131,6 +131,8 @@ for (const [x, z, ry] of [[-198.9, 44.8, N], [-198.9, 54.4, N], [-198.9, 64, N]]
 // spots on the forecourt and the boulevard from which the clock is watched at noon
 export const clock = { x: -56, z: -68, y: 38.8, ritual: { y: 29.2, r: 5.9 }, watch: [[-100, -44], [-94, -40], [-88, -44], [-84, -40], [-79, -43], [-91, -47], [-97, -36], [-73, -40], [-87, -52], [-101, -50]].map(([x, z]) => ({ x, z, ry: Math.atan2(-56 - x, -68 - z) })) };
 // what station people must also walk around on the forecourt (rects x0 z0 x1 z1). Racks: only the bicycles, the aisle stays free
-export const solids = [[-91.7, -5.7, -80.3, 5.7], ...[-48, -27, -11.5, 11.5, 27, 48].flatMap(z => [-78, -95].filter(x => x == -78 || Math.abs(z) != 27).map(x => [x - 1.15, z - 1.15, x + 1.15, z + 1.15])), [-80.2, 51.6, -64.4, 53.6], [-80.2, 55.2, -64.4, 57.2], [-80.2, -53.6, -64.4, -51.6], [-80.2, -57.2, -64.4, -55.2]];
+export const solids = [[-61, 101, -9, 124], [-91.7, -5.7, -80.3, 5.7], ...[-48, -27, -11.5, 11.5, 27, 48].flatMap(z => [-78, -95].filter(x => x == -78 || Math.abs(z) != 27).map(x => [x - 1.15, z - 1.15, x + 1.15, z + 1.15])), [-80.2, 51.6, -64.4, 53.6], [-80.2, 55.2, -64.4, 57.2], [-80.2, -53.6, -64.4, -51.6], [-80.2, -57.2, -64.4, -55.2]];
 // the canal: south from a tunnel in the hills, under ten station tracks, through a lock, under the S line into the lake. y = water level
+// the harbour: a basin west of the canal, beside the throat. Water inside x0..x1, z0..z1 at canal.y; steps to sit on in the south, going down towards -z from y 1 in five steps of .74, 2 m deep
+export const harbour = { x0: 156, x1: 207.5, z0: -116, z1: -90, steps: { x0: 164, x1: 196, z: -80 }, crane: { x: 178, z: -120.4 } };
 export const canal = { half: 4.5, y: -3.6, pts: [[212, -452], [212, 404], [216, 440], [238, 505], [285, 575], [360, 625]], lock: { z0: 372, z1: 396 }, yAfter: -2, boat: { len: 14, w: 2.1 } };

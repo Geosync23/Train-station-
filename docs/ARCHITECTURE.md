@@ -43,6 +43,27 @@ Checks: `node tools/simtest.mjs` runs all parts side by side; `node tools/simtes
 `game` is a plain object of optional rules: `turns()`, `manual` (trains wait for `T.setRoute`, `T.send`), `late(turn)`, `closed(facId)`, `seat(s)`, `post(p)`, `ways`, `cars`, `gatePace`, `doorPace`, `pace(f)`, `weather(min)`, `solids`, `staffDoor`, `home`, `roam(x,z)`, `hook(kind, i, o)` with kinds aboard, missed, moved, gaveup, nothing, gone, departed, feel.
 `sim.setGame(patch)`, `sim.addTurns(list)`, `sim.skip(minutes)`. `world.T`: `tryRoute / setRoute(train, track)`, `dropRoute(train)`, `trySend / send(train)` return `{ok}` or `{ok:false, why, by, route}`.
 
+## Town: how it looks (`src/town/*`, `src/dress.js`)
+Looks only; life is in the next section. Every position both sides need is in `src/town/plan.js` (pure data, also read by the simulation). Metres; pavement y = 1, carriageway about .85, depot cinders -.3, pond .88, canal and harbour -3.6.
+
+| File | What |
+|---|---|
+| `index.js` | `Town`: builds all parts, seasons, `update(sim)`. Reads `sim.town.shops[id].open`, `.market`, `.noon`, `.swings`, `.lights`; each has a fallback by the clock |
+| `quarter.js` | street, boulevard, Kornmarkt with stalls, park, forecourt planting, market hall |
+| `districts.js` | blocks, villas, allotments, works, canal with lock, ring lane, scattered houses |
+| `harbour.js` | basin west of the canal (x 156..207, z -116..-90): steps to sit on, storehouses, lifting bridge, boats; crane, tour boat and swans move (functions of time, not simulated) |
+| `yard.js` | depot: `GROUND, RECT, TABLE, STALLS, HUT, BENCH`; `town.table.rotation.y` turns the turntable. Rails come from `src/sim/yard.js` |
+| `edges.js` | where things end: grass creeping into the yard, canteen carriage, gardens, beer garden behind the market hall, orchards, sheep, windmill. `town.fringe.keep` lists circles no scattered house may stand in |
+| `clock.js`, `fun.js` | noon ritual; fountains, carousel, chimney smoke, swings, crossing lights |
+| `facade.js`, `plants.js`, `mats.js` | houses near and far; trees, hedges, flowers; materials, light pools, water |
+| `../dress.js` | goods, menus and posters of the station shops, hanging baskets on the platforms. Nothing in it stands where people walk |
+
+- **`aTag` in town meshes**: 0 plain; between 0 and 1 a home window (the number decides bedtime); 4 and 5 leaves, moved to the leaf material by `put()`; `10 + i` inside shop i; 34 to 36 shops nobody runs; 38 always lit; 40 lamps and lit signs, dark by day.
+- **Ground**: `height()` in `world.js` presses the streets beside the station flat (they used to lie buried under the hill south of the canal), carves canal and harbour and sinks the depot. The terrain shader paints gravel round depot and throat with a ragged rim: the two boxes stand as numbers in that shader and must follow `RECT` and the ballast box. Meadow flowers are drawn there too.
+- **Moving parts** are added to `town.group` directly, never to `parts`: what is in `parts` is merged and cut into tiles by the engine.
+- **Lamps mirrored in water** are given to `waterMat(list)`; every entry costs on each water pixel, so keep the lists short.
+- **Cost** (`tools/break/cost.cjs`, 412x915) after harbour and edges: whole 3102k triangles and 340 calls, town 2754k and 268, depot 1088k and 123; 5 to 9% more triangles than before them. Not measured: time per pixel of the ground shader on a real phone.
+
 ## Town life (`src/sim/town*.js`, drawn by `src/town/life.js` + `lifekit.js`)
 Every position comes from `src/town/plan.js`. The town runs when `createSim` gets no `game`; `game.town` (true or false) decides otherwise. With the town off, people start at the old entrances as before.
 
