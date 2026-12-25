@@ -1,0 +1,82 @@
+// THE SIGNAL BOX WITHOUT A PICTURE: who may move, who waits for whom, what it costs. Runs in node too, so that levels can be measured.
+import { lines, conflicts, edges } from '../../network.js';
+import { consists } from '../../carplans.js';
+const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lower = (a, v) => { let l = 0, h = a.length - 1; while (l < h) { const m = (l + h) >> 1; a[m] < v ? l = m + 1 : h = m; } return l; };
+export const short = t => t.number || t.turn.in.num, WAIT = { stiff: 95, frozen: 135 };
+export class Box {
+  constructor(sim, o = {}) {
+    Object.assign(this, { sim, W: sim.world, T: sim.world.T, mine: o.lines || ['N', 'E', 'S'], auto: new Set(o.auto || []), rnd: o.rnd || Math.random, say: o.say || (() => { }), snow: !!o.snow, chalkOn: !!o.chalk });
+    this.dead = new Map(); this.locks = new Map(); this.rec = new Map(); this.lost = 0; this.you = 0; this.behind = 0; this.left = 0; this.idle = 0; this.moves = 0; this.wrong = 0; this.saved = 0; this.links = new Map(); this.threads = []; this.chalk = null; this.heat = []; this.moved = {}; this.done = { in: new Set(), out: new Set() }; this.scan = 0; this.held = new Map(); for (let n = 1; n <= 10; n++) this.moved[n] = this.W.now - this.rnd() * 40;
+    this.job = sim.jobs.take('signal', this.mine); if (!this.job) for (const j of sim.jobs.list()) if (j.kind == 'signal') { j.release(); this.job = sim.jobs.take('signal', this.mine); break; }
+    // trains that already stand at the platform with a way set by the staff keep it
+  }
+  owns(t) { return !!t && !t.gone && this.mine.includes(t.line) && !(t.r && t.r.yard); }
+  get now() { return this.W.now; }
+  trains() { return this.W.trains.filter(t => this.owns(t)); }
+  homeS(t) { return t.r.secs[t.r.secs.length - 2].s0; }
+  // metres to the signal in front of the throat; less than brake() means it is slowing down because of you
+  dist(t) { return this.homeS(t) - t.s; } brake(t) { return t.speed * t.speed / 2.1 + t.speed + 30; }
+  incoming(t) { return t.dir == 'in' && !t.atPlatform && !t.cleared && !t.away; }
+  leaving(t) { return t.atPlatform && t.dir == 'out' && t.state == 'boarding' && !t.outOK; }
+  need(t) { return Math.max(t.turn.dep, (t.boardFrom || 0) + 30, t.readyAt || 0, t.crew.late || 0); }
+  // ---- asking and setting. Answers {ok} or {ok: false, why: dead|throat|platform|ahead|line|done|not ready, by, route}
+  tryIn(t, n) { if (!this.owns(t)) return { ok: false, why: 'not yours' }; const d = this.isDead(`T${n}${t.line}in`); if (d && lines[t.line].serves.includes(n)) return { ok: false, why: 'dead', note: d.why }; return this.job.tryRoute(t, n); }
+  tryOut(t) { if (!this.owns(t)) return { ok: false, why: 'not yours' }; if (!t.atPlatform || t.dir != 'out' || t.auth > 0) return { ok: false, why: 'not ready' }; const id = t.r.secs[1].id, d = this.isDead(id); if (d) return { ok: false, why: 'dead', note: d.why }; for (const c of [id, ...conflicts[id]]) { const o = this.T.routes.get(c); if (o && o !== t) return { ok: false, why: 'throat', by: o, route: c }; } const b = t.r.secs[2].block.owner; return b && b !== t ? { ok: false, why: 'ahead', by: b } : { ok: true }; }
+  isDead(id) { const n = +/\d+/.exec(id)[0]; return this.dead.get(id) || this.dead.get(n) || null; }
+  setIn(t, n, who = 'you') { const r = this.tryIn(t, n); if (!r.ok) { if (who == 'you') this.wrong++; return r; } const q = this.job.setRoute(t, n); if (q.ok) { this.locks.set(t.id, { t, id: `T${n}${t.line}in`, at: this.now, who }); this.moves++; this.throwPoints(n); if (this.chalk && this.chalk.t === t) this.chalk = null; this.say('in', { t, n, who }); } return q; }
+  setOut(t, who = 'you') { const r = this.tryOut(t); if (!r.ok) { if (who == 'you') this.wrong++; return r; } const q = this.job.clearOut(t); if (q.ok) { const id = t.r.secs[1].id; this.T.routes.set(id, t); this.locks.set(t.id, { t, id, at: this.now, who, out: true }); this.moves++; this.throwPoints(t.track); if (this.chalk && this.chalk.t === t) this.chalk = null; this.say('out', { t, n: t.track, who }); } return q; }
+  cancel(t) { if (!this.owns(t)) return false; const L = this.locks.get(t.id); if (t.dir == 'in') { if (!this.T.dropRoute(t)) return false; } else { if (!t.outOK || t.auth > 0) return false; t.outOK = false; if (this.T.routes.get(t.r.secs[1].id) === t) this.T.routes.delete(t.r.secs[1].id); } if (L) this.locks.delete(t.id); this.say('cancel', { t }); return true; }
+  // what is still in the way is written down once: there is one piece of chalk
+  note(t, n) { if (!this.chalkOn) return false; this.chalk = { t, n }; return true; }
+  hold(t, secs) { this.held.set(t.id, { t, until: this.now + secs }); t.hold = true; }
+  // ---- points in the snow
+  throwPoints(n) { this.moved[n] = this.now; }
+  stiff(n) { if (!this.snow) return 0; const a = this.now - this.moved[n]; return a > WAIT.frozen ? 2 : a > WAIT.stiff ? 1 : 0; }
+  serves(n) { return this.mine.some(l => lines[l].serves.includes(n)); }
+  // ---- time passes
+  tick() {
+    const W = this.W, dt = Math.min(1.5, this.now - (this.last ?? this.now)); this.last = this.now; if (dt <= 0) return; if (!this.job || this.job.done) return;
+    for (const [id, h] of this.held) if (this.now > h.until || h.t.gone || !this.sim.jobs.runners(h.t).some(r => r.secs < 45)) { h.t.hold = false; this.held.delete(id); this.say('unhold', { t: h.t }); }
+    for (const [k, d] of this.dead) if (d.until && this.now > d.until) { this.dead.delete(k); this.say('mended', { k, d }); }
+    if (this.snow) for (let n = 1; n <= 10; n++) { if (!this.serves(n)) continue; const h = this.heat.includes(n), z = this.dead.get(n); for (const t of W.T.routes.values()) if (t.track == n && t.speed > 1) this.moved[n] = Math.max(this.moved[n], this.now - 20); if (h) { this.moved[n] = Math.min(this.now, this.moved[n] + dt * 9); if (z && z.why == 'frozen' && this.now - this.moved[n] < 30) { this.dead.delete(n); this.say('thawed', { n }); } } else if (this.now - this.moved[n] > WAIT.frozen && !z) { this.dead.set(n, { why: 'frozen' }); this.say('frozen', { n }); } }
+    this.threads.length = 0; let run = 0; const order = this.trains().sort((a, b) => a.dir == 'in' && b.dir == 'in' ? this.dist(a) - this.dist(b) : 0), first = {};
+    for (const t of order) { let R = this.rec.get(t.id); if (!R) this.rec.set(t.id, R = { num: short(t), id: t.id, lost: 0, secs: 0, top: null, pax: t.pax }); const m = Math.max(t.pax, t.dir == 'out' ? 1 : 0) / 3; let why = null, add = 0;
+      if (t.dir == 'in' && !t.atPlatform && !t.away) { const pf = t.r.profile, eta = this.now + (pf.T - lower(pf.pts, t.s)) ; if (R.eta === undefined) R.eta = R.eta0 = eta + 1.5; if (t.state == 'stop') { R.eta = Math.max(R.eta, eta); } else { add = Math.max(0, eta - R.eta); R.eta = Math.max(R.eta, eta); } if (!t.cleared && !first[t.line]) { first[t.line] = t; if (this.dist(t) < this.brake(t) || t.speed < 1) why = this.cause(t); } else if (!t.cleared && add > 0) why = { by: first[t.line] }; else if (add > 0) why = R.why; if (why) R.why = why; }
+      else if (t.atPlatform && t.dir == 'out' && t.state == 'boarding' && t.auth < 1) { const over = this.now - this.need(t); if (over > .5 && (!t.outOK || t.hold)) { add = dt; why = t.hold ? { by: 'hold' } : this.cause(t); } }
+      else if (t.dir == 'out' && !t.atPlatform && t.state == 'holding') why = null;
+      if (t.dir == 'in' && t.atPlatform) this.done.in.add(t.turn.id); if (t.dir == 'out' && t.auth >= 1 && !this.done.out.has(t.turn.id)) { this.done.out.add(t.turn.id); this.gone(t); }
+      if (add > 0) { const c = add * m; R.lost += c; R.secs += add; this.lost += c; run += c; if (!why || why.by === 'you') this.you += c; else if (why.by !== 'hold') { this.behind += c; const k = why.by.id; if (k !== undefined) { let e = this.links.get(k); if (!e) this.links.set(k, e = { num: short(why.by), who: new Map() }); e.who.set(t.id, (e.who.get(t.id) || 0) + add); } } }
+      if (why && (add > 0 || t.speed < 1)) { this.threads.push({ t, by: why.by, secs: R.secs, why: why.why }); if (R.secs > 9 && !R.told) { R.told = 1; this.say('waiting', { t, by: why.by }); } } }
+    this.rate = run / dt; for (const [id, L] of this.locks) { const t = L.t; if (t.gone || t.dir == 'in' && t.atPlatform || L.out && !t.atPlatform && t.s - t.length > t.r.secs[1].s1) { this.locks.delete(id); continue; } if (!L.moving) { if (L.out ? t.auth >= 1 : this.dist(t) < this.brake(t) + 25) L.moving = this.now; else this.idle += dt; } }
+    if (this.now >= this.scan) { this.scan = this.now + .5; if (this.chalk) { const { t, n } = this.chalk; if (t.gone || (n ? !this.incoming(t) : !this.leaving(t))) this.chalk = null; else if (n ? this.tryIn(t, n).ok : this.tryOut(t).ok) { this.chalk = null; n ? this.setIn(t, n, 'chalk') : this.setOut(t, 'chalk'); } } if (this.auto.size) this.machine(); }
+  }
+  cause(t) { if (this.leaving(t)) { const r = this.tryOut(t); return r.ok || r.why == 'dead' ? { by: 'you', why: r.why } : { by: r.by || 'you', why: r.why }; } const b = this.tryIn(t, t.track); if (b.ok) return { by: 'you' }; for (const n of lines[t.line].serves) if (this.tryIn(t, n).ok) return { by: 'you', why: 'other' }; return { by: b.by || 'you', why: b.why }; }
+  // a train has its way and closes its doors: who is not on it
+  runners(t) { return this.sim.jobs.runners(t).filter(r => !r.door && r.secs < 200); }
+  nextWait(t) { let b = 1e9; for (const u of this.W.turns) if (u !== t.turn && u.line == t.line && !u.out.empty && u.state != 'done' && u.state != 'cancelled' && u.dep > this.now + 20 && u.dep < b && (u.train ? u.train.atPlatform || u.train.dir == 'in' : true)) b = u.dep; return cl((b - this.now) / 3, 6, 30); }
+  gone(t) { const L = this.runners(t).filter(r => r.secs < 32); if (!L.length) return; const w = this.nextWait(t); this.left += L.length; this.lost += L.length * w; this.leftCost = (this.leftCost || 0) + L.length * w; this.say('left', { t, n: L.length, w }); }
+  // ---- the automatic box does the book and nothing but the book
+  machine() { for (const t of this.trains()) { if (!this.auto.has(t.line)) continue; if (this.incoming(t)) { const d = this.dist(t); if (d > this.brake(t) + 60) continue; const r = this.tryIn(t, t.track); if (r.ok) this.setIn(t, t.track, 'auto'); else if (t.speed < .5) { t.boxT = (t.boxT || 0) + .5; if (t.boxT > 25) for (const n of lines[t.line].serves) if (this.tryIn(t, n).ok) { this.setIn(t, n, 'auto'); break; } } } else if (this.leaving(t) && this.now >= this.need(t) - 1) this.setOut(t, 'auto'); } }
+  // ---- the longest chain of cause and effect
+  worst() { let b = null; for (const e of this.links.values()) { let s = 0; for (const v of e.who.values()) s += v; if (!b || s > b.s) b = { num: e.num, n: e.who.size, s }; } return b; }
+  release() { if (this.job && !this.job.done) { for (const [, h] of this.held) h.t.hold = false; for (const t of this.trains()) if (t.atPlatform && t.dir == 'out' && t.auth < 1 && t.outOK) { const id = t.r.secs[1].id; if (this.T.routes.get(id) === t) this.T.routes.delete(id); } this.job.release(); } this.dead.clear(); }
+}
+// ---- a sensible person at the desk, for the autopilot and for measuring levels. skill 0..1
+export class Hand {
+  constructor(box, skill = .9) { this.b = box; this.k = skill; this.t = 0; this.wait = new Map(); }
+  // before: a thought takes a moment, longer for the clumsy
+  ripe(t, key) { const k = t.id + key; let w = this.wait.get(k); if (w === undefined) this.wait.set(k, w = this.b.now + .5 + (1 - this.k) * (4 + this.b.rnd() * 14)); return this.b.now >= w; }
+  // every move of the next minute and a half: when it is wanted, how long it locks the throat, how many people sit in it
+  ahead() { const b = this.b, now = b.now, L = [], first = {}; for (const t of b.trains()) { if (b.incoming(t)) { const v = Math.max(t.speed, 11), d = b.dist(t), k = Math.min(d, b.brake(t) + 15); L.push({ t, n: t.track, at: now + Math.max(0, (d - k) / v), dur: k / v + (225 + t.length) / 17, w: Math.max(5, t.pax), d }); } else if (t.atPlatform && !t.outOK) { const at = t.dir == 'out' ? b.need(t) : Math.max(t.turn.dep, now + 40); if (at < now + 100) L.push({ t, n: t.track, out: 1, at: Math.max(now, at), dur: 31, w: Math.max(5, t.dir == 'out' ? t.pax : 60), d: 0 }); } } void first; return L.sort((x, y) => x.at - y.at).slice(0, 6); }
+  // people times seconds if these moves happen in the best order. Returns [cost, start time of each]
+  plan(L) { const now = this.b.now, N = L.length, id = L.map(m => `T${m.n}${m.t.line}${m.out ? 'out' : 'in'}`), hit = L.map((_, i) => L.map((_, j) => i != j && (id[i] == id[j] || conflicts[id[i]].includes(id[j])))), locks = L.map((m, i) => { let u = 0; for (const [k, t] of this.b.T.routes) if (t !== m.t && (k == id[i] || conflicts[id[i]].includes(k))) { const S = t.r.secs.find(q => q.id == k); u = Math.max(u, (Math.max(0, S.s1 - t.s) + t.length) / Math.max(t.speed, 11)); } const z = this.b.isDead(id[i]); if (z) u = Math.max(u, z.until ? z.until - now : 400); const own = this.b.T.plat[m.n]; if (!m.out && own && own !== m.t) u = Math.max(u, 5); return now + u; });
+    let best = [1e12, null]; const st = new Array(N).fill(0), used = new Array(N).fill(false), rec = (k, c) => { if (c >= best[0]) return; if (k == N) { best = [c, st.slice()]; return; } for (let i = 0; i < N; i++) { if (used[i]) continue; let s = Math.max(L[i].at, locks[i]), ok = true; for (let j = 0; j < N; j++) { if (j == i) continue; if (!used[j]) { if (!L[i].out && !L[j].out && L[i].t.line == L[j].t.line && L[j].d < L[i].d) { ok = false; break; } if (!L[i].out && L[j].out && L[j].n == L[i].n) { ok = false; break; } continue; } if (hit[i][j]) s = Math.max(s, st[j] + L[j].dur); else if (!L[i].out && L[j].out && L[j].n == L[i].n) s = Math.max(s, st[j] + 25); } if (!ok) continue; used[i] = true; st[i] = s; rec(k + 1, c + (s - L[i].at) * L[i].w); used[i] = false; } }; rec(0, 0); return best; }
+  step(dt) { if ((this.t -= dt) > 0) return null; this.t = .45 + (1 - this.k) * .9; const b = this.b, L = this.ahead(), now = b.now, seen = {};
+    if (b.snow) { const cold = [...Array(10)].map((_, i) => i + 1).filter(n => b.serves(n)).sort((x, y) => b.moved[x] - b.moved[y]), want = cold.filter(n => b.stiff(n)).slice(0, 2); if (this.k > .5 && want.length) want.forEach((n, i) => { if (!b.heat.includes(n)) { const j = b.heat.findIndex(h => !b.stiff(h)); b.heat[j >= 0 ? j : i] = n; } }); }
+    const ready = L.filter(m => m.at <= now + 1.5 && !(m.out && m.t.dir == 'in') && !b.auto.has(m.t.line)); if (!ready.length) return null; const act = m => { if (m.out) { const over = now - b.need(m.t); if (over < -.7) return null; const r = b.runners(m.t).filter(q => q.secs < 14 - over); if (this.k > .6 && over < 12 && r.length * b.nextWait(m.t) > r[r.length - 1]?.secs / 3 * Math.max(8, m.t.pax) * 1.2) return null; return b.setOut(m.t).ok ? { t: m.t, n: 0 } : null; } return b.setIn(m.t, m.n).ok ? { t: m.t, n: m.n } : null; };
+    if (this.k <= .6) { for (const m of ready) { if (!m.out) { if (seen[m.t.line]) continue; seen[m.t.line] = 1; const F = lines[m.t.line].serves.filter(n => b.tryIn(m.t, n).ok); if (!F.length) continue; if (!F.includes(m.n) || b.rnd() > .3 + this.k) m.n = F[b.rnd() * F.length | 0]; } if (!this.ripe(m.t, m.out ? 'out' : 'in')) continue; const q = act(m); if (q) return q; } return null; }
+    // which platform for the first train of each line: try them all
+    let B = this.plan(L); for (const m of L) { if (m.out || seen[m.t.line]) continue; seen[m.t.line] = 1; const own = m.n; let bn = own, bc = B[0]; for (const n of lines[m.t.line].serves) { if (n == own || b.isDead(`T${n}${m.t.line}in`) || b.T.plat[n]) continue; m.n = n; const q = this.plan(L); let c = q[0] * (1 + (this.noise || 0) * (b.rnd() - .5)) + 250 + (n == 4 || n == 7 ? 150 : 0); const dep = Math.max(m.t.turn.dep, now + m.dur + 60); for (const u of b.W.turns) if (u !== m.t.turn && u.track == n && u.state != 'done' && u.state != 'cancelled' && !(u.train && (u.train.atPlatform || u.train.cleared))) { const a = u.arr + (u.late || 0); if (a > now - 30 && a < dep + 25) c += (dep + 25 - a) * 60; } if (c < bc) { bc = c; bn = n; B = q; } } m.n = bn; }
+    if (!B[1]) return null; if (this.mode) ready.sort((x, y) => x.at - y.at); for (const m of ready) { if (this.mode == 2 ? false : this.mode == 1 ? now - m.at < 6 && B[1][L.indexOf(m)] > now + 1.5 : B[1][L.indexOf(m)] > now + 1.5 + (this.noise || 0) * (b.rnd() - .3) * 8 || !this.ripe(m.t, m.out ? 'out' : 'in')) continue; const q = act(m); if (q) return q; } return null; }
+}
+export const typeName = t => consists[t.type].name; void edges;
