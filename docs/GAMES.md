@@ -24,6 +24,7 @@ scene({ id: 'disp_flag', group: 'platform', role: 'Dispatcher', name: 'Right awa
 - `alike: 'face'`: scenes with the same word never appear together in one story.
 - `bad: true`: drawn first on a bad day. What a scene leaves for the next one is in `LINKS` in `story.js` (a sentence on the next card and a real change of mood); scenes read `c.trail[id]` (score, note and whatever else they returned).
 - `kinds: ['bad']`: only in these kinds of story (`arrival`, `turnaround`, `quick`, `first`, `bad`).
+- `types: ['night']`: only for these kinds of train. `pax: 9`: only with at least so many people aboard.
 - `solo: true` keeps a scene out of stories; `key: true` always includes it; `cap: 60` most play-seconds a story waits before leaving it out.
 - A scene works on any suitable train, by night and in snow, cleans up, and can be finished by the autopilot.
 
@@ -75,7 +76,7 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 ## What exists
 | Game | Group | Files | State |
 |---|---|---|---|
-| Story of a Train | story | `src/play/story.js` | the director is ready, waiting for scenes |
+| Story of a Train | story | `src/play/story.js` | five kinds, three to ten jobs each; links between the jobs |
 | Under the clock | pass | `src/play/pass/clock.js`, `chess.js` | three people to find by what they see; design in docs/games/passenger.md |
 | Two by two | pass | `src/play/pass/class.js` | a line of eight children, out and back again |
 | The cake | pass | `src/play/pass/cake.js` | a case with a bad wheel, three connections |
@@ -94,4 +95,4 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 | Signal box | signal | `src/play/signal/` | six levels, open shift, telephone, automatic box; scenes `sig_in`, `sig_out`; design in docs/games/signal.md |
 | Shunter | depot | `src/play/depot/shunter.js`, `yard.js` (rules, solver) | four shifts; design in docs/games/depot.md |
 | Technician | depot | `src/play/depot/tech.js`, `bench.js`, `fault.js` | five cases; scene `tech` |
-| Night shift | depot | `src/play/depot/night.js` | one shift; scenes `wake`, `halves` |
+| Night shift | depot | `src/play/depot/night.js` | three nights; scenes `wake`, `halves` |

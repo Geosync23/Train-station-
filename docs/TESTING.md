@@ -13,3 +13,4 @@ Limits: software rendering here is slow, so frame rate on a phone, vibration and
 
 ## Testing beside colleagues
 `tools/solo.sh <name> <your paths...>` builds the last commit plus only your files into `dist-<name>`, so a colleague's half-finished edit cannot break your test. Then run the tools with `DIST=dist-<name>`. If the build fails there is no `dist-<name>`, so you can never test an old page by mistake.
+- `tools/sig.cjs`: one page load, several games one after the other, a picture upright and sideways at each stop; with `PRE=tools/thumbs.js` clumsy simulated thumbs play the signal box, shunter, technician and night shift (they know the answer: they test the hands, not the thinking).
