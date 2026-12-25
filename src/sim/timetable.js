@@ -7,7 +7,7 @@ import { Rng, hash } from './rng.js';
 export const HOME = 'Hauptbahnhof';
 export const DEST = {
   N: [['Nordhafen', 38, 'Lindenhof'], ['Birkental', 46, 'Lindenhof'], ['Flughafen', 27, 'Lindenhof'], ['Rosenau', 33, 'Lindenhof']],
-  E: [['Paris Est', 510, 'Strasbourg'], ['Wien', 720, 'Salzburg'], ['Milano Centrale', 490, 'Zürich'], ['Praha', 430, 'Nürnberg'], ['Amsterdam', 460, 'Köln'], ['Zürich', 220, 'Basel'], ['Bruxelles', 400, 'Liège'], ['København', 830, 'Hamburg']],
+  E: [['Paris', 510, 'Strasbourg'], ['Wien', 720, 'Salzburg'], ['Milano', 490, 'Zürich'], ['Praha', 430, 'Nürnberg'], ['Amsterdam', 460, 'Köln'], ['Zürich', 220, 'Basel'], ['Bruxelles', 400, 'Liège'], ['København', 830, 'Hamburg']],
   S: [['Seeblick', 24, 'Alte Mühle, Seebad'], ['Auental', 31, 'Alte Mühle, Seebad']], night: [['Roma Termini', 1080, 'Verona'], ['Stockholm', 1290, 'Malmö'], ['Zagreb', 790, 'Ljubljana'], ['Budapest', 960, 'Wien']], heritage: [['Seeblick', 24, 'Seebad']],
 };
 export const TYPE_NAME = { bullet: 'High speed', commuter: 'Commuter', local: 'Local', night: 'Night train', heritage: 'Heritage steam' };
