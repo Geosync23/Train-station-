@@ -19,4 +19,5 @@ The documents are part of the work: whoever changes how something works updates 
 - Commit often, only your own paths: `git add <paths> && git commit -m ... -- <paths>`. The team lead pushes.
 - Build to your own folder: `node tools/build.mjs --out=dist-<you>`. Never test from someone else's.
 - The machine has 4 cores. Wrap every browser run and every simulation run over 20 s in `tools/slot.sh <command>`; it allows four at a time. Keep single runs to about a minute; split longer ones.
+- Keep your pictures and helper scripts in a folder of your own name (`shots/<you>/`, scratchpad `<you>/`): two helpers once overwrote each other.
 - Stop only processes you started.
