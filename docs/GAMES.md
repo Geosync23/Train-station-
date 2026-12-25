@@ -73,4 +73,9 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 | Game | Group | Files | State |
 |---|---|---|---|
 | Story of a Train | story | `src/play/story.js` | the director is ready, waiting for scenes |
+| Under the clock | pass | `src/play/pass/clock.js`, `chess.js` | three people to find by what they see; design in docs/games/passenger.md |
+| Two by two | pass | `src/play/pass/class.js` | a line of eight children, out and back again |
+| The cake | pass | `src/play/pass/cake.js` | a case with a bad wheel, three connections |
+| (short scenes) | pass | `src/play/pass/scenes.js` | `pass_meet`, `pass_case`, `pass_run` |
+| Earworm | extra | `src/play/extra/tune.js` | you are a tune: four levels; design in docs/games/extra.md |
 | Nobody noticed (driver) | drive | `src/play/drive/` | six shifts and an open cab; scenes `drive_in`, `drive_out`; design in docs/games/driver.md |

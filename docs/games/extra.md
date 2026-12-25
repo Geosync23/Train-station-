@@ -16,6 +16,7 @@
 ## Mechanic
 - You are in a head. The camera is with that person. Over them your notes circle, and a ring closes on the beat.
 - **Hop**: tap a person inside the ring's reach. On the beat the tune arrives whole. Off the beat it loses a note, as tunes do.
+- **Once through.** A new head has to hum you through once (four beats) before you can jump again. Until then you go where it goes. This is what makes the choice of errand matter: without it a good player crossed the hall in eight seconds.
 - **They forget.** Busy heads hold you for some seconds, bored ones for long, children sing you aloud and carry far. Headphones are walls. A train coming in, an announcement, being served at a counter: forgotten sooner.
 - **They go somewhere.** Above every head in reach stands what it is about to do, straight from the simulation: "Platform 5", "a flat white", "home by tram". You choose the errand that goes your way.
 - **Fewer notes, shorter life.** Below three notes nobody recognises you. Notes come back at the piano, from somebody who still has the whole tune, or from two people humming it at each other.
@@ -26,7 +27,7 @@ Noticed: who is walking towards whom, who wears headphones, who is bored. Worked
 
 ## How it grows
 1. **Out of the piano.** Reach the flower stall before you fade. Learns: hop, beat, errands.
-2. **Otti.** The retired conductor walks from clock to clock, every day, and has not hummed for years. Otti must hear at least six notes. Clocks strike, trains roar. When Otti hears it, Otti stops. It is the waltz from the night train.
+2. **Somebody who used to hum.** One of the oldest people in the hall, a real one, different every time, on the way to a real train. They must hear at least six notes. When they do, they stop.
 3. **Noon.** Not one head but many: a head you leave now goes on humming. Sixty people before the clock strikes twelve. Then the hall does something halls do not do.
 4. **Hit of the day** (endless): how many heads, how far, and which train takes you to the sea. Tunes that leave by train come back.
 
