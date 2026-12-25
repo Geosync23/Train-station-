@@ -5,6 +5,6 @@ extra_tune:old extra_tune:noon extra_tune:hit driver:local driver:late driver:le
 dispatcher:d1 dispatcher:d2 dispatcher:d3 dispatcher:d4 dispatcher:d5 helpdesk:a1 helpdesk:a2 helpdesk:a3 helpdesk:a4 announcer:m1
 announcer:m2 announcer:m3 announcer:m4 manager:camp manager:free signal:sunday signal:saturday signal:monday signal:points signal:snow
 signal:festival signal:open shunter:tea shunter:night shunter:guests shunter:dark technician:knock technician:hiss technician:toast technician:certain
-technician:three nightshift:first nightshift:frost nightshift:thin cond_check cond_trouble cond_trolley cond_night pass_meet pass_case
+technician:three nightshift:first nightshift:frost nightshift:thief cond_check cond_trouble cond_trolley cond_night pass_meet pass_case
 pass_run drive_in drive_out plat_dispatch desk_ask desk_announce plat_meet mgr_day sig_in sig_out
 tech wake halves arr_gates arr_left arr_crowd

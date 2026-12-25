@@ -4,22 +4,24 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 ## src
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/carpark.js` | 8 | The two car parks and every simulated car. | CarPark |
+| `src/carpark.js` | 9 | The two car parks and every simulated car. | CarPark |
 | `src/carplans.js` | 9 | INTERIOR PLANS. Car-local metres: +x toward the car's front, z across (interior half-width 1.38), floor at y=CAR_FLOOR above rail. | CAR_FLOOR, plans, consists, GAP |
+| `src/chores.js` | 0 | CHORES: things that will be wanted soon and take a moment to build (the inside of a carriage, a person seen close up). They are built ahead in small pieces while nobody is watching closely: | chore, left, work |
 | `src/dress.js` | 10 | DRESSING OF THE STATION: what makes a shop a particular shop. Menus, goods on the counters, posters, hanging baskets. | dress |
 | `src/engine.js` | 17 | THE ENGINE: the living station without any interface. Each prototype in src/games/<name>/ builds on this. See GAMES.md. | TEST, createEngine |
 | `src/kit.js` | 23 | GEOMETRY + MATERIAL KIT. Everything solid in the world shares ONE uber-material driven by vertex attributes, so a whole building is one draw call. | U, PAT, m, patch, makeOpaque, makeGlass, Builder, Signs, peelable |
 | `src/layout.js` | 10 | THE STATION PLAN. Single source of truth for where everything is. Metres. | FLOOR, HALL, SHED, PLAZA, PLATFORM, platforms, trackZ, trackPlatform, BUFFER_X, gates |
 | `src/main.js` | 35 | THE STATION PAGE: everything around the picture (clock, buttons, sheets, calendar, lenses, film). The picture itself is engine.js; the games are play/. |  |
 | `src/network.js` | 6 | RAIL GEOMETRY as an arc-length parametrised graph. Shared by the simulation (movement, interlocking) and the renderer (rails, terrain). | Edge, THROAT, lines, SEP, edges, conflicts, Path, arrivalPath, departurePath |
-| `src/people.js` | 22 | THE CROWD. Three instanced draw calls (near / far / tiny detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader. | POSES, lookOf, strideOf, Crowd, personPreview |
+| `src/people.js` | 23 | THE CROWD. Four instanced draw calls (near / far / tiny / speck) sharing one vertex rig; all but the smallest throw the shadow of the next simpler body (Shade). Joint angles are computed on the CPU per visible agent (cheap, blenda | POSES, lookOf, strideOf, Crowd, personPreview |
 | `src/pitches.js` | 5 | The five game directions, the activity deck and the art directions. shot = camera pose shown behind the card. | pitches, recommend, activities, styles |
+| `src/quality.js` | 2 | QUALITY BY ITSELF: keeps the picture fluid on a phone that cannot keep up, and gives the quality back when it can. No three.js here, so it can be tested in seconds: node tools/break/quality.mjs | SLOW, levels, Quality |
 | `src/render.js` | 15 | Light, sky and the post chain: MSAA HDR scene -> half-res AO -> blur pyramid (bloom + tilt-shift) -> grade. | Stage |
 | `src/rig.js` | 5 | Camera rig: map-style gestures, smoothed; plus a train-focus mode that slides along the cars. | Rig |
 | `src/sound.js` | 4 | Procedural ambience, no samples. Everything is driven by what the simulation is doing near the camera. | Sound |
 | `src/station.js` | 52 | THE TERMINUS: architecture, shops, furniture. All merged into a handful of draw calls through the kit. | NAME, W, tree, Station |
 | `src/tile.js` | 5 | BIG THINGS IN PIECES. The buildings are merged and the trees instanced over hundreds of metres, so a single corner in sight (or in the shadow map) used to draw all of it. | gather, tile |
-| `src/trains.js` | 15 | THE FLEET. Exteriors: one instanced draw call per car kind + livery (near and far detail). The focused train swaps to cutaway shells with full interiors. | TrainFleet |
+| `src/trains.js` | 16 | THE FLEET. Exteriors: one instanced draw call per car kind + livery (near and far detail). The focused train swaps to cutaway shells with full interiors. | TrainFleet |
 | `src/works.js` | 4 | WORKS: eight live pictures of everything the simulation does. DISPATCH: the overhead panel. Drawing kit in works/ui.js. | TABS, Works |
 | `src/world.js` | 31 | Everything outside the station walls: terrain, rails, city, villages, viaduct, water, vehicles, weather. | railNear, height, World |
 
@@ -60,7 +62,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 ## src/people
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/people/geo.js` | 18 | PERSON GEOMETRY. One mesh, bind pose standing, 1.72 m, +z forward, person's left = +x. aP = (part, colour slot, accessory bit test, shade) | BIT, HEAD_Y, personNear, personFar, personTiny |
+| `src/people/geo.js` | 19 | PERSON GEOMETRY. One mesh, bind pose standing, 1.72 m, +z forward, person's left = +x. aP = (part, colour slot, accessory bit test, shade) | BIT, HEAD_Y, personNear, personFar, personTiny, personSpeck |
 | `src/people/shader.js` | 11 | iPos xyz,ry / iMisc height scale, girth, suitcase tilt 0..1, suitcase z / J0 hipL hipR kneeL kneeR / J1 shL shR elL elR / J2 lean twist headPitch headYaw / J3 rollL rollR rootPitch drop  (angles /PI) | personMaterials |
 
 ## src/play
@@ -96,7 +98,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/play/crew/desk.js` | 24 | THE TICKET IN YOUR HAND. A small stage of its own in front of the real carriage: one table unit is a hundred points on the screen, x to the right, y up. | Desk |
 | `src/play/crew/index.js` | 0 | ON BOARD: conductor, trolley, night attendant. |  |
 | `src/play/crew/night.js` | 19 | THE NIGHT ATTENDANT: knock between the snores, under cover of the neighbours. And somebody is collecting things in the corridor. | NIGHTS |
-| `src/play/crew/person.js` | 21 | THE PERSON IN FRONT OF YOU: the same body the crowd has, with a face that can be read. Takes the place of one real passenger while you talk to them. | FACES, ARMS, lookFor, makeHead, Person, photo |
+| `src/play/crew/person.js` | 22 | THE PERSON IN FRONT OF YOU: the same body the crowd has, with a face that can be read. Takes the place of one real passenger while you talk to them. | FACES, ARMS, lookFor, makeHead, Person, photo |
 | `src/play/crew/shift.js` | 29 | A SHIFT ON BOARD: the aisle, the look when the door opens, one person after another, the stops, and what everybody will remember. | Aboard |
 | `src/play/crew/trolley.js` | 37 | THE TROLLEY: ninety kilos on four small wheels. Push, stop before the points, hear the order once, pour while the floor moves, and give the right thing to the right person. | GOODS, LEVELS |
 
@@ -233,8 +235,8 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/town/fun.js` | 8 | Things that move by themselves: fountain jets, the carousel on the Kornmarkt, smoke from the chimneys. | Jets, Carousel, Smoke, Swings, Lights |
 | `src/town/harbour.js` | 13 | THE HARBOUR: a small basin beside the canal, below the end of the platforms. Bus 12 has always claimed to go there. Steps down to the water, two warehouses, a crane that turns, moored boats, swans, a tour boat. | LAMPS, strings, harbour |
 | `src/town/index.js` | 5 | The town in front of the station. Looks only: positions come from plan.js, life from src/sim/town*.js. | Town |
-| `src/town/life.js` | 13 | EVERYTHING THAT MOVES IN TOWN: trams, buses, taxis, bicycles, dogs, ducks, pigeons, a boat, the accordion. (Crossing lights and swings: fun.js.) | Life |
-| `src/town/lifekit.js` | 11 | Shapes for life.js. Forward is +x, doors on the right-hand side (+z), wheels stand on y = 0. White paint takes the instance colour. | lifeMat, lampMat, tramHead, tramMid, busBody, doorLeaf, taxiBody, taxiSign, bike, dogBody |
+| `src/town/life.js` | 14 | EVERYTHING THAT MOVES IN TOWN: trams, buses, taxis, bicycles, dogs, ducks, pigeons, a boat, the accordion. (Crossing lights and swings: fun.js.) | Life |
+| `src/town/lifekit.js` | 11 | Shapes for life.js. Forward is +x, doors on the right-hand side (+z), wheels stand on y = 0. White paint takes the instance colour. | lifeMat, lampMat, tramHead, tramMid, busBody, doorLeaf, taxiBody, taxiSign, bike, bikeFar |
 | `src/town/mats.js` | 5 | Town materials: one shared opaque material (windows that light up by the hour, shops that light up when open), leaves, light pools, water. | T, townMat, townGlass, leafMat, Pools, waterMat |
 | `src/town/plan.js` | 23 | THE TOWN PLAN. Pure data, no three.js: the simulation imports it in node, src/town/build.js draws it. | FLOOR, street, service, medians, tram, bus, taxi, sideStreets, walkStreet, bikes |
 | `src/town/plants.js` | 7 | Trees, hedges, flower beds. Trees are instanced per species and per map tile. | lump, SPECIES, TreeField, hedge, flowers |
@@ -279,6 +281,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `tools/break/hitch.cjs` | 3 | The slowest frames of a game (script only, nothing drawn) and what they were doing; also whether a full-screen close-up hides a station that is still being drawn. |  |
 | `tools/break/leak.cjs` | 3 | Ten games one after another, each played for some seconds and left, then the whole round again: what is left behind? |  |
 | `tools/break/overtaken.mjs` | 1 | A train overtaken for ever: one morning with an extra train from the depot. node tools/break/overtaken.mjs 0 (no job at all) / 1 / 2 (depot job taken and released). Healthy: 'nothing overdue'. |  |
+| `tools/break/quality.mjs` | 2 | The automatic quality on make-believe phones: goes down in steps, comes back, never flickers. node tools/break/quality.mjs |  |
 | `tools/break/run.cjs` | 12 | Plays one game or scene with the autopilot, or leaves it at three random moments, and reports everything that is different afterwards. |  |
 | `tools/break/sum.py` | 1 | python3 tools/break/sum.py <folder> [play/leave/thumbs] : one line per run, only what is not normal |  |
 
