@@ -34,3 +34,5 @@ Merge, instance, share the material. No geometry or arrays made per frame. Cull 
 - Hidden scenes still cost memory; prototypes hide the station with `E.away`.
 
 **Faces in the shade.** The darkest skin tones once turned into a silhouette with two white eyes. The palette was lifted and skin gets a little light thrown back by the floor (`src/people/shader.js`). Look at people of every tone in the shade and at night after any change of light.
+
+**Depth of field is off by default** (the owner's wish). `E.blur` turns it on (Settings, "Depth of field"); `E.dof` then sets its strength per view.
