@@ -7,3 +7,5 @@ import './extra/index.js';
 import './drive/index.js';
 import './platform/index.js';
 import './manager/index.js';
+import './signal/index.js';
+import './depot/index.js';

@@ -1,7 +1,7 @@
 // SHUNTER: the rules that need no picture. A small solver knows how few couplings a slip needs; the puzzle itself is sim.jobs 'shunt'.
 export const PULL = 4; // carriages the little engine can pull
 export const CAP = [4, 4, 5, 4, 4]; // carriages that fit without standing in the neighbour's way
-export const NAME = { h_coach: 'Green coach', h_tea: 'Tea car', n_seat: 'Night coach', n_couchette: 'Couchettes', n_sleeper: 'Sleeping car', n_diner: 'Dining car', l_mid: 'Red local', c_mid: 'Yellow metro' }, COL = { h_coach: '#3f7d4e', h_tea: '#d9b45c', n_seat: '#3a4f8c', n_couchette: '#6f86c9', n_sleeper: '#20284e', n_diner: '#b8504a', l_mid: '#d8432f', c_mid: '#f0b21a' };
+export const NAME = { h_coach: 'Old coach', h_tea: 'Tea car', n_seat: 'Night coach', n_couchette: 'Couchettes', n_sleeper: 'Sleeping car', n_diner: 'Dining car', l_mid: 'Red local', c_mid: 'Yellow metro' }, COL = { h_coach: '#a5562b', h_tea: '#d9b45c', n_seat: '#3a4f8c', n_couchette: '#6f86c9', n_sleeper: '#20284e', n_diner: '#b8504a', l_mid: '#d8432f', c_mid: '#f0b21a' };
 // the shortest way: couple = touch siding k and take everything on it, drop = leave the n nearest the buffers. One each. A carriage is [kind, id].
 // k = the siding the engine stands in, -1 = out on the lead. More than PULL on the hook: something has to stay before it can pull out
 export function solve(rows, set, goal, { at = -1, max = 250000, w = 1.6 } = {}) {
@@ -13,8 +13,8 @@ export function solve(rows, set, goal, { at = -1, max = 250000, w = 1.6 } = {}) 
     if (k >= 0) drop(k); if (k >= 0 && S.length > PULL) continue; for (let j = 0; j < 5; j++) { if (j == k) continue; if (R[j].length) { const C = R.map(x => x); C[j] = []; add(q, C, [...R[j], ...S], j, { do: 'couple', k: j }); } else if (S.length) drop(j); } }
   return null; }
 export const SHIFTS = [
-  { id: 'tea', name: 'Tea in the middle', text: 'Three green carriages, one of them with scones', at: [1, 2, 600], type: 'heritage', rows: { 0: ['h_coach', 'h_coach'], 1: ['h_tea'] }, goal: { 3: ['h_coach', 'h_tea', 'h_coach'] }, loco: 4, par: 5, teach: true },
-  { id: 'night', name: 'The night train', text: 'Dining car in the middle, sleepers at the end', at: [1, 2, 1080], type: 'night', rows: { 0: ['n_sleeper', 'n_diner'], 1: ['n_couchette', 'n_seat'], 3: ['n_sleeper'] }, goal: { 2: ['n_seat', 'n_diner', 'n_couchette', 'n_sleeper', 'n_sleeper'] }, loco: 4, par: 10 },
-  { id: 'guests', name: 'Uninvited guests', text: 'Two carriages that belong somewhere else', at: [1, 4, 1080], type: 'night', rows: { 0: ['n_sleeper', 'l_mid', 'n_diner'], 1: ['n_seat', 'n_sleeper'], 3: ['c_mid', 'n_couchette'] }, goal: { 2: ['n_seat', 'n_diner', 'n_couchette', 'n_sleeper', 'n_sleeper'] }, loco: 4, par: 12 },
-  { id: 'dark', name: 'By lamplight', text: 'It is dark and nobody has labelled anything', at: [1, 5, 1290], type: 'night', rows: { 0: ['n_diner', 'h_coach', 'n_sleeper'], 1: ['n_sleeper', 'n_couchette', 'n_seat'], 4: ['l_mid', 'h_tea'] }, goal: { 2: ['n_seat', 'n_diner', 'n_couchette', 'n_sleeper', 'n_sleeper'] }, loco: 3, par: 12, blind: true },
+  { id: 'tea', name: 'Tea in the middle', text: 'Three wooden carriages, one of them with scones', at: [24, 0, 600], type: 'heritage', rows: { 0: ['h_coach', 'h_coach'], 1: ['h_tea'] }, goal: { 3: ['h_coach', 'h_tea', 'h_coach'] }, loco: 4, par: 5, teach: true },
+  { id: 'night', name: 'The night train', text: 'Dining car in the middle, sleepers at the end', at: [24, 2, 1080], type: 'night', rows: { 0: ['n_sleeper', 'n_diner'], 1: ['n_couchette', 'n_seat'], 3: ['n_sleeper'] }, goal: { 2: ['n_seat', 'n_diner', 'n_couchette', 'n_sleeper', 'n_sleeper'] }, loco: 4, par: 10 },
+  { id: 'guests', name: 'Uninvited guests', text: 'Two carriages that belong somewhere else', at: [41, 3, 1000], type: 'night', rows: { 0: ['n_sleeper', 'l_mid', 'n_diner'], 1: ['n_seat', 'n_sleeper'], 3: ['c_mid', 'n_couchette'] }, goal: { 2: ['n_seat', 'n_diner', 'n_couchette', 'n_sleeper', 'n_sleeper'] }, loco: 4, par: 12 },
+  { id: 'dark', name: 'By lamplight', text: 'It is dark and nobody has labelled anything', at: [32, 4, 1320], type: 'night', rows: { 0: ['n_diner', 'h_coach', 'n_sleeper'], 1: ['n_sleeper', 'n_couchette', 'n_seat'], 4: ['l_mid', 'h_tea'] }, goal: { 2: ['n_seat', 'n_diner', 'n_couchette', 'n_sleeper', 'n_sleeper'] }, loco: 3, par: 12, blind: true },
 ];

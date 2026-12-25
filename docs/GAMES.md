@@ -83,3 +83,7 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 | Help desk | platform | `src/play/platform/desk.js`, `wood.js`, `ask.js`, `doodle.js` | four shifts; scene `desk_ask` |
 | Announcer | platform | `src/play/platform/announce.js` | four shifts; scene `desk_announce` |
 | (short scene) | platform | `src/play/platform/meet.js` | `plat_meet`, the face in the crowd |
+| Signal box | signal | `src/play/signal/` | six levels, open shift, telephone, automatic box; scenes `sig_in`, `sig_out`; design in docs/games/signal.md |
+| Shunter | depot | `src/play/depot/shunter.js`, `yard.js` (rules, solver) | four shifts; design in docs/games/depot.md |
+| Technician | depot | `src/play/depot/tech.js`, `bench.js`, `fault.js` | five cases; scene `tech` |
+| Night shift | depot | `src/play/depot/night.js` | one shift; scenes `wake`, `halves` |
