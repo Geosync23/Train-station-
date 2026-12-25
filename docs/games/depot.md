@@ -7,6 +7,8 @@ A small engine, a fan of sidings, real carriages. Somebody wrote the order of to
 - **Price.** Couplings are counted, cups too. Old Benno gives the next move when the slip is tapped, for one coupling.
 - **Grows.** Three carriages; the night train (dining car in the middle, sleepers at the end); two uninvited guests; by lamplight without name tags (a hand lamp follows the finger; what it has shown is chalked on the roof).
 - The slip is the real order of the real train: afterwards the next one of that kind in the timetable comes in and is looked at. The yard's carriages themselves stay in the yard; the simulation cannot yet send them out.
+- Left alone: after 25 seconds the driver yawns, after 75 somebody else does it, without a star. In the first shift old Benno shows the first coupling.
+- Sideways the camera stays close to the engine; the buttons at the left list what stands on each siding.
 - Left out: fly shunting (uncoupling while moving). The simulation does not let carriages roll alone.
 - *Bored player:* "I just try." You can, but there is a slip with the number of moves the old shunter needed. "Driving back and forth is dull." The yard is short: no run is longer than six seconds.
 
@@ -24,6 +26,7 @@ A train will not leave: something is wrong, and the driver's description is not 
 
 ## Night shift
 Wake a cold train and couple its two halves, on the train that really sleeps on siding 3.
-- **Mechanic.** Battery first. Then lights, heating, doors, air, lamps: each takes a gulp of current when it wakes and sips afterwards. Over 100 the fuse goes. Three nights: a good fuse; frost, when everything drinks more; the last fuse, thin, with no second. The needle tells when the next one fits; the real train outside lights up as it goes. Then a handle, a gap of seven metres and a hundred tonnes that do not stop at once.
-- **Price.** Departure is on the clock; a blown fuse costs the last switches, a bump is heard in town.
+- **Mechanic.** Battery first, then lights, heating, doors, air, lamps: all five must run at the same time. Each takes a gulp when it wakes and sips afterwards; over 100 the fuse goes; a second tap switches a thing off again. Then a handle, a gap of seven metres and a hundred tonnes that do not stop at once. The rules are in `src/play/depot/current.js` and run without a picture.
+- **Three nights, three things to understand.** *Five degrees*: wait for the needle. *Frost*: doors and air are frozen (blue lamps) and only turn after ten seconds of heating; before that the motor stalls and keeps pulling. At the coupling the rails are ice: it slides on. *Something drinks*: one of three, another each time, never stops pulling; find it by the needle, switch it off, take it last. At the coupling there is no light, only Benno who calls the metres.
+- **Price.** Fuses, stalled motors and time. Without a touch somebody else does it after 40 seconds: no star, the next night stays shut, the first passengers stand in the cold.
 - Scenes for Story of a Train: `wake` (C 1) and `halves` (C 4).

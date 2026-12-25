@@ -63,7 +63,7 @@ Four people in, somebody is asleep and the next stop is theirs: a cough of the r
 - The tools say the same words for everybody until the thumb has found the fault.
 - An odd one counts as found only if the thumb was on it; below half found, the score is capped. People without any ticket are not counted there.
 - Never more than two people in a row with nothing wrong; good ones are often odd-looking.
-- Leaving somebody unwell alone costs a star.
+- Leaving somebody unwell alone costs a star, and so does the wrong remedy; the end card says which one helped. The card has at most six rows, so that the buttons fit sideways.
 
 ## The other two
 - **Trolley** (three levels). Rolling is a rhythm: three rings, and the bump comes on the fourth beat. Let go on the third and it glides (a tip); push through it and one thing starts to slide, which a quick thumb can still catch; only what is not caught is lost. While serving, a bump only makes the cup wobble: hold it. Wishes are said once and stay as a drawing over the head (on the last level it fades). At the end of a carriage somebody tells you what a friend in the next one always has; that person, a real one, will only say "the usual". The last carriage ends with one cup left in the urn and two who want it: it can be shared, and nobody says so. Right orders in a row climb a scale and raise the tips. From level two you pack the trolley yourself.
