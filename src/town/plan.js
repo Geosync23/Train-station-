@@ -129,7 +129,7 @@ for (const x of [-168.3, -179.3, -190.3, -201.3]) home(x, 10.4, Math.PI); for (c
 for (const s of [-1, 1]) for (const x of [-150, -166, -182, -198, -209]) home(x, s * 94.4, s < 0 ? 0 : Math.PI); // on z = +-93: walk along the edge to the door's x
 for (const [x, z, ry] of [[-198.9, 44.8, N], [-198.9, 54.4, N], [-198.9, 64, N]]) home(x, z, ry);
 // spots on the forecourt and the boulevard from which the clock is watched at noon
-export const clock = { x: -56, z: -68, y: 38.8, ritual: { y: 34.6, r: 6.1 }, watch: [[-100, -44], [-94, -40], [-88, -44], [-84, -40], [-79, -43], [-91, -47], [-97, -36], [-73, -40], [-87, -52], [-101, -50]].map(([x, z]) => ({ x, z, ry: Math.atan2(-56 - x, -68 - z) })) };
+export const clock = { x: -56, z: -68, y: 38.8, ritual: { y: 29.2, r: 5.9 }, watch: [[-100, -44], [-94, -40], [-88, -44], [-84, -40], [-79, -43], [-91, -47], [-97, -36], [-73, -40], [-87, -52], [-101, -50]].map(([x, z]) => ({ x, z, ry: Math.atan2(-56 - x, -68 - z) })) };
 // what station people must also walk around on the forecourt (rects x0 z0 x1 z1). Racks: only the bicycles, the aisle stays free
 export const solids = [[-80.2, 51.6, -64.4, 53.6], [-80.2, 55.2, -64.4, 57.2], [-80.2, -53.6, -64.4, -51.6], [-80.2, -57.2, -64.4, -55.2]];
 // the canal: south from a tunnel in the hills, under ten station tracks, through a lock, under the S line into the lake. y = water level
