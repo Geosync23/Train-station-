@@ -30,22 +30,22 @@ By `breaker`, who built none of the games. Software-drawn browser on four cores:
 10. **After an early departure from the game the station keeps the game's day** in the first matrix (snow after Dispatcher 2 and 4, Announcer 4, Signal box snow). Closing the menu now goes back to the day before (ddac18c).
 
 ## What a picture costs
-Thousands of triangles (picture plus shadow) and draw calls, on the evening of a working day, upright 412x915 / sideways 915x412. "Before" is the state in front of the five cuts and before every train had its real passengers (branch at 61b71b8); "now" is 5d78ebe, with real passengers in every train.
+Thousands of triangles (picture plus shadow) and draw calls, on the evening of a working day, upright 412x915 / sideways 915x412. "Before" is the state in front of the five cuts and before every train had its real passengers (branch at 61b71b8); "now" is 4883ea1, with real passengers in every train.
 
 | View | First version, upright | Before | Now |
 |---|---|---|---|
-| Opening view | 2,887 (144) | 3,121 (317) / 3,650 (366) | 2,841 (316) / 3,158 (367) |
-| Hall at rush hour | 2,583 (114) | 2,900 (248) / 3,592 (282) | 2,924 (284) / 3,302 (322) |
-| Among the people in the hall | 3,082 (112) | 3,378 (245) / 4,682 (288) | 3,524 (276) / 3,693 (351) |
-| Platform | 2,671 (126) | 2,831 (248) / 3,208 (267) | 3,109 (302) / 3,411 (325) |
-| Town, low | 2,721 (138) | 3,069 (293) / 3,879 (353) | 2,843 (308) / 3,298 (352) |
-| Dispatcher | not there | 3,427 (314) / 5,625 (346) | 3,159 (327) / 3,650 (351) |
+| Opening view | 2,887 (144) | 3,121 (317) / 3,650 (366) | 2,865 (318) / 3,192 (371) |
+| Hall at rush hour | 2,583 (114) | 2,900 (248) / 3,592 (282) | 2,922 (285) / 3,577 (335) |
+| Among the people in the hall | 3,082 (112) | 3,378 (245) / 4,682 (288) | 3,546 (280) / 4,094 (339) |
+| Platform | 2,671 (126) | 2,831 (248) / 3,208 (267) | 3,121 (304) / 3,583 (319) |
+| Town, low | 2,721 (138) | 3,069 (293) / 3,879 (353) | 2,843 (310) / 3,445 (372) |
+| Dispatcher | not there | 3,427 (314) / 5,625 (346) | 3,172 (327) / 3,663 (351) |
 
-The real passengers cost .1 to .4 million here; with their switch in Settings off, the hall was 2,646 / 3,102, the people in the hall 2,902 / 3,342 and the platform 2,578 / 2,815 (measured before they were added, with the cuts).
+The real passengers cost .3 to .8 million here; with their switch in Settings off, the hall was 2,646 / 3,102, the people in the hall 2,902 / 3,342 and the platform 2,578 / 2,815 (measured before they were added, with the cuts).
 
-Other games now, after twelve seconds: Announcer 3,266 (479) / 3,120 (430) · Trolley 3,187 (489) / 3,619 (559) · Under the clock 2,802 / 3,625 · Conductor 2,067 / 3,368 (436) · Earworm 2,409 / 2,671 · Help desk 2,369 (439) / 2,690 (457) · Station manager 2,163 / 2,019 · Driver 2,122 / 2,451 · Night attendant 2,084 / 2,753 · Two by two 2,068 / 2,122 · Signal box 1,808 / 2,086 · Night shift 1,551 / 1,940 · Shunter 1,409 / 1,605 · The cake 1,093 / 1,322 · Technician 79 / 86 (the station behind the bench is not drawn).
+Other games now, after twelve seconds: Announcer 3,266 (481) / 3,463 (477) · Trolley 3,198 (492) / 3,271 (488) · Conductor 3,128 (374) / 3,417 (454) · Under the clock 2,717 / 3,513 · Help desk 2,373 (439) / 2,716 (483) · Earworm 2,369 / 2,657 · Night attendant 2,356 / 2,769 (385) · Station manager 2,164 / 1,884 · Driver 2,144 / 2,619 · Two by two 2,072 / 2,111 · Signal box 1,835 / 2,203 · Night shift 1,575 / 1,964 · Shunter 1,432 / 1,637 · The cake 1,118 / 1,355 · Technician 79 / 86 (the station behind the bench is not drawn).
 
-**Over the goal** (3.0 million upright, 3.5 sideways, 350 calls): people in the hall, platform, Dispatcher, Announcer and Trolley, by 4 to 18%; calls in Trolley, Help desk, Announcer and Conductor sideways.
+**The limits** are 3.5 million upright and 4.5 sideways; the owner's phone draws this very smoothly. Everything measured keeps them, except the people in the hall upright, 1% over.
 
 **Script** is no problem: .2 to 1.5 ms for an ordinary frame, simulation included.
 
@@ -55,7 +55,7 @@ Other games now, after twelve seconds: Announcer 3,266 (479) / 3,120 (430) · Tr
 3. Shadows of people from the next simpler body; the smallest people are a few boxes with a little over 60 triangles, and below 2.5 pixels they are left out.
 4. Bicycles beyond 85 metres and cars beyond 55 in a simple shape.
 5. Closed carriages with real passengers throw the shadow of the plain shell.
-Compared side by side by day at a quarter past five; the last one also pixel by pixel (at most .8% differ, at the edges of shadows). Night and snow were compared only for the first.
+Compared side by side, upright by day and by night, sideways by day and in snow. Pixel by pixel at most 1.3% differ, on carriages at the edges of shadows (in snow every flake falls elsewhere, so only the eye can judge: no difference seen).
 
 ### Freezes
 Conductor, worst frame in play: 183 to 79 ms; Dispatcher 84 to 38 ms (one run each on a quiet machine, before the interiors moved behind the loading picture).
@@ -63,13 +63,35 @@ Conductor, worst frame in play: 183 to 79 ms; Dispatcher 84 to 38 ms (one run ea
 ### Quality by itself (`src/quality.js`)
 The old rule could never climb back on a 60 Hz screen: it waited for frames under 12.5 ms. Now it judges whole seconds, goes down in seven steps, tries one step up after a good while and waits twice as long after a failure. Nine make-believe phones (`node tools/break/quality.mjs`): fast ones are left alone, slow ones reach 60 pictures a second, one that gets hot comes back, one that saves power gets its quality back after a trial of about twenty seconds. In the real page all steps down and back were seen. Not tried on a real phone.
 
+### How many people could it carry?
+Bookings for every train times 1.5 and 2 and the caps raised, on a private copy (not built in). Rush hour on a Tuesday, 17:25. Trains stay as they are, so they fill up to 1.8 times their seats.
+
+| | Today | 1.5 times | Twice |
+|---|---|---|---|
+| People at once | 3,174 | 4,451 | 5,529 |
+| of them aboard / in town / in hall and on platforms | 918 / 706 / 1,550 | 1,642 / 711 / 2,098 | 1,720 / 729 / 3,080 |
+| Simulation, one tick (ten a second) | 3.7 ms | 4.4 ms | 4.9 ms |
+| The slowest ticks (1 in 100) | 15 ms | 17 ms | 16 ms |
+| Changing the calendar | 2.3 s | 2.7 s | 3.2 s |
+| Script for one picture, hall sideways | 1.6 ms | 2.0 ms | 2.5 ms |
+| Triangles: opening view | 2,865 / 3,192 | 2,988 / 3,331 | 3,099 / 3,461 |
+| Hall | 3,057 / 3,697 | 3,117 / 3,827 | 3,178 / 3,949 |
+| Among the people | 3,465 / 4,204 | 3,585 / 4,443 | 3,801 / 4,652 |
+| Platform | 3,518 / 3,820 | 3,594 / 3,921 | 3,619 / 3,990 |
+| Punctual, delay, contentment | 85%, 2.6 min, .74 | 85%, 2.7, .74 | 85%, 2.6, .74 |
+
+Times on this machine while other tests ran; read them against each other, not as phone times. (Triangles of today differ from the table above because a little more time had passed.)
+- **People are cheap.** Twice as many cost 60 to 450 thousand triangles, no draw call and about one millisecond. The town and the building cost far more than the crowd.
+- 1.5 times fits everywhere except among the people upright, which is over already; twice is 3 to 9% over in that view and on the platform upright.
+- **What stands in the way:** `MAX` = 6,144 places for people (`src/sim/motion.js`), of which 5,608 were used at the peak with twice as many: beyond that it has to grow. The cap of 3,600 plus the town is set in `src/sim/index.js` and again every second in `src/sim/town.js`. Trains are limited to 1.08 times their seats (`src/sim/timetable.js`).
+- Nobody got stuck in that minute. A whole day with more people was not run, nor what queues and gates do with it; only one minute was watched.
+
 ### Still worth doing
-1. The town: 500 to 1,400 thousand in most views, half of it shadow. Trees 300 metres away have 650 to 920 triangles each.
-2. A simpler inside for carriages beyond 40 metres: a high-speed coach costs about 36 thousand triangles.
-3. Draw calls of Trolley and Help desk: many small parts on the table that could be one.
+1. Draw calls of Trolley, Help desk, Announcer and Conductor sideways (430 to 490): many small parts on the table that could be one.
+2. The town: 500 to 1,400 thousand triangles in most views, half of it shadow. Trees 300 metres away have 650 to 920 each. Only needed for weaker phones.
 
 ## Tools (`tools/break/`)
-`run.cjs` one game played, left or mishandled · `all.sh` every game of `list.txt`, three at a time, can be interrupted · `sum.py` only what is not normal · `cost.cjs` triangles and calls by owner · `hitch.cjs` slowest frames and what they did · `leak.cjs` · `overtaken.mjs`, `foot.mjs`, `aboard.mjs` for the simulation · `quality.mjs`.
+`run.cjs` one game played, left or mishandled · `all.sh` every game of `list.txt`, three at a time, can be interrupted · `sum.py` only what is not normal · `cost.cjs` triangles and calls by owner · `hitch.cjs` slowest frames and what they did · `leak.cjs` · `overtaken.mjs`, `foot.mjs`, `aboard.mjs` for the simulation · `quality.mjs` · `more.mjs` (what more people cost).
 
 ## Not tested
 A real phone: frame rate, heat, memory of the browser, sound, vibration. Memory was only counted in geometries, textures and programs. Safari and Firefox. More than about six minutes of play in one go.
