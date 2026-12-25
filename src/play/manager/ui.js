@@ -29,6 +29,7 @@ const CSS = `
 #mg .rootl{margin:4px 0 0 4px;padding-left:12px;border-left:3px dashed #c42d12;display:grid;gap:3px;font-size:15px}
 @media(orientation:landscape) and (max-height:600px){#mg .sheet .body{order:1}#mg .sheet nav{padding-right:172px;position:relative}#mg .sheet .go{position:absolute;right:6px;bottom:4px;width:164px;margin:0;min-height:44px;font-size:15px;z-index:2;line-height:1.1}#mg .pinfo{position:fixed;right:calc(10px + var(--r));bottom:calc(10px + var(--sb));width:calc(40vw - 24px);background:var(--paper);border-radius:12px;padding:10px 12px;min-height:0;box-shadow:0 5px 22px #0006;font-size:15px}#mg .sheet.plan .body{padding:4px 8px}}
 @media(orientation:landscape){body:has(#mg) #ptoast{left:auto;right:calc(12px + var(--r));transform:none;top:70px;max-width:36vw}}
+#mg.off .day{display:none!important}
 @media(max-height:480px){#mg nav button{min-height:46px}#mg .body{padding:9px 12px;gap:9px}#mg .day{gap:5px}#mg .spd button{min-height:44px}}`;
 const tick = ok => `<svg viewBox="0 0 24 24" fill="none" stroke="${ok ? '#14704b' : '#9fb2bd'}" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="10"/>${ok ? '<path d="M7.500 12.500l3 3 6-7"/>' : ''}</svg>`;
 const plus = (v, good = 1, u = '') => v == null ? '' : Math.abs(v) < .05 ? '<small>as before</small>' : `<small class="${v * good > 0 ? 'up' : 'dn'}">${v > 0 ? '+' : '−'}${u == '€' ? eur(Math.abs(v)) : (Math.round(Math.abs(v) * 10) / 10).toLocaleString('en-GB') + u}</small>`;

@@ -81,6 +81,7 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 | Night attendant | crew | `src/play/crew/night.js` | one night; scene `cond_night` |
 | (short scenes) | pass | `src/play/pass/scenes.js` | `pass_meet`, `pass_case`, `pass_run` |
 | Earworm | extra | `src/play/extra/tune.js` | you are a tune: four levels; design in docs/games/extra.md |
+| Station manager | manager | `src/play/manager/` | campaign `camp` (six chapters, an ending) and `free` (everything open); scene `mgr_day`; how it works in ARCHITECTURE.md, Manager |
 | Nobody noticed (driver) | drive | `src/play/drive/` | six shifts and an open cab; scenes `drive_in`, `drive_out`; design in docs/games/driver.md |
 | Dispatcher | platform | `src/play/platform/dispatch.js`, `hands.js` | five shifts; scene `plat_dispatch`; design in docs/games/platform.md |
 | Help desk | platform | `src/play/platform/desk.js`, `wood.js`, `ask.js`, `doodle.js` | four shifts; scene `desk_ask` |
