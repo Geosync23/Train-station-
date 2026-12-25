@@ -38,6 +38,6 @@ Status: [ ] open · [~] in work · [x] done and looked at
 - [ ] Story of a Train plays through in every kind, on real trains
 - [ ] every game reaches its end without errors and can be left half way
 - [ ] the conductor stands alone
-- [ ] the manager works as it is and as a campaign
+- [x] the manager works as it is and as a campaign
 - [ ] every game looked at upright and sideways
 - [ ] documents up to date
