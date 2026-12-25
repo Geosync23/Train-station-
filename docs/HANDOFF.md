@@ -1,22 +1,20 @@
 # Handing the project over (or picking it up after a break)
 
-## Where things stand (25 December, 05:50 UTC)
-The owner's page shows commit `ca657e4` (73 of 73 games and levels start, play and leave cleanly in both shapes). `main` is newer and builds. A usage limit interrupted the second round; the state at that moment is kept on the branch `wip`, the work goes on in `main`.
+## Where things stand (25 December, 08:20 UTC)
+Phase 3 is built: 17 games with 73 levels and scenes inside the one simulation, a main menu, two rounds and a short third by an independent reviewer (docs/REVIEW.md: nothing seriously wrong left, no game weak), tests by an independent tester (docs/BREAK.md). The builders have finished. The branches `review` and `breaker` are merged; `wip` is history.
 
-Open, most important first:
-1. **Trains (`src/sim/trains.js`, `terminus()`)**: a waiting train can be overtaken again and again. Cause and fix are known: in both waiting branches also wait when another train of the same line that is boarding (auth < 1, knock > 20, not held, no signal or dispatch job) has an earlier departure. Repeat with `node tools/break/overtaken.mjs 0`. An attempt is in `wip`.
-2. **Town (`src/sim/town*.js`)**: two days without gridlock; the parts `day`, `sweep`, `moments`, `shows` and `games` of the simtest have not been run on the last version.
-3. **Conductor**: punching everybody still earned two stars in shift 1; an attempt is in `wip`.
-4. **The weakest games by the review** (docs/REVIEW.md, ranking at the top): technician, announcer, trolley, night shift, manager. First changes for all of them are in `main`, not re-tested by the reviewer. Announcer changes are in `wip`.
-5. **Dispatcher without a touch**: the first train never leaves.
-6. **Speed**: docs/BREAK.md was not written yet; measured so far is in docs/RENDERING.md. A real phone was never tested, nor was sound.
-7. Second review of the reworked games, last test from a clean copy, final update of the page.
+Known and open, none of it stops anybody playing:
+1. **Not testable here:** a real phone beyond the owner's short look (heat, long sessions), sound, vibration, Safari, Firefox.
+2. **Drawing:** Trolley, Help desk, Announcer and Conductor sideways need 430 to 490 draw calls (many small parts on the table); distant trees are heavy. Only matters on weaker phones; quality adjusts itself (`src/quality.js`).
+3. **Shorter or narrower than the rest:** shunter, dispatcher, under the clock, night shift.
+4. **More passengers** is a wish for later, measured but not built: 1.5 and 2 times as many people fit (docs/BREAK.md, "How many people could it carry?", with the three limits that would have to move).
 
-How to go on: `docs/PLAN.md` (owners), `node tools/smoke.cjs` (every game in one page), `node tools/play.cjs story:first` (a whole story), `tools/merge-review.sh` (takes the reviewer's branch).
+How to go on: `docs/PLAN.md`, `node tools/simtest.mjs` (on a busy machine the time limit for calendar jumps can fail: repeat that part alone), `node tools/smoke.cjs` (every game in one page), `node tools/play.cjs story:first` (a whole story).
+
 Read this first if you are new: another account, another session, or this one after its memory was shortened.
 
 ## In one minute
-Sankt Aurel is a model railway station that lives by itself, in one web page. Phase 1 built the station and its simulation. Phase 2 made three separate prototypes. Phase 3 (now) turns the station into a world of games, all played inside the one simulation, on the pattern of a sister project (an airport, also a public repository of the same owner).
+Sankt Aurel is a model railway station that lives by itself, in one web page. Phase 1 built the station and its simulation. Phase 2 made three separate prototypes. Phase 3 turned the station into a world of games, all played inside the one simulation, on the pattern of a sister project (an airport, also a public repository of the same owner).
 
 1. `CLAUDE.md`: rules. 2. `docs/PLAN.md`: what is open, who owns it. 3. `git log --oneline | head -40`: what really happened last. 4. `npm install && node tools/build.mjs --out=dist-me && node tools/simtest.mjs`: does it stand.
 
@@ -41,7 +39,7 @@ Four private pages belong to the owner's account: the station itself, The night 
 Node 22, esbuild, three.js 0.180 (one version only, bundled). Playwright with Chromium for pictures, software rendering: slow, so a frame takes from half a second to several seconds; never judge smoothness from it. Four processor cores, hence `tools/slot.sh`.
 
 ## How the team works
-A lead plans, writes the shared kit, looks at everything and publishes. Helpers own areas with their own files. One shared folder, small exact edits in shared files, commits by path. Hourly check for helpers that stopped. Reviewers who did not build a thing are the ones who judge it.
+A lead plans, writes the shared kit, looks at everything and publishes. Helpers own areas with their own files. One shared folder, small exact edits in shared files, commits by path. An hourly check looked for helpers that had stopped. Reviewers who did not build a thing are the ones who judge it.
 
 ## Habits that paid off
 - Look at real pictures of every screen, upright and sideways, before calling it finished. Most faults were only visible there.

@@ -18,3 +18,7 @@
 - **Late through nobody's fault.** Scenes take longer than a real stop. A story now moves the timetable (`src/sim/stand.js`) instead of making the train late.
 - **Helpers on one machine queue for the tester.** Reviewers in their own cloud sessions, working from GitHub, were several times faster.
 - A `//` comment put into the middle of one of the very long lines switched off everything behind it (all weather in `World.update`), and the page still ran. Inside a long line only `/* */`; and look at a picture of every weather after touching that function.
+- **The crowd chose its detail for a screen 900 pixels high**, also on a phone lying on its side with 412. The Dispatcher drew 5.6 million triangles, most of them for people a few pixels tall. Level of detail must ask the real screen.
+- **Automatic quality that could only fall.** It waited for frames shorter than a 60 Hz screen ever gives, so it never climbed back. Test such rules on make-believe phones (`tools/break/quality.mjs`).
+- **An animation counted in ticks shows nonsense on a slow device.** The menu's flap letters now settle by the clock.
+- **Everything with wheels is not a train with seats.** Real passengers for every carriage also tried to furnish the shunting engine and broke every picture of the depot. The smoke test over all games caught it before the page was updated: run it before every update, without exception.
