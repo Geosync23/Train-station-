@@ -1,3 +1,4 @@
 // Every group of games, one line each. A group's index.js registers its scenes and games.
 import './selftest.js';
 import './story.js';
+import './crew/index.js';

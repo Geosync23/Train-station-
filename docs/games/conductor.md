@@ -1,0 +1,50 @@
+# The Conductor
+*Everybody has a ticket. Nearly.*
+
+**In one sentence:** you stand in the aisle of a real moving train, a real person hands you a ticket, and you have the time between two stops to find out who is lying, who is unlucky and who simply cannot read a calendar.
+
+## Signature: put your thumb on it
+There is no "ask" menu. The ticket is an object in your hand, the person is a face behind it. **You touch the thing that bothers you**: the date, the hole somebody already punched, the photograph, the suitcase, the neighbour, the face itself. They answer for exactly that thing. The answer is short, and it either fits the rest or it does not. Then you decide with a tool, not with a button: the **punch** (fine), the **till** (sell or make up the difference), the **pad** (a fine), the **open hand** (let it go), the **pointing finger** (another carriage, another train).
+Touching something that is in order costs a little goodwill and four seconds. So looking is free, asking has a price.
+
+## Hands
+- Ticket: drag to hold it up and tilt it (the foil stripe runs through the colours; a copy stays grey), tap a corner to turn it over, drag it into the jaws of the punch. The train sways, the ticket sways with it, and the hole lands where it lands. A hole in the box is worth more than a hole in somebody's surname.
+- Phone ticket: hold it under the red light. The little train on a real one moves; on a screenshot it stands still.
+- Punch shapes: every conductor has their own. Yours is a star. Today's colleagues are on the duty card. A heart belongs to Otti, who retired in spring.
+
+## What is noticed
+1. **The look.** You open the carriage door and everybody reacts for three seconds: somebody falls asleep too quickly, somebody changes seat, somebody discovers the toilet. You will not reach everybody before the next stop, and whoever you miss gets off.
+2. **The ticket.** Day, train, how far, class, card, name, foil, somebody else's hole.
+3. **The person.** Eyes go to what they are worried about. Honest people are nervous too, but they look at you.
+
+## What is worked out: mistake, trick or bad luck
+The same wrong ticket has three stories. *Yesterday's date*: bought at 23:58 (mistake) · already punched yesterday (trick) · yesterday's train was cancelled, it is on the duty card (bad luck, and valid). Evidence always exists in at least two places; nobody has to guess.
+
+## What it costs
+| | money | the person | the carriage |
+|---|---|---|---|
+| fine a trick | + + | sulks | approves |
+| fine a mistake | + | writes to the newspaper | goes cold |
+| sell | + | fine by most | nothing |
+| let a mistake go | 0 | remembers it, warmly | smiles |
+| let a trick go | − | remembers it, and tells friends | the next one tries too |
+
+Three stars need all three: **eyes** (found what was wrong), **heart** (judged why), **hands** (pace and clean holes). Money is what the railway remembers, names are what the passengers remember. Eight **regulars** come back shift after shift, and what you did last time is why they behave as they do now.
+
+## How it grows
+1 **First shift**: day, distance, no ticket. 2 **The express**: class, seats, phones. 3 **Student days**: railcards, conditions. 4 **Faces**: borrowed cards, people who move when you come. 5 **Fourteen and two**: a school class, one ticket, children who will not stay counted. 6 **Copies**: foil, frozen screens, retired hearts. 7 **The one before was cancelled**: packed, strange but valid tickets, somebody unwell, a connection to beg for. 8 **The inspector**: one of these people is writing down what *you* do.
+
+## A second time, because
+the train, the people and the cases are drawn fresh from the station; regulars change with your decisions; the notebook has gaps; a perfect shift is rare; and the endless **Any train** takes whatever is at the platform now.
+
+## Attack: I am bored
+- *"This is a passport desk on wheels."* So the desk moves: the look, the choice whom to ask, the toilet door, the stop that lets them escape. A desk has a queue, a train has a clock.
+- *"Ten good tickets in a row, I am asleep."* A good ticket takes two seconds, holes ring in a rising scale, and some good ones look wrong: washed in jeans, drawn by a child for a bear, folded into a bird. Punch the bear's.
+- *"I guess, fifty-fifty."* You cannot fine a feeling: till and pad ask *for what?*, and that is the thing you put your thumb on. No thumb, no fine.
+- *"I only learn at the end what was right."* You see it at once, in one line and in the face.
+- *"Too much to read."* One line per answer, ten words. A duty card with at most four lines.
+- *"I get stuck."* You never fail a shift. You get fewer stars and a letter.
+- *"Kindness is always right."* No: a trick let go comes back with a cousin.
+
+## Scenes for Story of a Train
+`cond_check` first ticket check (O 100, key) · `cond_trouble` somebody hiding, somebody unwell (O 108) · `cond_stop` doors at a small station (O 112) · `cond_trolley` (O 104).
