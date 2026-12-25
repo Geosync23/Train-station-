@@ -62,7 +62,15 @@ Every job: `ready` (can be worked on now), `state` (short text), `done`, `lost` 
 - `announce`: `pending()` (changes people do not know), `say('platform', {run, track})`, `'delay' {run, min}`, `'last' {run}`, `'spread' {run, part}`, `'calm' {track}`, `'lost' {what}`. While taken, people go to the platform they were told, right or wrong.
 - `help`: facility id (`'info'`, a ticket office): `next()` → `{agent, name, text, options, right}`, `answer(agent, k)`.
 - `assist`: train or null: `requests()`, `call('ramp'|'arm'|'child')`, `start(r)`, `help(r, score)`. `gate`: platform index: `queue()`, `ticket`, `ask`, `pass(i, {how})`.
-- `repair`: train or `'all'`: `faults()`, `fix(id, score)`. `couple`, `prepare`, `shunt`: see the depot.
+- `repair`: train or `'all'`: `faults()`, `fix(id, score)`.
+- `prepare`: a train asleep in the depot: `steps` `[{id, name, at, done}]` (battery first, then lights heating lamps doors brakes), `do(id, score)`, `secs` until it should leave. `couple`: `gap` in metres, `set(v)` 0..2.5 m/s, `v`, `at` (place of the gap), afterwards `coupled`, `bump` (0 = gentle, up to .55 m/s).
+- `shunt`: `take('shunt', null, { rows: { 0: ['h_coach', 'n_seat'], 1: ['h_tea'] }, loco: 4, goal: { 3: ['n_seat'] } })` (all optional; rows are listed from the buffers): `set(power -1..1, brake 0..1)`, `points(siding)` (only when everything is out on the lead: `canThrow()`), `uncouple(n)` leaves the n cars nearest the buffers, coupling happens by touching. Reads `rows() coupled() cars() loco() siding gap() room(k) east() hit bumps moves stopped solved()`.
+
+### The depot: `sim.depot` and `src/sim/yard.js`
+Five sidings (z 80 to 100, buffers at x 226) fan into a lead (from x 372, z 90) that joins the S line's outward track at (562, 50); all curves have a radius of 110 m or more. `YARD`, `sidings[k] {edge, len, clear}`, `leadEdge` give the rails. The first S train of each day sleeps on siding 3 (index 2), in two halves, cold and dark (`t.cold`, `t.dark`, `t.split {at, gap}`, `t.state == 'depot'`, `t.go` = when it should leave). Its crew wakes it in the last 210 s; then it runs out, stops, changes ends and runs in to its platform.
+- `sim.depot.next()` → `{ turn, train, leaves, minute, secs }` for the first train of the day. It exists from 11 minutes of play before it leaves: to begin a story with it, jump to `minute - 80` or so.
+- `sim.depot.spare({ secs, load })` → a sleeping train for an extra S service, at any time of day (null if the depot is full).
+- `sim.depot.extra`: the standing carriages and the shunting engine as train-like objects of one car each, for drawing.
 
 ### Tickets, people, memory
 - `sim.ticket(i)` → `{ date: {label, name}, train ('any' or a number), bound, from, to, class, seat: {car, seat}|null, name|null, age: 'child'|'adult'|'senior', discount, railcard: {kind, name, until, valid}|null, type, medium: 'paper'|'phone'|'card', until, price, boughtWhere, boughtWhen, serial, conditions: [], looks }`, `{ none: true }`, or null (not a passenger).
