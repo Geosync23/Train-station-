@@ -1,7 +1,7 @@
 // THE ENGINE: the living station without any interface. Each prototype in src/games/<name>/ builds on this. See GAMES.md.
 import * as THREE from 'three';
 import { Stage } from './render.js'; import { Station } from './station.js'; import { World } from './world.js'; import { U } from './kit.js'; import { Rig } from './rig.js';
-import { createSim } from './sim/index.js'; import { TrainFleet } from './trains.js'; import { Crowd } from './people.js'; import { Sound } from './sound.js';
+import { createSim } from './sim/index.js'; import { TrainFleet } from './trains.js'; import * as ride from './ride/index.js'; import { Crowd } from './people.js'; import { Sound } from './sound.js';
 import { facilities, benches, bins, tables, planters, gates, FLOOR } from './layout.js'; import { plans, CAR_FLOOR } from './carplans.js';
 let skyT = -1; const DEG = Math.PI / 180, cl = (v, a, b) => Math.max(a, Math.min(b, v)), Q = new URLSearchParams(location.search);
 export const TEST = Q.has('test'), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -53,6 +53,6 @@ function soil() { const on = tf && tf.mode == 'side' && rig.pitch < .3 && rig.di
   function start_() { let l = performance.now(); S.r.setAnimationLoop(n => { const dt = Math.max(0, Math.min(.1, (n - l) / 1000)); l = n; adapt(dt); if (E.hidden) { E.time += dt; E.before?.(dt); advance(dt); E.after?.(dt); } else frame(dt); }); }
   function jump(w, d, m) { leaveTrain(); E.sel = null; sim.jump(w, d, m); skyT = -1; st.lastMin = -9; st.boardT = 0; }
   const view = (o, instant) => { leaveTrain(); rig.fly(o, o.k); if (instant) { Object.assign(rig, { yaw: rig.g.yaw, pitch: rig.g.pitch, dist: rig.g.dist }); rig.t.copy(rig.g.t); } };
-  E.jumpTo = jump; Object.assign(E, { selPos, THREE, S, st, wd, rig, sim, fleet, crowd, snd, U, frame, start: start_, jump, view, enterTrain, leaveTrain, setCar, trainById, carById, carPose, agentPos, objPos, pick, ground, project, setStyle: i => { U.uStyle.value = i; } }); Object.defineProperty(E, 'focus', { get: () => tf });
+  E.jumpTo = jump; Object.assign(E, { ride, selPos, THREE, S, st, wd, rig, sim, fleet, crowd, snd, U, frame, start: start_, jump, view, enterTrain, leaveTrain, setCar, trainById, carById, carPose, agentPos, objPos, pick, ground, project, setStyle: i => { U.uStyle.value = i; } }); Object.defineProperty(E, 'focus', { get: () => tf });
   window.G = E; return E;
 }

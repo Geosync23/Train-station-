@@ -1,6 +1,7 @@
 // GEOMETRY + MATERIAL KIT. Everything solid in the world shares ONE uber-material driven by vertex attributes, so a whole building is one draw call.
 import * as THREE from 'three';
-export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uStyle: { value: 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uGlow: { value: new THREE.Color(1, .66, .34) }, uSleepOn: { value: 0 }, uSleep: { value: new Float32Array(10) } }; // uNight 0 day..1 night; uStyle 0 real,1 clay,2 poster,3 blueprint; uSnow 0..1 snow on outdoor tops
+export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uStyle: { value: 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uGlow: { value: new THREE.Color(1, .66, .34) }, uSleepOn: { value: 0 }, uSleep: { value: new Float32Array(10) }, uHead: { value: new THREE.Vector4(0, 0, 0, 0) }, uHeadD: { value: new THREE.Vector3(1, 0, 0) } }; // uHead: headlight of the train you ride (place, strength), uHeadD: its direction
+// // uNight 0 day..1 night; uStyle 0 real,1 clay,2 poster,3 blueprint; uSnow 0..1 snow on outdoor tops
 export const PAT = { none: 0, tile: 1, brick: 2, wood: 3, brushed: 4, concrete: 5, terrazzo: 6, roof: 7, grass: 8, asphalt: 9, fabric: 10, windows: 11, herring: 12, leaves: 13, sleepers: 14, water: 15 };
 // material descriptor: m(colorHex, {r:roughness, m:metalness, e:emissive strength (night-weighted), p:PAT, g:glass?, a:glass alpha, t:tag float})
 export const m = (c, o = {}) => ({ c, r: .7, m: 0, e: 0, p: 0, g: 0, a: .25, t: 0, ...o });
@@ -35,7 +36,7 @@ attribute vec4 pbr;attribute float aTag;varying vec4 vPbr;varying vec3 vWP;varyi
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvPbr=pbr;vTag=aTag;vON=normal;vOP=position;${opts.vert || ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\nvec4 kwp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nkwp=instanceMatrix*kwp;\n#endif\nvWP=(modelMatrix*kwp).xyz;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vPbr;varying vec3 vWP;varying vec3 vOP;varying vec3 vON;varying float vTag;uniform float uTime,uNight,uStyle,uSnow,uWet;uniform vec3 uGlow;uniform float uSleepOn;uniform float uSleep[10];float kR;vec3 kE;${GLSL_PAT}
+varying vec4 vPbr;varying vec3 vWP;varying vec3 vOP;varying vec3 vON;varying float vTag;uniform float uTime,uNight,uStyle,uSnow,uWet;uniform vec3 uGlow;uniform float uSleepOn;uniform vec4 uHead;uniform vec3 uHeadD;uniform float uSleep[10];float kR;vec3 kE;${GLSL_PAT}
 // games only: parts of the station that are asleep (1) or awake (0). 0..4 hall strips north to south, 5..9 platforms. Waking sweeps along x.
 float asleep(vec3 p){if(p.y>34.||abs(p.z)>51.||p.x<-61.9||p.x>181.)return 0.;float s,u;if(p.x<-5.05){float a=p.x>-28.?22.5:17.,b=p.x>-35.?-30.5:-34.3;int k=p.z>a?4:p.z>7.?3:p.z>-7.?2:p.z>b?1:0;s=uSleep[k];u=(-5.-p.x)/57.;}else{int k=int(clamp(floor((p.z+45.)/18.),0.,4.));s=uSleep[5+k];u=(p.x+5.)/187.;}return s>.995?1.:s<.005?0.:smoothstep(0.,.12,u*.88+.12-(1.-s)*1.12);}
 ${opts.fdecl || ''}`)
@@ -55,6 +56,7 @@ ${opts.frag || ''}`)
  vec2 lp=vec2(vWP.x/11.,vWP.z/9.);float pool=.5+.5*cos(lp.x*6.2832)*cos(lp.y*6.2832);
  totalEmissiveRadiance+=diffuseColor.rgb*uGlow*hall*uNight*pool*(.34+.2*clamp(vON.y,0.,1.));
  float pz=(1.-smoothstep(-64.,-58.,vWP.x))*smoothstep(-128.,-100.,vWP.x)*(1.-smoothstep(56.,74.,abs(vWP.z)))*(1.-smoothstep(5.,15.,vWP.y));vec2 q2=vec2((vWP.x+99.)/17.,vWP.z/20.);float pl=pow(.5+.5*cos(q2.x*6.2832),2.)*pow(.5+.5*cos(q2.y*6.2832),2.);totalEmissiveRadiance+=diffuseColor.rgb*uGlow*pz*uNight*(.08+.55*pl);}
+if(uHead.w>0.){vec3 hd=vWP-uHead.xyz;float hl=length(hd),ca=dot(hd,uHeadD)/hl;vec3 hn=cross(dFdx(vWP),dFdy(vWP));hn/=max(length(hn),1e-9);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.78)*uHead.w*(smoothstep(.86,.985,ca)*.35+smoothstep(.975,.999,ca))*smoothstep(2.,6.,hl)*exp(-hl*.0075)*(.25+.75*abs(dot(hn,hd/hl)))*(1.+3.*smoothstep(.02,.3,-dot(hd/hl,vec3(0.,1.,0.))));}
 ${opts.emis || ''}`);
   };
   mat.customProgramCacheKey = () => 'kit' + (opts.key || '') + (opts.local ? 'L' : '') + (opts.outdoor ? 'O' : '');
