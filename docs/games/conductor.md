@@ -4,7 +4,7 @@
 **In one sentence:** you stand in the aisle of a real moving train, a real person hands you a ticket, and you have the time between two stops to find out who is lying, who is unlucky and who simply cannot read a calendar.
 
 ## Signature: put your thumb on it
-There is no "ask" menu. The ticket is an object in your hand, the person is a face behind it. **You touch the thing that bothers you**: the date, the hole somebody already punched, the photograph, the suitcase, the neighbour, the face itself. They answer for exactly that thing. The answer is short, and it either fits the rest or it does not. Then you decide with a tool, not with a button: the **punch** (fine), the **till** (sell or make up the difference), the **pad** (a fine), the **open hand** (let it go), the **pointing finger** (another carriage, another train).
+There is no "ask" menu. The ticket is an object in your hand, the person is a face behind it. **You touch the thing that bothers you**: the date, the hole somebody already punched, the photograph, the suitcase, the neighbour, the face itself. They answer for exactly that thing. The answer is short, and it either fits the rest or it does not. Then you decide with a tool, not with a button: the **punch** (fine), the **till** (sell or make up the difference), the **pad** (a fine), the **open hand** (let it go, or move them to where the ticket belongs; the label says which).
 Touching something that is in order costs a little goodwill and four seconds. So looking is free, asking has a price.
 
 ## Hands
@@ -29,17 +29,20 @@ The same wrong ticket has three stories. *Yesterday's date*: bought at 23:58 (mi
 | let a mistake go | 0 | remembers it, warmly | smiles |
 | let a trick go | − | remembers it, and tells friends | the next one tries too |
 
-Three stars need all three: **eyes** (found what was wrong), **heart** (judged why), **hands** (pace and clean holes). Money is what the railway remembers, names are what the passengers remember. Eight **regulars** come back shift after shift, and what you did last time is why they behave as they do now.
+Three stars need all three: **eyes** (found what was wrong), **heart** (judged why), **hands** (pace and clean holes). Money is what the railway remembers, names are what the passengers remember. The forty people you met last are saved with your notebook; whoever travels again greets you according to what you did.
 
 ## How it grows
 1 **First shift**: day, distance, no ticket. 2 **The express**: class, seats, phones. 3 **Student days**: railcards, conditions. 4 **Faces**: borrowed cards, people who move when you come. 5 **Fourteen and two**: a school class, one ticket, children who will not stay counted. 6 **Copies**: foil, frozen screens, retired hearts. 7 **The one before was cancelled**: packed, strange but valid tickets, somebody unwell, a connection to beg for. 8 **The inspector**: one of these people is writing down what *you* do.
 
 ## A second time, because
-the train, the people and the cases are drawn fresh from the station; regulars change with your decisions; the notebook has gaps; a perfect shift is rare; and the endless **Any train** takes whatever is at the platform now.
+the train, the people and the cases are drawn fresh from the station; people you met before say so; a perfect shift is rare; and the endless **Any train** takes whatever is at the platform now.
+
+## Between the tickets
+Four people in, somebody is asleep and the next stop is theirs: a cough of the right size. From shift three somebody feels unwell. From shift four somebody will miss a connection and you phone ahead, or not. The toilet says occupied; knock three times.
 
 ## Attack: I am bored
 - *"This is a passport desk on wheels."* So the desk moves: the look, the choice whom to ask, the toilet door, the stop that lets them escape. A desk has a queue, a train has a clock.
-- *"Ten good tickets in a row, I am asleep."* A good ticket takes two seconds, holes ring in a rising scale, and some good ones look wrong: washed in jeans, drawn by a child for a bear, folded into a bird. Punch the bear's.
+- *"Ten good tickets in a row, I am asleep."* A good ticket takes two seconds, holes ring in a rising scale, and some good ones look wrong: washed in jeans, drawn by a child for a bear. Punch the bear's.
 - *"I guess, fifty-fifty."* You cannot fine a feeling: till and pad ask *for what?*, and that is the thing you put your thumb on. No thumb, no fine.
 - *"I only learn at the end what was right."* You see it at once, in one line and in the face.
 - *"Too much to read."* One line per answer, ten words. A duty card with at most four lines.
