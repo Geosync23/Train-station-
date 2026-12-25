@@ -20,7 +20,7 @@ What makes each of them impossible outside a living station: every clue on the p
 - *Raise your hand!* they do. So does somebody hailing a friend. Works only if you are looking the right way.
 - *Let it ring.* Within fifteen metres you see and feel the ring. Dear, but honest.
 
-Then you walk up to somebody and say it: "Excuse me, are you…?" A wrong stranger costs dignity, and some of them help.
+Then you walk up to somebody and say it: "Excuse me, are you…?" A wrong stranger costs dignity, some of them help, and from the second one on they also tell you something about their nephew. That is five seconds.
 
 **Noticed / worked out / cost.** Noticed: hats, bags, who looks about. Worked out: two answers cross at one place. Cost: battery against walking; time spent asking is time not spent together. They are chosen so that about two to three minutes of play are left.
 
@@ -54,6 +54,8 @@ Emre with Bo makes one normal child. Luise calms whoever she holds. Two hungry i
 **The heart.** Kuno is the one who leaves without a sound. His mother works here: she is the dispatcher on another platform, and he can see her from the hall. If you count, you miss him early and find out why he is so quiet. If you do not count, she brings him to you, and the train waits, and she looks at you, and it is worse than any score.
 
 **How it grows.** 1. *Out*: morning, half full. 2. *Back again*: the same children, evening rush, sunburnt, tired, each carrying something. At the end eight parents: who belongs to whom? What you did in the morning is remembered.
+
+**No waiting.** Whoever is early at the train plays I spy: it is somebody who really stands on the platform. Then the rest of the wait passes in the dark. Every child stands on a yellow ring: counting is the game, not finding eight pairs of shoes.
 
 **First two minutes.** 0:00 eight children, no order whatsoever. 0:20 four pairs. 0:30 first steps, the line forms, and it is charming. 0:50 the smell of pretzels. 1:20 the first gap. 1:40 "All there?"
 
