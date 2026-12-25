@@ -48,7 +48,8 @@ Everything here works on the one running simulation. Nothing happens until it is
 
 ### Finding a train and giving a scene time
 - `sim.follow(query)` → train or null. `{ type, line, state, dir, at: 'platform'|'line'|'away'|'coming', arr: [min, max] s until arrival, dep: [min, max], pax: [..], full: [0..1], delay: [..] clock minutes, not: [trains], free: false (also trains somebody has taken), turn: true (also a turn whose train does not exist yet: returns the turn) }`. Each of type, line, state, dir may be a list. Short forms: `state: 'coming'` (inbound, not in yet), `state: 'depot'`, `full: true`, `late: true`, `turnaround: true` (prefer, do not insist).
-- `sim.stage(t, { dwell, why, story })` → `{ until, late, why, scene(s, secs), extend(secs), release() }` or null. The stop lasts longer for a reason people are told. With `story: true` nothing is added until `scene(s)`, which takes `secs`, `s.stay` or `s.cap`.
+- `sim.stage(t, { dwell, why, story })` → `{ until, late, why, scene(s, secs), extend(secs), release() }` or null. The stop lasts longer for a reason people are told. With `story: true` nothing is added until `scene(s)`, which takes `secs`, `s.stay` or `s.cap`. Also for a train that is still outside.
+- Rails: rain and snow lower the grip a little for every train (`W.grip`); set `W.slip` (0.5..0.99) to decide it yourself, 0 or 1 gives it back to the weather.
 
 ### Jobs: `sim.jobs.take(kind, train | turn | place, opts)` → job or null (`sim.jobs.why` says why)
 Every job: `ready` (can be worked on now), `state` (short text), `done`, `lost` (the train went away), `train`, `finish(result)`, `release()`. Give a turn to wait for its train. One job of a kind per train; different kinds may be held together. The usual member of staff stands aside and carries on from the present state after `release()`.
@@ -70,6 +71,8 @@ Every job: `ready` (can be worked on now), `state` (short text), `done`, `lost` 
 - `sim.people.decide(i, what, {train, by})` with `ok warn sell excess fine report move` → `{ ok, right, wrongTicket, reason, intent, harsh, lenient, paid, text }`. Money, mood, neighbours and memory follow.
 - `sim.people.make(i, { what, why })` turns a real passenger into a case (`none day train beyond class seat card_missing card_expired borrowed forged screenshot overage ok`; `mistake trick luck`) → false if it does not fit.
 - `sim.people.remember(i, who, what, feel)`; `person.memory` = `[{day, t, who, what, feel}]`. A person is known by `person.seed`. Commuters and students who remember something come back later (`person.regular`), also after `sim.jump`; `save()` and `load(list)` for a game's own store.
+
+- `sim.people.schoolClass(t, { kids: 14, adults: 2 })` → `{ teacher, adults, kids, car }` or null: a class takes neighbouring seats in a train that is boarding, to the end of its line. The teacher's ticket has `type: 'group ticket', group: { kids, adults }`; everybody else's reads `{ covered: { agent, name } }`.
 
 ### Life on board: `sim.life`
 `happen(t, 'unwell'|'explore'|'sleeper'|'quarrel')` → event `{agent, name, text, options?, ...}` or null, `now(t)`, `settle(event, how)`; `knock(t, car)` empties an occupied toilet; `leftBehind(t)`, `faults(t)`, `breakDown(t, kind)`, `mend(t, fault, score)`, `berths(t)`, `wears(i)`.
