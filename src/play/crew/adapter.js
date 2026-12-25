@@ -29,3 +29,5 @@ export function makeCase(K, t, i, id, F, known) {
   if (k.what != 'ok') sim.people.make(i, { what: k.what, why: k.why }); return k; }
 // what the simulation is told about your decision
 export const VERDICT = (k, tool) => tool == 'punch' || tool == 'scan' ? 'ok' : tool == 'hand' ? k.what == 'ok' ? 'ok' : k.what == 'class' ? 'move' : 'warn' : tool == 'till' ? k.what == 'none' ? 'sell' : 'excess' : 'fine';
+// a real train at a platform, about to leave, with enough people on it. Time runs on until there is one; after a while we try a busier hour
+export function* findTrain(K, type, { text = 'Clocking in', dep = 34 } = {}) { const sim = K.sim, T = sim.time, rush = () => K.E.jumpTo(T.week, T.day, 1035), q = (pax, d, ty = type) => sim.follow({ type: ty, at: 'platform', dep: [4, d], pax: [pax, 9999] }); let t = null, n = 0; yield* K.fade(() => { if (T.minute < 400 || T.minute > 1290) rush(); }, text); try { while (!(t = q(60, dep) || n > 25 && q(35, dep + 20) || n > 70 && q(20, 90, undefined)) && n++ < 110) { K.speed(16); yield .4; if (n == 45) rush(); } } finally { K.speed(1); } return t || null; }
