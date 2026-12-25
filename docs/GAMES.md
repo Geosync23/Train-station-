@@ -48,6 +48,7 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 ## The kit `K`
 - `K.E` engine, `K.sim`, `K.W` (inner world of the simulation), `K.t` play time, `K.port` (upright?), `K.rng`.
 - `K.figure(look?)` puts a walking figure into the world and returns it (`K.noFigure()` removes it; the kit removes it when the game ends). `K.me` is that figure: `put(x,z,ry)`, `board(train,car,x,z)`, `go(x,z)` (generator), `x z ry train car`, `frozen`, `look`. `K.me.on` false means there is no figure in this game. View from above is offered wherever walking is used.
+- `K.on({ all: true, down, move, up })`: the game follows every finger itself (id is the last argument), no pinch or drag from the kit.
 - `K.goal(title, line, target)`; target is a world point, an agent index or an object id, shown as a pin and an arrow at the edge of the screen.
 - `K.spot({ at|agent|obj, r, label, go })` something nearby the big button can do. `K.say(who, text, secs)`, `K.phone(who, text, replies)` (generator, returns the chosen index), `K.ask({ who, text, opts: [{ t, s, r }] })` (generator), `K.toast(text)`, `K.teach(key, title, text)` (generator, once per player: explains a rule at the first mistake).
 - `K.cam(o)`: fixed or moving shot `{ at:[x,y,z], yaw, pitch, dist, fov, snap }` or a function returning one. `K.eye({ pos:[x,y,z], look:[x,y,z], fov })`: a first-person or close-up camera. `K.seat(train, car, seat)`: from a passenger seat.
@@ -71,3 +72,4 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 | Game | Group | Files | State |
 |---|---|---|---|
 | Story of a Train | story | `src/play/story.js` | the director is ready, waiting for scenes |
+| Nobody noticed (driver) | drive | `src/play/drive/` | six shifts and an open cab; scenes `drive_in`, `drive_out`; design in docs/games/driver.md |
