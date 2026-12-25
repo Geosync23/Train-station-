@@ -44,6 +44,7 @@ export class PlayUI {
   widget(title, text, html) { const e = $('div', 'pw en', `${title ? `<h3>${title}</h3>` : ''}${text ? `<p>${text}</p>` : ''}${html || ''}`); this.$bot.append(e); this.root.classList.add('busy'); return e; }
   shut(e) { e?.remove(); if (!this.$bot.querySelector('.pw')) this.root.classList.remove('busy'); }
   flash(t) { const e = this.$flash; e.textContent = t; e.getAnimations().forEach(a => a.cancel()); e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none', offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: 'translateY(-10px)' }], 900 + String(t).length * 45); }
+  quiet() { this.$toast.style.opacity = 0; clearTimeout(this.tt); this.$flash.getAnimations().forEach(a => a.cancel()); }
   toast(t, ms = 3400) { const e = this.$toast; e.textContent = t; e.style.opacity = 1; clearTimeout(this.tt); this.tt = setTimeout(() => e.style.opacity = 0, ms); }
   card(role, name, line) { const e = this.$card; e.innerHTML = role ? `<small>${esc(role)}</small><b>${esc(name)}</b>${esc(line || '')}` : ''; e.style.display = role ? 'block' : 'none'; if (role) e.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], 220); }
   fade(on, t = '') { this.$fade.innerHTML = t; this.$fade.classList.toggle('on', on); }

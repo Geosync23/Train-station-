@@ -35,10 +35,10 @@ game({ id: 'story', group: 'story', name: 'Story of a Train', line: 'One real tr
     const turn = t.turn, ctx = { train: t, turn, story: true, kind: kind.id, trail: {}, bad: kind.id == 'bad' }, sc = K.sim.stage?.(t, { why: kind.id == 'bad' ? 'defect' : 'crew', story: true }) || null, plan = cast(K, kind.id, kind.n), left = []; let last = null;
     H.plan = plan.map(s => s.id); const live = () => { const n = turn?.train || t; return n && K.sim.trains.includes(n) ? n : null; };
     try {
-      K.cam(() => { const q = live(); if (!q) return null; const h = q.cars[q.cars.length >> 1]; return { at: [h.x, 2, h.z], yaw: 200 + K.t * 3, pitch: 17, dist: 62, k: 2 }; }); yield* H.card(`${kind.name}`, `${NUM(t)} ${turn?.out?.dest ? 'to ' + turn.out.dest : ''}`.trim(), `${Math.round(t.pax || 0)} people on board. They all think it is their train.`, 3.4);
+      K.cam(() => { const q = live(); if (!q) return null; const h = q.cars[q.cars.length >> 1]; return { at: [h.x, 2, h.z], yaw: 200 + K.t * 3, pitch: 38, dist: 74, k: 2 }; }); yield* H.card(`${kind.name}`, `${NUM(t)} ${turn?.out?.dest ? 'to ' + turn.out.dest : ''}`.trim(), `${Math.round(t.pax || 0)} people on board. They all think it is their train.`, 3.4);
       for (const s of plan) {
         const q = live(); if (!q) { left.push(s); continue; } ctx.train = q; sc?.scene?.(s); const gone = () => { const g = live(); if (!g) return true; ctx.train = g; return s.gone?.(ctx, K); }; const ok = () => !s.ready || s.ready(ctx, K);
-        if (gone()) { left.push(s); continue; } if (!ok()) { const h = () => ctx.train.cars[0]; K.cam(() => h() && ({ at: [h().x, 2, h().z], yaw: 160 + K.t * 4, pitch: 14, dist: 40, k: 2 })); yield* H.idle(() => ok() || gone(), last ? `${last.role}: done. ${s.role} next.` : '', s.cap); if (gone() || !ok()) { left.push(s); continue; } }
+        if (gone()) { left.push(s); continue; } if (!ok()) { const h = () => ctx.train.cars[0]; K.cam(() => h() && ({ at: [h().x, 2, h().z], yaw: 160 + K.t * 4, pitch: 36, dist: 48, k: 2 })); yield* H.idle(() => ok() || gone(), last ? `${last.role}: done. ${s.role} next.` : '', s.cap); if (gone() || !ok()) { left.push(s); continue; } }
         yield* H.card(s.role, s.name, s.line); const r = yield* H.play(s, ctx); ctx.trail[s.id] = r; last = s;
       }
       const R = H.results.filter(r => !r.missing), sum = R.reduce((a, r) => a + r.score, 0) / Math.max(1, R.length), best = [...R].sort((a, b) => b.score - a.score)[0], worst = [...R].sort((a, b) => a.score - b.score)[0]; H.left = left.map(s => s.id);
