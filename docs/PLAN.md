@@ -30,7 +30,7 @@ Status: [ ] open · [~] in work · [x] done and looked at
 - [~] Passenger stories (helper `stories`)
 - [~] Something nobody asked for (helper `stories`)
 ### Round 3: hard looks
-- [~] Two independent reviewers who try to break it and say which parts are chores (first one, `critic`, running: docs/REVIEW.md)
+- [~] Two independent reviewers who try to break it and say which parts are chores (each in a cloud session on its own machine: `critic` plays as a stranger, branch `review`, docs/REVIEW.md; `breaker` breaks and measures, branch `breaker`, docs/BREAK.md)
 - [ ] Weakest games sent back and improved
 - [ ] Final test from a clean copy; station page updated
 
