@@ -32,7 +32,7 @@ function ring(P, sg, pts, zo, zi) { const n = pts.length; for (let i = 0; i < n;
 function pane(P, sg, pts, z) { const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length, c = P.v(cx, cy, sg * z(cy), 0, 0, sg), id = pts.map(p => P.v(p[0], p[1], sg * z(p[1]), 0, 0, sg)); for (let i = 0; i < id.length; i++) P.tri(c, id[i], id[(i + 1) % id.length]); }
 /* o: outer, inner profiles; x0,x1 straight part; win:{j,y0,y1,r} strip index and aperture; iwin inner strip; windows [[xa,xb,{y0,y1,r,st}]] or {p,n};
    doors [x], doorW, leaves, sill, dtop, idtop, doorWin [y0,y1,r], doorMat; roofFrom, iroofFrom; paint, roof, lining, ceil, gasket, trim, trimW, glassStyle, cloth; cut, lo */
-export function shell(b, o) {
+export function shell(b, o) { b.windows = Array.isArray(o.windows) ? { p: o.windows, n: o.windows } : o.windows; // kept for the passenger's view
   const { outer, inner, x0, x1, cut, lo } = o, K = lo ? 1 : o.k || 4, dW = o.doorW || .95, tg = (mt, t) => ({ ...mt, t: cut ? t : 0 }), N = () => new Patch();
   const wall = N(), roof = N(), iw = N(), ic = N(), rev = N(), trim = N(), jamb = N(), ves = N(), zo = y => zAt(outer, y);
   const pane20 = m(o.cloth || '#35507a', { p: PT.window, e: (o.glassStyle || 1) / 8, r: .05 }), clear = m('#bcd2d8', { g: 1, a: .2, r: .05 }), glass = N();

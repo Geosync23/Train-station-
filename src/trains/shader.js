@@ -108,12 +108,12 @@ if(uStyle>.5&&uStyle<1.5&&id>20&&id<30){float lm=dot(diffuseColor.rgb,vec3(.3,.6
 const EMIS = `totalEmissiveRadiance+=diffuseColor.rgb*.035;if(int(vPbr.w+.5)>=20&&int(vPbr.w+.5)!=30)totalEmissiveRadiance-=diffuseColor.rgb*vPbr.z*mix(.35,1.,uNight);`;
 export const TU = { uAtlas: { value: null }, uDest: { value: null } };
 export function exteriorMaterial() { return patch(new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.15 }), { local: true, key: 'trainExt', vdecl: VDECL, vert: VERT, fdecl: FDECL + 'uniform float uLamp;', frag: FRAG, emis: EMIS + 'if(uLamp<.99)totalEmissiveRadiance*=mix(vec3(.03,.04,.07),vec3(1.),uLamp);', uniforms: { ...TU, uLamp: CU.uLamp } }); }
-// ---- cutaway. uCut: x mode (1 iso, 2 side), y opening 0..1, z near side ±1 (world→car handled per instance through iB.w sign), w unused
+// ---- cutaway. uCut: x mode (1 iso, 2 side), y opening 0..1, z near side ±1 (world→car handled per instance through iB.w sign), w 1 = somebody sits in the cab: parts tagged 64 step aside for the detailed desk
 export const CU = { uCut: { value: new THREE.Vector4(1, 0, 1, 0) }, uCoral: { value: new THREE.Color('#ff5a47') }, uLamp: { value: 1 } };
 const CUTV = VERT + `vCutSide=iB.w;vRoof=0.;if(aTag>59.5&&aTag<60.5&&uCut.x<1.5){float k=smoothstep(0.,1.,uCut.y);transformed.y+=k*2.6;vRoof=k;}`;
 const CUTD = `flat varying float vCutSide;varying float vRoof;uniform vec4 uCut;`;
 export const CLIP = `
-bool clipped(vec3 P,float tag,float side,float roofK,vec2 fc){ if(tag<59.5&&!(tag>.5&&tag<4.5))return false;float k=uCut.y,zs=P.z*side;
+bool clipped(vec3 P,float tag,float side,float roofK,vec2 fc){ if(tag>63.5&&tag<64.5)return uCut.w>.5; if(tag<59.5&&!(tag>.5&&tag<4.5))return false;float k=uCut.y,zs=P.z*side;
  if(uCut.x<1.5){ if(tag>59.5&&tag<60.5){float n=fract(52.9829189*fract(dot(floor(fc),vec2(.06711056,.00583715))));return n<smoothstep(.15,.95,roofK);}
   float e=smoothstep(.1,1.,k);float yn=1.87;float yt=mix(yn,3.3,smoothstep(-1.15,1.2,-zs));if(zs>1.30)yt=yn;float y=mix(4.3,yt,e);return P.y>y;}
  float e=smoothstep(0.,1.,k);float zc=tag>61.5&&tag<62.5?.30:1.335;return zs>zc&&P.y>mix(4.3,1.0,e)&&P.y>.80;}`;
