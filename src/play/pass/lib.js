@@ -39,7 +39,7 @@ export function clearView(K, ids) { const E = K.E, was = E.crowd.skip; E.crowd.s
 // ---- arms: hold a hand up, reach out. [shoulder left, right, elbow left, right], null leaves the arm alone
 export const arms = (K, i, a) => { const C = K.E.crowd; C.arms ||= new Map(); a ? C.arms.set(i, a) : C.arms.delete(i); };
 // ---- our own small things on the screen
-let css = false; export function dom(K, cls, html) { if (!css) { css = true; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s); } const e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; K.ui.root.append(e); return e; }
+let css = false; export function dom(K, cls, html) { if (!css) { css = true; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s); } const e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; /^kid/.test(cls) ? K.ui.root.prepend(e) : K.ui.root.append(e); /* labels lie under cards and buttons */ return e; }
 const CSS = `
 #play .phbtn{position:absolute;right:calc(10px + var(--r));top:calc(164px + var(--st));width:58px;height:92px;background:#16242f;border:4px solid var(--paper);border-radius:13px;box-shadow:0 5px 18px #0006;pointer-events:auto;display:grid;place-items:center;color:#fff6e4;font-weight:800;font-size:15px;line-height:1.05;text-align:center}
 #play .phbtn svg{width:26px;height:26px;fill:none;stroke:#fff6e4;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#play .phbtn.low{background:#8e2413}#play .phbtn.dead{background:#3a3f45;opacity:.75}#play .phbtn.buzz{animation:phb .5s 3}@keyframes phb{25%{transform:translateX(-4px) rotate(-4deg)}75%{transform:translateX(4px) rotate(4deg)}}
