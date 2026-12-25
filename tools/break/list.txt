@@ -1,6 +1,10 @@
-story:arrival story:turnaround story:quick story:first story:bad conductor:s1 conductor:s2 conductor:s3 conductor:s4 conductor:s5 conductor:s6 conductor:s7 conductor:s8 conductor:any trolley:t1 trolley:t2 trolley:t3 night
-pass_clock:chess pass_clock:accordion pass_clock:shy pass_class:out pass_class:home pass_cake:sunday pass_cake:rush pass_cake:change extra_tune:piano extra_tune:old extra_tune:noon extra_tune:hit
-driver:local driver:late driver:leaves driver:bullet driver:night driver:steam driver:open dispatcher:d1 dispatcher:d2 dispatcher:d3 dispatcher:d4 dispatcher:d5 helpdesk:a1 helpdesk:a2 helpdesk:a3 helpdesk:a4
-announcer:m1 announcer:m2 announcer:m3 announcer:m4 manager:camp manager:free signal:sunday signal:saturday signal:monday signal:points signal:snow signal:festival signal:open shunter:tea shunter:night shunter:guests shunter:dark
-technician:hiss technician:knock technician:toast technician:certain technician:three nightshift _kit
-cond_check cond_trouble cond_trolley cond_night pass_meet pass_case pass_run drive_in drive_out plat_dispatch desk_ask desk_announce plat_meet mgr_day sig_in sig_out tech wake halves
+_kit story:arrival story:turnaround story:quick story:first story:bad conductor:s1 conductor:s2 conductor:s3 conductor:s4
+conductor:s5 conductor:s6 conductor:s7 conductor:s8 conductor:any trolley:t1 trolley:t2 trolley:t3 night:n1 night:n2
+night:n3 pass_clock:chess pass_clock:accordion pass_clock:shy pass_class:out pass_class:home pass_cake:sunday pass_cake:rush pass_cake:change extra_tune:piano
+extra_tune:old extra_tune:noon extra_tune:hit driver:local driver:late driver:leaves driver:bullet driver:night driver:steam driver:open
+dispatcher:d1 dispatcher:d2 dispatcher:d3 dispatcher:d4 dispatcher:d5 helpdesk:a1 helpdesk:a2 helpdesk:a3 helpdesk:a4 announcer:m1
+announcer:m2 announcer:m3 announcer:m4 manager:camp manager:free signal:sunday signal:saturday signal:monday signal:points signal:snow
+signal:festival signal:open shunter:tea shunter:night shunter:guests shunter:dark technician:knock technician:hiss technician:toast technician:certain
+technician:three nightshift:first nightshift:frost nightshift:thin cond_check cond_trouble cond_trolley cond_night pass_meet pass_case
+pass_run drive_in drive_out plat_dispatch desk_ask desk_announce plat_meet mgr_day sig_in sig_out
+tech wake halves arr_gates arr_left arr_crowd

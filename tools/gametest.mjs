@@ -31,7 +31,7 @@ for (let n = 0; n < secs * 10; n++) {
 }
 for(const j of live)j.release();for(const s of stage)s.release();for(const e of W.trains)if(e.kept)sim.onward.release(e);
 const before=new Set(sim.trains.map(t=>t.id));for(let n=0;n<15000;n++)sim.step(.1);
-for(const t of sim.trains)if(before.has(t.id))err('left over',`${t.number} ${t.state} ${t.dir} s${t.s.toFixed(0)} kept ${JSON.stringify(t.kept)} dep ${(t.turn.dep-W.now)|0}`);
+for(const t of sim.trains)if(before.has(t.id)&&!t.stabled/*asleep in its siding, where it belongs*/)err('left over',`${t.number} ${t.state} ${t.dir} s${t.s.toFixed(0)} kept ${JSON.stringify(t.kept)} dep ${(t.turn.dep-W.now)|0}`);
 if(sim.jobs.rescued)err('sent off by the safety net',sim.jobs.rescued); if(sim.jobs.list().length)err('jobs left',sim.jobs.list().map(j=>j.kind));let told=0;for(let i=0;i<A.n;i++)if(A.alive[i]&&P[i].aside)err('aside',i);for(const k in W.facilities)if(W.facilities[k].mine)err('mine',k);
   const n = kinds.map(k => cnt[k] ? cnt[k][0] : 0); kinds.forEach((k, i) => { if (!n[i]) idle.set(k, (idle.get(k) || 0) + 1); else idle.set(k, -99); });
   console.log(`seed ${seed}: ${took} jobs taken in ${secs} s (${kinds.map((k, i) => k + ' ' + n[i]).join(', ')})`); console.log('  ' + Object.entries(res).map(([k, v]) => k + ' ' + v).join(', ')); }
