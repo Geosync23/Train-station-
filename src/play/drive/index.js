@@ -9,7 +9,7 @@ const L = [
   { id: 'steam', name: 'Coal', text: 'Steam answers ten seconds after you ask', type: 'heritage', stops: 1, day: 6, min: 670, o: { coal: true, slack: 1.35 }, end: 'Black hands, wet glass, happy children.' },
 ];
 const pause = (K, f) => { let n = 0; return () => f() || ++n > 1200; }; void pause;
-function* findOut(K, type) { const q = { state: 'boarding', ...(type ? { type } : {}), dep: [2, 45] }; const ok = t => t && t.dir && t.cars; let t = K.sim.follow(q); if (ok(t)) return t; K.speed(14); for (let s = 0; s < 14; s += yield) { t = K.sim.follow(q); if (ok(t)) break; t = null; } K.speed(1); return t; }
+function* findOut(K, type) { const q = { state: 'boarding', ...(type ? { type } : {}), dep: [2, 45] }; const ok = t => t && t.dir && t.cars; let t = K.sim.follow({ ...q, dep: [3, 16] }) || K.sim.follow(q); if (ok(t)) return t; K.speed(14); for (let s = 0; s < 14; s += yield) { t = K.sim.follow(q); if (ok(t)) break; t = null; } K.speed(1); return t; }
 const minutes = s => s < 5 ? 'On time' : `${Math.round(s)} s late`;
 game({ id: 'driver', group: 'drive', name: 'Nobody noticed', line: 'Four hundred tonnes, one lever and a glass of water', order: 1, go: 'Take the seat', mins: 5,
   pitch: 'Somebody left a glass of water on your desk. Pull, roll and brake a real train so gently that it is still full when you hand over. There is a timetable, too.',
