@@ -1,7 +1,7 @@
 # Depot
 ## Shunter
 A small engine, a fan of sidings, real carriages. Somebody wrote the order of tomorrow's train on a slip of paper; the carriages stand in another order.
-- **Mechanic.** One handle: push, pull, let go. The engine has weight and rolls on. Tap a number and the points turn as soon as everything is clear of them. Touch a carriage and it couples, with everything behind it; when the engine stands, a glowing ring shows every coupling: tap one and all beyond it stays. Hummel pulls four carriages, never five. Touching faster than 1.3 m/s breaks cups. Far away the yard runs at triple speed, the last metres at their own.
+- **Mechanic.** One handle: push, pull, let go. The engine has weight and rolls on. Tap a number and the points turn as soon as everything is clear of them. Touch a carriage and it couples, with everything behind it; when the engine stands, a glowing ring shows every coupling: tap one and all beyond it stays. Hummel pulls four carriages, never five. Touching faster than 1.3 m/s breaks cups. Far away the yard runs at six times the speed, the last metres at their own.
 - **Noticed.** Which carriage is which (cafe car, sleepers, power cars), how long each siding is, who stands with the wrong end out.
 - **Worked out.** The order of moves: four to a siding (five on number 3), four on the hook. A solver (`src/play/depot/yard.js`) knows a short way: 5, 10, 12 and 12 couplings.
 - **Price.** Couplings are counted, cups too. Old Benno gives the next move when the slip is tapped, for one coupling.
