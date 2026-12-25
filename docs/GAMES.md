@@ -80,7 +80,7 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 | The cake | pass | `src/play/pass/cake.js` | a case with a bad wheel, three connections |
 | Conductor | crew | `src/play/crew/conductor.js`, `shift.js`, `cases.js`, `adapter.js`, `desk.js`, `art.js`, `person.js` | eight shifts and any train; scenes `cond_check`, `cond_trouble`; design in docs/games/conductor.md |
 | Trolley | crew | `src/play/crew/trolley.js` | three levels; scene `cond_trolley` |
-| Night attendant | crew | `src/play/crew/night.js` | one night; scene `cond_night` |
+| Night attendant | crew | `src/play/crew/night.js` | three nights; scene `cond_night` |
 | (short scenes) | pass | `src/play/pass/scenes.js` | `pass_meet`, `pass_case`, `pass_run` |
 | (arrivals, bad day) | platform | `src/play/arrive/` | `arr_gates`, `arr_left`, `arr_crowd` (`bad: true`); design in docs/games/arrive.md |
 | Earworm | extra | `src/play/extra/tune.js` | you are a tune: four levels; design in docs/games/extra.md |
