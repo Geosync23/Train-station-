@@ -1,34 +1,51 @@
 # Review: playing the games as a stranger
 By `critic`, who built none of them. Played with real touches at 412x915 and 915x412 in a software-rendered browser, so frame rate, vibration and sound were not judged. "Lazy" means a strategy without thought: do nothing, always the same answer, mash. Scores are 1 to 10. Commits differ from section to section because builders are still working.
 
-## Ranking (after the second round, on 6703cb8)
-Fun, clarity and beauty. Help desk was not played again; the shunter was not judged by thumb.
-1. Conductor 9 · 8 · 9
+## Ranking (third and last round, on 5210fb4)
+Fun, clarity and beauty. Marked * = played again in the third round.
+1. Conductor* 9 · 9 · 9
 2. Help desk 8 · 8 · 9
-3. Signal box 8 · 7 · 9
-4. Earworm 8 · 7 · 8
+3. Station manager* 8 · 8 · 8
+4. Signal box 8 · 7 · 9
 5. Night attendant 8 · 7 · 9
 6. Announcer 8 · 7 · 9
-7. Station manager 8 · 7 · 8 (was 6 · 7 · 7)
-8. Driver 8 · 7 · 8
-9. Story of a Train 7 · 8 · 9
-10. The cake 7 · 8 · 8
-11. Technician 7 · 8 · 8 (was 6 · 5 · 7)
-12. Trolley 7 · 8 · 8 (was 6 · 6 · 8)
-13. Dispatcher 7 · 7 · 9
-14. Under the clock 7 · 7 · 8
-15. Shunter 7 · 7 · 8
-16. Two by two 7 · 7 · 7
-17. Night shift 6 · 7 · 8
+7. Earworm* 8 · 7 · 8
+8. Driver* 8 · 8 · 8
+9. Trolley* 8 · 8 · 8
+10. Story of a Train 7 · 8 · 9
+11. The cake* 7 · 8 · 8
+12. Technician 7 · 8 · 8
+13. Two by two* 7 · 8 · 8
+14. Shunter* 7 · 7 · 8
+15. Dispatcher 7 · 7 · 9
+16. Under the clock 7 · 7 · 8
+17. Night shift* 7 · 7 · 8
 
-**Checked on 6703cb8 after the builders' last repairs**: The cake can be won (three stars for care, two for clumsiness, one for a rush, 10 to 31 seconds to spare); the crowded door stands in the middle of the upright picture; the first trolley customer can be seen, three rings announce the jolt and the autopilot earns three stars. Points 0, 1, 2 and 3 of the list "Second round" are settled.
+No game is weak any more. The lower third is good, only shorter or narrower.
 
-**The three weakest now**
-- **Night shift**: short, and it wakes the train for you. Let nobody win by watching.
-- **Two by two**: children too small to be counted sideways; the counting is the heart of the game.
-- **Shunter**: a good puzzle that nobody pushes; without a touch it waits for ever.
+## Third round (5210fb4)
+**Nothing seriously wrong was found.** Settled, each one checked:
+- **Night shift**: no touch gives no star after 49 seconds ("Somebody else woke it. You were there, one has to say that"). Three nights with three ideas: fuse, ice, all five at once. A good player needs under a minute for each.
+- **Shunter**: old Benno's nephew takes over after 80 seconds, no star; sideways the carriages have names and colours, and a small map tells what stands where.
+- **Driver**: no touch, a colleague moves the lever after 51 seconds, no star; the track is free of window posts.
+- **Trolley**: "The express" three stars with the autopilot, a clumsy one two on the last level; people, faces and wishes are in the picture.
+- **Conductor**: the wrong remedy costs a star and is named ("The window did not help. The talking did."); no contradiction left on the end card.
+- **Two by two, sideways**: leader and four pairs in the picture, children can be counted.
+- **Earworm**: nothing hid the head in 80 seconds of mashing; mashing gives no star now.
+- **The cake**: three stars for care, two for clumsiness, one or none for a rush.
+- **Manager**: the first day takes 90 seconds with "Next"; the ministry says what was not reached and what would have helped most.
+- **Station page**: one eye with names; the noon invitation, the little train and "185 people on the square look up"; weeds, huts and flowers in the throat.
+- **Real people behind the train windows**: at eye level the best new picture in the station, the bar with its bottles above all. Costs half a million to seven hundred thousand triangles more on a busy platform; what that means on a phone cannot be judged here.
 
-## Second round, last group (61b71b8): what is still wrong
+Small things, no hurry:
+1. Trolley: whoever only pushes and never serves was still under way after 200 seconds; everywhere else somebody takes over by now.
+2. The first line of the noon invitation still says "Nearly noon. Tap to watch" after one has tapped, over the face of the clock, until 12:01.
+3. Night shift: "The crew gets in" stands for about ten seconds over a dark, still picture. A light going on in the cab would do.
+4. Earworm: out on the square one is still carried away from everybody, with two or three notes left and nobody to reach.
+
+First and last, for the owner: **first** the hall at 11:58, tap the invitation, and let the little train come out of the tower; **last** the manager's ending, when Otti walks to clock four with the pen.
+
+## Second round, last group (61b71b8): what was wrong then (all but point 9 settled in the third round)
 Asked for by the lead: (1) punching everybody and waving everybody through give no star in shifts 1, 2 and 4; (2) ignoring somebody unwell costs a star, stands on the end card and blocks "Faultless" (shifts 3, 5 and 6: two stars); (3) the cough panel closes, after a good cough, after a short one, and by itself when the train has left the stop. All three are right. Most serious first:
 1. **Night shift: doing nothing earns a star and opens the next night.** Not one touch: after 133 seconds "It is awake", one star, "Cold start: Woken without a flicker" and "Two halves: the day crew was faster". Suggest: no star, and "Somebody else woke it".
 2. **Conductor: the wrong remedy is as good as the right one.** "Bleeding a little, from a tin", answer "Open the window, walk to the door together": three stars and "Faultless" in shift 4. Suggest: "Faultless" only with the right remedy, and the person says what would have helped.
