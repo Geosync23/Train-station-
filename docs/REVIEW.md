@@ -1,8 +1,8 @@
 # Review: playing the games as a stranger
 By `critic`, who built none of them. Played with real touches at 412x915 and 915x412 in a software-rendered browser, so frame rate, vibration and sound were not judged. "Lazy" means a strategy without thought: do nothing, always the same answer, mash. Scores are 1 to 10. Commits differ from section to section because builders are still working.
 
-## Ranking (after the second round, on 61b71b8)
-Fun, clarity and beauty. All games played again except help desk and shunter by thumb.
+## Ranking (after the second round, on 6703cb8)
+Fun, clarity and beauty. Help desk was not played again; the shunter was not judged by thumb.
 1. Conductor 9 · 8 · 9
 2. Help desk 8 · 8 · 9
 3. Signal box 8 · 7 · 9
@@ -12,19 +12,21 @@ Fun, clarity and beauty. All games played again except help desk and shunter by 
 7. Station manager 8 · 7 · 8 (was 6 · 7 · 7)
 8. Driver 8 · 7 · 8
 9. Story of a Train 7 · 8 · 9
-10. Technician 7 · 8 · 8 (was 6 · 5 · 7)
-11. Under the clock 7 · 7 · 8
-12. Shunter 7 · 7 · 8
-13. Dispatcher 7 · 6 · 8
-14. Two by two 7 · 7 · 7
-15. Night shift 6 · 7 · 8
-16. Trolley 6 · 6 · 8
-17. The cake 5 · 7 · 8 as tested on 3c098a1 (7 for fun once the train can be caught)
+10. The cake 7 · 8 · 8
+11. Technician 7 · 8 · 8 (was 6 · 5 · 7)
+12. Trolley 7 · 8 · 8 (was 6 · 6 · 8)
+13. Dispatcher 7 · 7 · 9
+14. Under the clock 7 · 7 · 8
+15. Shunter 7 · 7 · 8
+16. Two by two 7 · 7 · 7
+17. Night shift 6 · 7 · 8
+
+**Checked on 6703cb8 after the builders' last repairs**: The cake can be won (three stars for care, two for clumsiness, one for a rush, 10 to 31 seconds to spare); the crowded door stands in the middle of the upright picture; the first trolley customer can be seen, three rings announce the jolt and the autopilot earns three stars. Points 0, 1, 2 and 3 of the list "Second round" are settled.
 
 **The three weakest now**
-- **The cake**: the first level could not be won. Give the connection its slack back.
-- **Trolley**: show the first customer, fewer jolts.
-- **Night shift**: it wakes the train for you. Let nobody win by watching.
+- **Night shift**: short, and it wakes the train for you. Let nobody win by watching.
+- **Two by two**: children too small to be counted sideways; the counting is the heart of the game.
+- **Shunter**: a good puzzle that nobody pushes; without a touch it waits for ever.
 
 ## Second round, last group (61b71b8): what is still wrong
 Asked for by the lead: (1) punching everybody and waving everybody through give no star in shifts 1, 2 and 4; (2) ignoring somebody unwell costs a star, stands on the end card and blocks "Faultless" (shifts 3, 5 and 6: two stars); (3) the cough panel closes, after a good cough, after a short one, and by itself when the train has left the stop. All three are right. Most serious first:
@@ -46,8 +48,7 @@ Seen at noon, in the evening rush and on a rainy December night, upright and sid
 2. **At noon the page does not show its own miracle.** The clock tower opens at 12:00, and nothing leads the eye there. Suggest: a small bell in the news line that takes one to the tower.
 3. **Trams follow each other nose to tail** in the evening: four on two hundred metres of the boulevard. Suggest: a gap of at least a minute.
 4. **The throat is still a brown plain**, the largest empty area on the map, and the signal box looks straight at it. Suggest: weeds, huts, a path for the shunters, buffer stops with flowers.
-5. The news line ("Ruben Moretti found Linnea Weber...") stays for minutes over the picture. Suggest: ten seconds, then a dot.
-6. The platforms in the south are nearly empty at 12:01 while the hall is full.
+5. The platform I looked at (track 1 side, 12:01) had not one person on it while the hall was full.
 Not judged: frame rate, sound, the noon ritual itself.
 
 ## Second round: what is still wrong (5ae82ff, 3c098a1)

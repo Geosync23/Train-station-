@@ -92,7 +92,7 @@ if(vStyle<0.){c=vC;pr=.92;}
 diffuseColor.rgb=c;
 if(uStyle>.5&&uStyle<1.5){float lm=dot(c,vec3(.3,.6,.1));diffuseColor.rgb=mix(vec3(.80,.76,.70),vec3(.93,.90,.85),sqrt(lm));}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=pr;')
-      .replace('#include <emissivemap_fragment>', `{float hall=smoothstep(-66.,-60.,vW.x)*(1.-smoothstep(172.,186.,vW.x))*(1.-smoothstep(49.,54.,abs(vW.z)))*(1.-smoothstep(8.,24.,vW.y));totalEmissiveRadiance+=diffuseColor.rgb*(uGlow*hall*uNight*.55+vec3(1.,.8,.6)*(.05+(vIn>1.5?mix(.42,.55,uNight):vIn*mix(.16,.5,uNight))));if(vSl>5.5&&vSl<6.5&&bit(262144.)&&R.y<.9&&R.z<.056)totalEmissiveRadiance+=vec3(.25,.4,.6);}`); };
+      .replace('#include <emissivemap_fragment>', `{float hall=smoothstep(-66.,-60.,vW.x)*(1.-smoothstep(172.,186.,vW.x))*(1.-smoothstep(49.,54.,abs(vW.z)))*(1.-smoothstep(8.,24.,vW.y));totalEmissiveRadiance+=diffuseColor.rgb*(uGlow*hall*uNight*.55+vec3(1.,.8,.6)*(.05+(vIn>1.5?mix(.42,.55,uNight):vIn*mix(.16,.5,uNight))));if(vSl<.5||(vSl>10.5&&vSl<11.5))totalEmissiveRadiance+=diffuseColor.rgb*(.2-.08*uNight);/* light thrown back by the floor: every face can be read in the shade */if(vSl>5.5&&vSl<6.5&&bit(262144.)&&R.y<.9&&R.z<.056)totalEmissiveRadiance+=vec3(.25,.4,.6);}`); };
   mat.customProgramCacheKey = () => 'person';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = sh => { sh.vertexShader = vtx(sh).replace('#include <begin_vertex>', 'vec3 rp=position,rn=vec3(0.,1.,0.);bool hid=pHidden();if(!hid)rig(rp,rn);vec3 transformed=hid?vec3(0.,-999.,0.):rp;').replace('#include <project_vertex>', '#include <project_vertex>\nif(hid)gl_Position=vec4(2.,2.,2.,1.);'); };

@@ -58,7 +58,8 @@ High over the station, the desk below. The words are tape cartridges; the platfo
 
 ## Rules learned from review and tests
 - **Red signals.** A train keeps the way behind it for about 72 s (it makes its first stop inside the next block). `DAYS` in `dispatch.js` therefore picks trains with a gap of 90 s or more ahead of them where it can. The game asks for the way 28 s before departure in the first shift and in stories, 13 s later on. Waiting at red is never charged to the player.
-- **First look.** Always at the door about nine metres away; then the head turns once to the fullest door.
+- **First look.** The box stands four metres before a door, near the middle of the platform. Label, arrow and head all mean the same crowded door (`full()`), until its queue is short or the player drags.
+- **Annoyed zones.** A zone is annoyed only if nobody in it needed the message when the key went down. "Too fast" is said only when the thumb slid up; noise has its own lesson.
 - **Announcer scene.** `chances()` lists what could truly be said now: a delay of this train, a change of track, a last call. If the list is empty the scene is not offered.
 - **Help desk.** A train that cannot be reached any more is struck out on the paper. No sentence is used twice in a shift while another is left. The last six people come together.
 - **The announcer's desk is never empty.** When it is free, the next tape follows after about three seconds; `rumour()` fills the gaps. A rumour is real: some people in the hall believe a wrong track (`P[i].told`), and it spreads to those standing near them until it is corrected. Zones close after every message.

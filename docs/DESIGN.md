@@ -33,3 +33,5 @@ Fast rhythm (a two-minute dwell is a scene), shared track as the big puzzle, the
 - Games live in the station's own page behind a Play button. Generators (`function*`) for scripts, so that quitting always runs the clean-up.
 - The three December prototypes (Line by Line, COO, The night train) stay playable as they are; their best parts are mined for the new games.
 - Voices and running jokes: Otti, the retired conductor who still turns up every day to check the clocks. The pigeon called Direktor. The coffee machine at Espresso Uno that everybody has a theory about. Announcements are text and slightly too honest.
+
+- **No depth of field by default.** The blur is a setting that starts switched off; no view may depend on it.
