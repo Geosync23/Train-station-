@@ -15,7 +15,7 @@ export function createPlay(E, page) {
   K.me = { on: false }; K.figure = (look = 4211) => { if (K.me.on) return K.me; const p = K.me = new Walker(E, look, K.set); p.on = true; p.above = K.set.above; p.lift = 0; ui.$above.style.display = 'grid'; ui.$above.classList.toggle('on', p.above); p.go = (x, z, ry) => p.walk(x, z, ry); return p; };
   const noFigure = () => { if (K.me.on) K.me.release(); K.me = { on: false }; ui.$above.style.display = 'none'; ui.$stick.style.opacity = 0; };
   K.noFigure = noFigure;
-  K.setAbove = v => { K.set.above = v; K.setSave(); if (K.me.on) { K.me.above = v; if (v) K.me.aYaw = K.me.yaw; else { K.me.yaw = K.me.aYaw ?? K.me.yaw; K.me.trail = K.me.lead = null; } } ui.$above.classList.toggle('on', v); }; ui.$above.onclick = () => K.setAbove(!K.set.above);
+  K.setAbove = v => { K.set.above = v; K.setSave(); if (K.me.on) { K.me.above = v; if (v) K.me.aYaw = K.me.yaw; else { K.me.behind(); K.me.trail = K.me.lead = null; } } ui.$above.classList.toggle('on', v); }; ui.$above.onclick = () => K.setAbove(!K.set.above);
   // ---- goal, nearby things, words
   const where = o => !o ? null : typeof o == 'number' ? E.agentPos(o) : typeof o == 'string' ? E.objPos(o) : typeof o == 'function' ? o() : Array.isArray(o) ? { x: o[0], y: o.length > 2 ? o[1] : 1, z: o[o.length - 1] } : o.train ? E.agentPos(o.i) : o; K.where = where;
   K.goal = (t, l, to, label) => { ui.goal(t || '', l || ''); target = to != null ? { to, label } : null; }; K.spot = o => { const s = { r: 2.2, ...o }; spots.push(s); s.off = () => { const i = spots.indexOf(s); if (i >= 0) spots.splice(i, 1); }; return s; };
