@@ -11,9 +11,9 @@ Fun, clarity and beauty. Marked * = played again in the second round; the others
 6. Announcer* 8 · 7 · 9
 7. Story of a Train* 7 · 8 · 9
 8. Under the clock* 7 · 7 · 8
-9. The cake* 7 · 8 · 8
-10. Dispatcher* 7 · 6 · 8
-11. Two by two* 7 · 7 · 7
+9. Dispatcher* 7 · 6 · 8
+10. Two by two* 7 · 7 · 7
+11. The cake* 5 · 7 · 8 (7 for fun once the train can be caught)
 12. Driver 7 · 6 · 8
 13. Shunter 7 · 6 · 7
 14. Trolley* 6 · 6 · 8
@@ -23,6 +23,7 @@ Fun, clarity and beauty. Marked * = played again in the second round; the others
 
 ## Second round: what is still wrong (5ae82ff, 3c098a1)
 No lazy strategy wins any more in the games played again: no touch gives no star in announcer, dispatcher, signal box, Two by two and Earworm; every zone open gives none at the announcer; mashing gives one star in Earworm and in the night attendant. Most serious first.
+0. **The cake: the first level cannot be won.** Eight attempts at "Sunday best", none caught the train: autopilot at full skill, 90% and 60%, both shapes, three times of day (six times "One train later"), and by thumb at full speed with the stick held all the way (twice). The menu calls it "a long connection". In the first round the same players had 45 to 55 seconds to spare. Walking forward through the train alone takes about 40 of the 75 seconds. Cause: probably `slack: 0` for this level in `cake.js` (c5d29d9), which also allows six seconds less than nothing. Suggest: 20 to 25 seconds of slack in the first level, 10 in the second, and a test that the autopilot catches the train.
 1. **Dispatcher, upright: the crowded door is still outside the picture.** "Crowded doors. Tap the crowd" shows four windows, the front of the train and backs of heads for the whole 25 seconds; the door, "27 waiting" and the runner are arrows at the right edge. Sideways one door is in view. Suggest: upright, turn 25 degrees further right and step back a metre, so that the arrow's door stands in the middle.
 2. **Trolley: the first customer cannot be seen.** Upright, in the first carriage, "Soup. I am feeling brave" and the soup sign float over an empty seat at the left edge; who asks sits outside the picture (seen in every run). The first act of the game is serving nobody. Suggest: stop half a metre earlier and turn the head to whoever asks.
 3. **Trolley: the floor still wins.** With the warnings the autopilot at 90% loses soup, tea or wine in every run and ends with one star on the express. The warnings come every ten seconds (points, curve, bridge, points), also while serving. Suggest: half as many, and a jolt during serving should only tilt the cup.
@@ -32,8 +33,8 @@ No lazy strategy wins any more in the games played again: no touch gives no star
 7. **Announcer: "Too fast for this place" also comes up when the key is simply held**, although holding is now slow enough: the lesson contradicts the desk. In the first shift a careful player still gets "5 times you told people who did not need to know" when somebody walks from one zone to the next while the words are spoken. Suggest: count a zone only if nobody in it needed it when the key went down.
 8. **Under the clock: the same sentence twice** in the sign and in the speech card, for five seconds after every answer.
 9. **Story: "Bring a towel" beside a good drive** and "1 left behind, 14 min" with three stars are still on the end card; the dispatcher's own card is right about it.
-What is clearly better: the letters that fall to pieces over the hall, the rings at the sleeping doors, the gates and the lost badger in "An arrival", a fault on every bad day, a conductor at the end of the first train, the cake that is seen in the carriage and a connection one can miss. The wait in Two by two is gone (50 seconds from the hall to the door).
-Played: announcer 1 and 2 by touch; dispatcher 1 by touch in both shapes, 2 and 3 only without touching; Two by two by the autopilot and without touch; The cake by thumb at full speed; Under the clock by asking everybody and by phone; Earworm by mashing; night attendant 1 by knocking all the time, 3 without touch; trolley by the autopilot and without serving; stories: all kinds by the autopilot, good and bad. Signal box: no touch and the autopilot (two stars); my own finger script pulls beside the trains after the labels moved, so its results are not counted.
+What is clearly better: the letters that fall to pieces over the hall, the rings at the sleeping doors, the gates and the lost badger in "An arrival", a fault on every bad day, a conductor at the end of the first train, the cake that is seen in the carriage. The wait in Two by two is gone (50 seconds from the hall to the door).
+Played: announcer 1 and 2 by touch; dispatcher 1 by touch in both shapes, 2 and 3 only without touching; Two by two by the autopilot and without touch; The cake by thumb at full speed and six times by the autopilot; Under the clock by asking everybody and by phone; Earworm by mashing; night attendant 1 by knocking all the time, 3 without touch; trolley by the autopilot and without serving; stories: all kinds by the autopilot, good and bad. Signal box: no touch and the autopilot (two stars); my own finger script pulls beside the trains after the labels moved, so its results are not counted.
 
 **The three weakest of the first round (announcer has since moved up; technician and trolley remain)**
 - **Technician**: it explains in 65 words what the hands should discover, and nothing happens when time runs out. Teach by three single moments, and let the train, the driver and the passengers push.
