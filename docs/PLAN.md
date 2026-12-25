@@ -20,14 +20,15 @@ Status: [ ] open · [~] in work · [x] done and looked at
 - [~] Rail simulation for games: onward journeys, taking over jobs, true tickets, depot (`src/sim/jobs.js`, `src/sim/onward.js`, helper `rails`)
 - [~] Watching: cab view, seat view, 3D cutaway in place, countryside beyond the map (`src/ride/*`, helper `views`)
 - [~] Station manager (`src/play/manager/*`, helper `boss`)
-- [~] Shared kit, menu, settings, Story of a Train; engine shared by the station page (lead)
+- [x] Shared kit, menu, settings, Story of a Train director; engine shared by the station page (lead)
 ### Round 2: games
-- [ ] Conductor, first and excellent; trolley; night attendant
-- [ ] Driver · Depot: technician, shunter
-- [ ] Signal box · Dispatcher
-- [ ] Station team: help desk, announcer, assistance, lost property, duty manager
-- [ ] Passenger stories
-- [ ] Something nobody asked for
+- [~] Conductor, first and excellent; trolley; night attendant (helper `conductor`)
+- [ ] Driver (lead or `views` after the cab)
+- [~] Signal box · Shunter · Technician (helper `signal`)
+
+- [~] Dispatcher, help desk, announcer, lost property, assistance, duty manager (helper `platform`)
+- [~] Passenger stories (helper `stories`)
+- [~] Something nobody asked for (helper `stories`)
 ### Round 3: hard looks
 - [ ] Two independent reviewers who try to break it and say which parts are chores
 - [ ] Weakest games sent back and improved
