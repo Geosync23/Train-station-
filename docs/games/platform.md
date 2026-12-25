@@ -4,7 +4,7 @@ Code: `src/play/platform/`. Three games and their scenes. Each game has one thin
 | | You do | You notice | You work out | It costs |
 |---|---|---|---|---|
 | **Dispatcher** | One hand on the whistle, one on the baton, eyes down the train | Crowded doors, a strap in a door, somebody running | Is this runner worth it? | Minutes of other people's lives, on both sides of the scale |
-| **Help desk** | Put a peg on a wooden model of the station, or tear a train out of the timetable, and hand it over | What people leave out, gestures, drawings | The real answer from the real board | They walk there. Wrong pegs turn round and come back |
+| **Help desk** | Set somebody's wooden figure down on a wooden model of the station | What people leave out, gestures, drawings | The real answer from the real board | They walk there. If it was wrong, they come back |
 | **Announcer** | Hold the talk key and pace your words between the trains | Noise, echo, who has not heard | What to say, where, in which order | Words drown; two hundred people stand on the wrong platform |
 
 ## Dispatcher: "Right away"
@@ -18,9 +18,9 @@ You stand on your box by the edge of the platform, a head above the crowd. Drag 
 - *Bored player:* waits for the clock and signals. Then: the crowd is not finished, the doors jam, late. Always holds: the scale tips. Always goes: the same. Spams the whistle: people stop listening (second whistle inside eight seconds does nothing).
 
 ## Help desk: "Ask me"
-You sit inside the ring under the clock. The person at the counter is real, so is the queue. On your desk: a wooden model of the station, a strip of departures, a tray of pegs.
+You sit inside the ring under the clock. The person at the counter is real, so is the queue. On your desk: a wooden model of the station and a paper timetable.
 - They ask. Nobody asks what they mean. "Somewhere to leave Gerald" is a suitcase called Gerald.
-- You answer with an object: a **peg** in the model, or a **train** torn off the strip. Drag it to the person.
+- You answer with an object: their own little figure, picked up and set down on the model: a place, or a track number read from the paper timetable.
 - Their little wooden figure then walks across the model, live, because the person is walking across the hall. Right: it stays. Wrong: it turns round, and they come back with less patience.
 - Kinds of question: a place described badly · a train with a condition (calls there, before a time) · a changed platform · a missed train · no common language: they act it, then draw it · a child who has lost a grown-up: look into the hall and tap the right coat.
 - **Grows.** Morning: places and trains. Afternoon: conditions, drawings. Evening: a platform change that makes yesterday's answer wrong, lost child.
@@ -40,4 +40,18 @@ High over the station, the desk below. The words are tape cartridges; the platfo
 - **Lost property**: deduction with beautiful odd objects. Good, but fourth: it does not need the simulation as much as the three above.
 
 ## Scenes for Story of a Train
-`plat_meet` A 30 · `plat_doors` A 34 · `desk_ask` D 62 · `desk_announce` D 66 · `plat_runner` D 84 · `plat_dispatch` D 88 (key).
+| Scene | Part, order | What |
+|---|---|---|
+| `plat_meet` | A 30 | The face in the crowd: a description, and a whole train walking towards you |
+| `desk_ask` | D 62 | Three people at the information desk |
+| `desk_announce` | D 66 | One change of track, told in time |
+| `plat_dispatch` | D 88, key | Doors, strap, runner, baton. The late runner lives here |
+
+`plat_doors` and `plat_runner` were planned and cut: both are moments inside `plat_dispatch`.
+
+## How it is built
+- `dispatch.js` the stand and five shifts, `hands.js` whistle and baton. `keep()` takes the dispatch job early and holds the doors shut until the player is on the box.
+- `desk.js` the counter, `wood.js` the model and every possible answer (`PLACES`), `ask.js` the questions, `doodle.js` the drawings.
+- `announce.js` the mixing desk. Each person's belief is `P[i].told` in the simulation; a zone that has understood both key words clears it.
+- `meet.js` the face in the crowd. `people.js` is the only file that reaches deep into the simulation.
+- The desks draw their own hall in small: `mp(x, z)` turns station metres into model units.
