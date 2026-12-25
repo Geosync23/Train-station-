@@ -72,3 +72,47 @@ Played on b295bf3: the first evening and day of the campaign upright (untouched,
 5. **The pictures of the station are small and always the same.** Upright they are a strip of red signals behind the plan and one diagonal platform by day; sideways, half of the panel is empty on the first day. The most beautiful station in the world is next door. Suggest: by day the camera goes to whatever the question is about: the cheese, the man by the clock, clock four.
 6. **Evenings are sheets of small print.** Money, Wake and Team are long lists; the grey explanation is about 13 points and not readable at arm's length. Suggest: two contracts per screen, one number each, the rest behind a tap.
 7. The stand-still man "since eight" is reported at 06:42; the sentence under the plan is cut off ("a signal that wanted a second opi…").
+
+## Signal box: Draw the way
+*The cleverest toy here: a glowing desk, one finger, one rule that explains everything, and real trains behind the window.* Fun 8, clarity 6, beauty 9.
+Played on b295bf3 with real touches: "Quiet Sunday" upright with no input, by pulling every train to the number on its label, and by random pulls; "Monday morning" sideways by the labels. Not played: Saturday, points, snow, festival, the open shift, the brass switch.
+1. **Doing nothing wins the first level.** Not one touch: 23,673 minutes lost, "Everybody got there", one star, and "Saturday shoppers" opens. It takes 380 seconds, with the same two lines of text for the first minute. Suggest: no star over ten times the machine's loss; after 25 seconds without a touch a ghost finger pulls the first train; the supervisor ends a shift that has stopped moving.
+2. **Random pulling is as good as following the labels.** 445 minutes lost against 401 (the machine: 200); both one star. For a beginner the desk does not tell sense from nonsense. Suggest: after each arrival one line that names what it cost or saved ("in at once, out in 40 s: 0 min"), and in the end card the one move that cost most.
+3. **The sentence on the board often lags or repeats.** "RB 6216 is standing on 8" for 25 seconds, "Track 8 is about to leave. Pull its train up" for a minute after it should have left. Suggest: after eight seconds say it another way and show the movement.
+4. **The labels sit away from their trains.** Upright the numbers for the right line hang over the middle line ("9 RB 6217" over High speed), sideways two names touch ("RB 6251RB 6219"). Suggest: to the side of the train, connected by a line, and only the next train of each line.
+5. **The town, not the trains, fills the window.** The throat is large and mostly empty; a train on it is ten pixels high. Suggest: come nearer and lower, so that a train passing under the box is an event.
+6. The telephone is a model for the other games: two answers with their price in people and minutes. But "Hold 18 seconds: 104 people lose 624 min" against "21 wait 30 min each: 630" is arithmetic, not a decision. Suggest: clearer differences, and sometimes a reason that is not a number.
+
+## Under the clock
+*A detective story made of true sentences. The idea is the best of the three; asking strangers at random costs too little.* Fun 7, clarity 7, beauty 8.
+Played: "I ask everybody" for 200 seconds, the phone with three of its questions in both shapes, the autopilot (35 seconds, 100%).
+1. **A wrong stranger costs one second and nothing else.** Over forty people asked in 200 seconds. The person was not found, so it is no way to win, but it is the easiest thing to do and the least interesting. Suggest: a wrong one costs eight seconds (they talk), or a clue.
+2. **The answer covers the button and the figure.** Upright, "Excuse me, are you…?" is half behind the speech card; sideways, the card covers the clock, the pause button and the one for the view from above, and the phone says the same sentence twice, in the card and in the panel. Suggest: no card while the phone is open, and the card at the top.
+3. **"Six metres to a door to the square. Seven metres to the ticket machines"** is wonderful and hard to use: nothing in the hall is labelled. Suggest: the board or the sign it speaks of blinks once when it comes into view.
+4. "Look up. There are eleven clocks" stays as the goal after it has been a joke. Suggest: the last clue stands there instead.
+
+## Two by two
+*Eight children in a line are charming from the first step. Then they wait on a platform for a minute and a half.* Fun 6, clarity 7, beauty 7.
+Played: the first level upright by thumb up to the hall, the whole of it with the autopilot, leaving half way (tidy).
+1. **"Wait here. The train opens its doors in a moment": about 85 seconds.** The way took 45 seconds, the wait nearly twice as long, with nothing to do but press "Hands!". Who hurries is punished. Suggest: the train comes when the line is there; or use the wait for counting, a game of "I spy", the child who has to go now.
+2. **The children are fifteen pixels high** while walking, and look like everybody else in the crowd. Counting is the heart of the game and cannot be done. Suggest: closer from above, yellow caps or reflective vests, and the pairs' names at a tap.
+3. **At the start the names stand under one child and over the next.** "Tilda" is between two heads. A tap in the gap does nothing. Suggest: the name on the chest, and a wider target.
+4. The view shows mostly bench and floor; the line runs out of the bottom of the picture while the leader is in the middle. Suggest: the leader in the upper third, always.
+
+## The cake
+*A bad wheel as a game mechanic: funny, physical, understood at once. The train at the start hides its own hero.* Fun 7, clarity 7, beauty 6.
+Played: the first level sideways by thumb at full speed (Trifle, five falls, one star) and upright with the autopilot (86%).
+1. **In the train another train stands in front of the camera.** At 1:45 to go, in both shapes, the roof and side of the yellow train on the next track cover the figure for several seconds. Suggest: hide trains between the camera and the player's own.
+2. **The camera once showed nothing but beige** (sideways, at 1:03, just after the registrar's question). Suggest: the rule "never inside a wall" also for the moment after a talk.
+3. **In the carriage the cake cannot be seen.** The person walks for forty seconds without the red case in the picture, while the text says "Excuse me. Sorry. Cake". That is the first impression. Suggest: the case behind or before them, scraping the seats; and only two carriages.
+4. **Holding the stick in one direction finishes with 55 seconds to spare**, so the time puts no price on running. Suggest: a shorter connection; then "walk or run" is a decision.
+5. The end card is excellent: "Trifle", and the registrar who is still asking the way.
+
+## Earworm
+*Nobody would have asked for it, and it is the most original minute in the station.* Fun 8, clarity 7, beauty 8.
+Played: "Out of the piano" on the beat (three stars, 40 seconds), by mashing and with no input; "Somebody who used to hum" and "Noon" by mashing.
+1. **Mashing wins the first level**: 50% on the beat, five notes left, two stars (79%). The second level answers it properly (no star). Suggest: in the first level too, under six notes one star.
+2. **"They have to hum it through once" stays in the middle of the screen** nearly all the time, over the notes and the heads one wants to choose. Suggest: say it twice, then only draw it: the bar at the bottom fills in four beats.
+3. **The notes cover the head.** Close to the camera they are bigger than the person. Suggest: smaller, or see-through when somebody in reach is behind them.
+4. **A carrier can walk out of the station with you**, alone on an empty square: 65 seconds with nobody in reach until "Forgotten". Suggest: a warning at the door ("They are going out. Last heads"), and a quicker end outside.
+5. "One heads. The clock struck twelve", at 11:11. Suggest: another sentence when the tune dies early, and the plural.
