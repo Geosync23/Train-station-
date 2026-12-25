@@ -18,6 +18,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/rig.js` | 5 | Camera rig: map-style gestures, smoothed; plus a train-focus mode that slides along the cars. | Rig |
 | `src/sound.js` | 4 | Procedural ambience, no samples. Everything is driven by what the simulation is doing near the camera. | Sound |
 | `src/station.js` | 52 | THE TERMINUS: architecture, shops, furniture. All merged into a handful of draw calls through the kit. | NAME, W, tree, Station |
+| `src/tile.js` | 5 | BIG THINGS IN PIECES. The buildings are merged and the trees instanced over hundreds of metres, so a single corner in sight (or in the shadow map) used to draw all of it. | gather, tile |
 | `src/trains.js` | 12 | THE FLEET. Exteriors: one instanced draw call per car kind + livery (near and far detail). The focused train swaps to cutaway shells with full interiors. | TrainFleet |
 | `src/works.js` | 4 | WORKS: eight live pictures of everything the simulation does. DISPATCH: the overhead panel. Drawing kit in works/ui.js. | TABS, Works |
 | `src/world.js` | 30 | Everything outside the station walls: terrain, rails, city, villages, viaduct, water, vehicles, weather. | railNear, height, World |
@@ -81,12 +82,12 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/play/crew/adapter.js` | 7 | BETWEEN THE CASES AND THE STATION: real train, real passenger, the ticket the simulation wrote for them, and what a case changes about it. | ACC, people, info, facts, fits, makeCase, VERDICT, findTrain |
 | `src/play/crew/art.js` | 16 | WHAT PEOPLE HAND YOU: tickets, cards and telephones, drawn on canvas. Every drawing also says where its parts are, so that a thumb can be put on them. | PX, tex, SHAPES, shape, MONEY, ticket, hole, ring, card, phone |
 | `src/play/crew/cases.js` | 29 | WHO IS SITTING THERE. Every case is one real passenger with papers, answers and a truth: fine, a mistake, a trick, or bad luck. | HURRY, SMALL, CASES, SHIFTS |
-| `src/play/crew/conductor.js` | 16 | THE CONDUCTOR: eight shifts on real trains, and scenes for Story of a Train. |  |
+| `src/play/crew/conductor.js` | 17 | THE CONDUCTOR: eight shifts on real trains, and scenes for Story of a Train. |  |
 | `src/play/crew/desk.js` | 24 | THE TICKET IN YOUR HAND. A small stage of its own in front of the real carriage: one table unit is a hundred points on the screen, x to the right, y up. | Desk |
 | `src/play/crew/index.js` | 0 | ON BOARD: conductor, trolley, night attendant. |  |
 | `src/play/crew/night.js` | 12 | THE NIGHT ATTENDANT: knock between the snores, under cover of the neighbours. And somebody is collecting things in the corridor. |  |
 | `src/play/crew/person.js` | 21 | THE PERSON IN FRONT OF YOU: the same body the crowd has, with a face that can be read. Takes the place of one real passenger while you talk to them. | FACES, ARMS, lookFor, makeHead, Person, photo |
-| `src/play/crew/shift.js` | 26 | A SHIFT ON BOARD: the aisle, the look when the door opens, one person after another, the stops, and what everybody will remember. | Aboard |
+| `src/play/crew/shift.js` | 27 | A SHIFT ON BOARD: the aisle, the look when the door opens, one person after another, the stops, and what everybody will remember. | Aboard |
 | `src/play/crew/trolley.js` | 23 | THE TROLLEY: ninety kilos on four small wheels. Push, stop before the points, hear the order once, pour while the floor moves, and give the right thing to the right person. | GOODS, LEVELS |
 
 ## src/play/depot
@@ -141,9 +142,9 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | File | KB | What it is | Exports |
 |---|---|---|---|
 | `src/play/platform/announce.js` | 28 | ANNOUNCER, "Your attention please": the station from above, a wooden mixing desk below. Slot a tape, open the right zones, hold the key and pace the words between the trains. The crowd believes what it heard, and nothing else. | mic |
-| `src/play/platform/ask.js` | 8 | WHAT PEOPLE ASK at the information desk, made from what they really need. Every question knows which places are a right answer and how the person says it a second time, more plainly. | kindsFor, strip, viaOf, REACH, placeQuestion, trainQuestion, foreign, BACK, THANKS |
-| `src/play/platform/desk.js` | 29 | HELP DESK, "Ask me": the person at the counter is real, so is the queue. Pick up their little wooden figure and set it down where they should go. They walk there. If you were wrong, they walk back. | lookAt, describe, desk |
-| `src/play/platform/dispatch.js` | 31 | DISPATCHER: "Right away". One hand on the whistle, one on the baton, eyes down the train. Design: docs/games/platform.md | stand, verdict |
+| `src/play/platform/ask.js` | 8 | WHAT PEOPLE ASK at the information desk, made from what they really need. Every question knows which places are a right answer and how the person says it a second time, more plainly. | kindsFor, strip, viaOf, placeQuestion, trainQuestion, foreign, BACK, THANKS |
+| `src/play/platform/desk.js` | 28 | HELP DESK, "Ask me": the person at the counter is real, so is the queue. Pick up their little wooden figure and set it down where they should go. They walk there. If you were wrong, they walk back. | lookAt, describe, desk |
+| `src/play/platform/dispatch.js` | 29 | DISPATCHER: "Right away". One hand on the whistle, one on the baton, eyes down the train. Design: docs/games/platform.md | stand, verdict |
 | `src/play/platform/doodle.js` | 6 | DRAWINGS: what somebody without a common language puts on the back of a ticket, and the little signs burnt into the wooden model. All in a 100 x 100 box, one shaky pen. | canDraw, doodle |
 | `src/play/platform/hands.js` | 6 | THE DISPATCHER'S TWO HANDS: whistle on the left, baton on the right, drawn over the station. A thumb on each. | hands |
 | `src/play/platform/index.js` | 0 | PLATFORM AND STATION TEAM. Design: docs/games/platform.md |  |
@@ -253,6 +254,14 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/works/ui.js` | 9 | Shared drawing kit for the Works overlay and the Dispatch view: palette, type, canvas, hit areas, tolerant readers. | C, lineFill, FONT, font, reduced, clamp, num, ease, arr, int |
 | `src/works/year.js` | 8 | The year as a sheet of 364 days. Portrait: weeks run down like a wall planner with the named days written beside them. Landscape: weeks run across. | year |
 
+## tools/break
+| File | KB | What it is | Exports |
+|---|---|---|---|
+| `tools/break/all.sh` | 0 | tools/break/all.sh <out folder> <play/leave/thumbs>... : every game and scene of list.txt, three side by side, one JSON file each; finished ones are skipped, so it can be stopped and started again |  |
+| `tools/break/cost.cjs` | 7 | What a picture costs, and who asks for it. Draw calls and triangles for every view, split into picture and shadow, by owner. |  |
+| `tools/break/run.cjs` | 12 | Plays one game or scene with the autopilot, or leaves it at three random moments, and reports everything that is different afterwards. |  |
+| `tools/break/sum.py` | 1 | python3 tools/break/sum.py <folder> [play/leave/thumbs] : one line per run, only what is not normal |  |
+
 ## tools
 | File | KB | What it is | Exports |
 |---|---|---|---|
@@ -299,12 +308,17 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 ## tools/review
 | File | KB | What it is | Exports |
 |---|---|---|---|
+| `tools/review/bot.cjs` | 1 | the autopilot plays, fast; pictures at given play seconds or at each change of scene. arg: game[:opt]/scene/story:kind,skill,max,every(0 = change of scene) |  |
 | `tools/review/cond.cjs` | 2 | arg: policy,option,max : punch / hand / fine / read (reads the ticket? uses key if visible) ; real touches |  |
+| `tools/review/cond2.cjs` | 5 | careful conductor with real touches. arg: option,max play seconds,picture every,mode(good/label/dragpunch) |  |
 | `tools/review/disp.cjs` | 2 | arg: policy(clock/mash/early/clumsy/look),option,max,every  whistle left thumb, baton right thumb, as seen |  |
 | `tools/review/drive.cjs` | 2 | arg: policy[,option[,maxsec[,shotEvery]]] |  |
+| `tools/review/face.cjs` | 1 | is the face of the person you talk to in the picture? arg: option,pause before the next person (s),people,drawn(1 = every frame drawn, slow) |  |
 | `tools/review/first.cjs` | 0 | first minute of several games, nobody plays, text and overlaps: arg "game/game/game",secs-list |  |
 | `tools/review/help.cjs` | 4 | arg: policy(read/same),option,max,every |  |
 | `tools/review/idle.cjs` | 0 | arg: game[:opt],maxsec,shot-times separated by /   : nobody touches the screen (except Got it if gotit=1) |  |
+| `tools/review/klass.cjs` | 1 | the school class: get to it quickly, then look round and find the way to the end |  |
+| `tools/review/lazy.cjs` | 2 | lazy conductor: one tool for everybody, no pictures, only the end. arg: option,tool(0 hand 1 till 2 pad 3 punch 4 = by the word under the glove),max seconds |  |
 | `tools/review/lib.cjs` | 6 | real-touch player. usage in scenario: require('./lib.cjs')(async T => {...})  Run: DIST=dist-x node tools/review/help.cjs 412x915 tag 't=1035' arg |  |
 | `tools/review/menu.cjs` | 0 |  |  |
 | `tools/review/quit.cjs` | 0 | arg: game,sec  : real pause button, Leave the job; then look at the station |  |
