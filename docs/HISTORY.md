@@ -12,3 +12,9 @@
 - **Wrappers that call themselves.** The page puts its own `enterTrain`/`leaveTrain` on the engine object; they must call the saved originals (`core.enter`, `core.leave` in `src/main.js`), not `E.enterTrain`.
 - **An empty game passed its test.** `tools/play.cjs` now fails when no scene was played.
 - **Trace widget counted honest fingers as wrong**: the progress point runs ahead of the finger, so measure the distance to the nearest part of the line, not to the point.
+- **Doing nothing earned stars.** In five games a player who never touched the screen, or always gave the same answer, passed. Test every game with no input, the same input and mashing.
+- **One word gave the answer away.** The conductor's glove said "Give back" for good tickets and "Let go" for bad ones. Buttons must read the same until the player has found out.
+- **The story's waiting shot lay over the next scene.** Cameras belong to the scene; the director clears its own.
+- **Late through nobody's fault.** Scenes take longer than a real stop. A story now moves the timetable (`src/sim/stand.js`) instead of making the train late.
+- **Helpers on one machine queue for the tester.** Reviewers in their own cloud sessions, working from GitHub, were several times faster.
+

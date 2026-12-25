@@ -9,7 +9,7 @@ const L = [
   { id: 'steam', name: 'Coal', text: 'Steam answers ten seconds after you ask', type: 'heritage', stops: 1, day: 6, min: 670, o: { coal: true, slack: 1.35 }, end: 'Black hands, wet glass, happy children.' },
 ];
 const pause = (K, f) => { let n = 0; return () => f() || ++n > 1200; }; void pause;
-function* findOut(K, type) { const q = { state: 'boarding', ...(type ? { type } : {}), dep: [2, 45] }; const ok = t => t && t.dir && t.cars; let t = K.sim.follow({ ...q, dep: [3, 11] }) || K.sim.follow(q); if (ok(t)) return t; K.speed(14); for (let s = 0; s < 14; s += yield) { t = K.sim.follow(q); if (ok(t)) break; t = null; } K.speed(1); return t; }
+function* findOut(K, type) { const q = { state: 'boarding', ...(type ? { type } : {}), dep: [2, 45] }; const ok = t => t && t.dir && t.cars, near = function* (t) { K.speed(24); for (let s = 0; s < 5 && t.turn.dep - K.W.now > 4; s += yield); K.speed(1); return t; }; /* nobody wants to watch closed signals: forward to just before departure */ let t = K.sim.follow({ ...q, dep: [3, 11] }) || K.sim.follow(q); if (ok(t)) return yield* near(t); K.speed(14); for (let s = 0; s < 14; s += yield) { t = K.sim.follow(q); if (ok(t)) break; t = null; } K.speed(1); return t && (yield* near(t)); }
 const minutes = s => s < 5 ? 'On time' : `${Math.round(s)} s late`;
 game({ id: 'driver', group: 'drive', name: 'Nobody noticed', line: 'Four hundred tonnes, one lever and a glass of water', order: 1, go: 'Take the seat', mins: 5,
   pitch: 'Somebody left a glass of water on your desk. Pull, roll and brake a real train so gently that it is still full when you hand over. There is a timetable, too.',
@@ -28,4 +28,4 @@ scene({ id: 'drive_in', group: 'drive', role: 'Driver', name: 'Into the buffers'
   *play(c, K) { return yield* run(c, K, { ghost: true, bare: true, slack: 1.4, goal: 'Platform ahead', line: 'Stop at the buffers, spill nothing', until: ({ job, t }) => job.stops.length > 0 || t.atPlatform }); } });
 scene({ id: 'drive_out', group: 'drive', role: 'Driver', name: 'Pull away', line: 'Half of them are still looking for a seat', part: 'D', order: 95, key: true, cap: 60,
   ready: c => c.train.state == 'departing' || c.train.state == 'boarding' && c.turn && c.train.doorOpen < .05 && !c.train.doorsWanted, gone: c => c.train.dir == 'out' && !c.train.atPlatform && c.train.state != 'departing',
-  *play(c, K) { let T = 0; return yield* run(c, K, { bare: true, goal: 'Right away', line: 'Up, gently', until: ({ t }) => { if (t.speed > .3) T += 1 / 60; return t.s > (t.r.secs[0].s1 || 0) + t.length + 240 || T > 45; } }); } });
+  *play(c, K) { let T = 0; return yield* run(c, K, { bare: true, slack: c.trail?.plat_dispatch?.score < .7 ? 1.05 : 1.2, goal: 'Right away', line: c.trail?.plat_dispatch?.score < .7 ? 'You are late. They must not feel that either' : 'Up, gently', until: ({ t }) => { if (t.speed > .3) T += 1 / 60; return t.s > (t.r.secs[0].s1 || 0) + t.length + 240 || T > 45; } }); } });

@@ -71,10 +71,19 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/play/menu.js` | 5 | THE MENU: groups of games beside the living station; the camera goes and looks at the place you are reading about. | makeMenu |
 | `src/play/reg.js` | 1 | THE REGISTER: every scene and every game announces itself here. See docs/GAMES.md. | SCENES, scene, game, GROUPS |
 | `src/play/selftest.js` | 3 | A hidden game (?play=_kit) that uses every part of the kit once, so that the kit can be tested without the games. |  |
-| `src/play/story.js` | 8 | STORY OF A TRAIN: one real train, followed from beginning to end, and you are whoever matters most right now. Scenes come from every group. | cast |
+| `src/play/story.js` | 12 | STORY OF A TRAIN: one real train, followed from beginning to end, and you are whoever matters most right now. Scenes come from every group. | cast |
 | `src/play/ui.js` | 16 | WORDS AND BUTTONS OF EVERY GAME: goal, clock, big button, speech, choices, widgets, cards, menu, settings. Cream enamel signs on navy, like the station's own. | esc, PlayUI |
 | `src/play/walk.js` | 18 | THE FIGURE: one more agent in the crowd, moved by a thumb instead of a timetable. Feet, walls, doors, carriages, routes, the camera behind and the view from above. | Walker, solidAt, findPath |
 | `src/play/widgets.js` | 11 | SMALL HANDS-ON THINGS: hold, needle, dial, slide, choose, sort, swipe, trace, tapmany. Each is a generator returning 0..1 and can be finished by the autopilot (K.auto) with a skill 0..1. | widgets |
+
+## src/play/arrive
+| File | KB | What it is | Exports |
+|---|---|---|---|
+| `src/play/arrive/crowd.js` | 14 | THREE HUNDRED QUESTIONS: the train is broken, and everybody who wanted to go with it stands round you. Draw a string through the ones who belong together and lead | wants |
+| `src/play/arrive/gates.js` | 11 | EVERYBODY AT ONCE: six gates in front of one platform. People always choose the same one. Draw a queue over to another gate, turn a gate round, and read the | lanesOf |
+| `src/play/arrive/index.js` | 0 | ARRIVALS AND BAD DAYS: scenes for Story of a Train. Design in docs/games/arrive.md. |  |
+| `src/play/arrive/left.js` | 20 | LEFT BEHIND: the train is empty, nearly. Slide along the opened carriages, find what does not belong there, work out from the thing itself whose it is, and get it |  |
+| `src/play/arrive/lib.js` | 2 | ARRIVALS, SHARED: a clear sheet over the station to draw arrows, signs and strings on, and small helpers. Borrowing people comes from the passenger games. | C, sheet, platOf, leaving |
 
 ## src/play/crew
 | File | KB | What it is | Exports |
@@ -82,23 +91,23 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/play/crew/adapter.js` | 7 | BETWEEN THE CASES AND THE STATION: real train, real passenger, the ticket the simulation wrote for them, and what a case changes about it. | ACC, people, info, facts, fits, makeCase, VERDICT, findTrain |
 | `src/play/crew/art.js` | 16 | WHAT PEOPLE HAND YOU: tickets, cards and telephones, drawn on canvas. Every drawing also says where its parts are, so that a thumb can be put on them. | PX, tex, SHAPES, shape, MONEY, ticket, hole, ring, card, phone |
 | `src/play/crew/cases.js` | 29 | WHO IS SITTING THERE. Every case is one real passenger with papers, answers and a truth: fine, a mistake, a trick, or bad luck. | HURRY, SMALL, CASES, SHIFTS |
-| `src/play/crew/conductor.js` | 17 | THE CONDUCTOR: eight shifts on real trains, and scenes for Story of a Train. |  |
+| `src/play/crew/conductor.js` | 19 | THE CONDUCTOR: eight shifts on real trains, and scenes for Story of a Train. |  |
 | `src/play/crew/desk.js` | 24 | THE TICKET IN YOUR HAND. A small stage of its own in front of the real carriage: one table unit is a hundred points on the screen, x to the right, y up. | Desk |
 | `src/play/crew/index.js` | 0 | ON BOARD: conductor, trolley, night attendant. |  |
-| `src/play/crew/night.js` | 12 | THE NIGHT ATTENDANT: knock between the snores, under cover of the neighbours. And somebody is collecting things in the corridor. |  |
+| `src/play/crew/night.js` | 18 | THE NIGHT ATTENDANT: knock between the snores, under cover of the neighbours. And somebody is collecting things in the corridor. | NIGHTS |
 | `src/play/crew/person.js` | 21 | THE PERSON IN FRONT OF YOU: the same body the crowd has, with a face that can be read. Takes the place of one real passenger while you talk to them. | FACES, ARMS, lookFor, makeHead, Person, photo |
-| `src/play/crew/shift.js` | 27 | A SHIFT ON BOARD: the aisle, the look when the door opens, one person after another, the stops, and what everybody will remember. | Aboard |
-| `src/play/crew/trolley.js` | 23 | THE TROLLEY: ninety kilos on four small wheels. Push, stop before the points, hear the order once, pour while the floor moves, and give the right thing to the right person. | GOODS, LEVELS |
+| `src/play/crew/shift.js` | 29 | A SHIFT ON BOARD: the aisle, the look when the door opens, one person after another, the stops, and what everybody will remember. | Aboard |
+| `src/play/crew/trolley.js` | 27 | THE TROLLEY: ninety kilos on four small wheels. Push, stop before the points, hear the order once, pour while the floor moves, and give the right thing to the right person. | GOODS, LEVELS |
 
 ## src/play/depot
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/play/depot/bench.js` | 20 | The underside of a train from the inspection pit, by lamplight: wheels that ring, bearings that warm the hand, hoses that hiss, a gauge with a pump. Drawn with K.table(). | Bench |
+| `src/play/depot/bench.js` | 21 | The underside of a train from the inspection pit, by lamplight: wheels that ring, bearings that warm the hand, hoses that hiss, a gauge with a pump. Drawn with K.table(). | Bench |
 | `src/play/depot/fault.js` | 3 | TECHNICIAN: the train as air, steel and heat, without a picture. Cocks sit behind each carriage; the pump is at the front. | PARTS, Train, make, report, CASES |
 | `src/play/depot/index.js` | 0 |  |  |
-| `src/play/depot/night.js` | 15 | NIGHT SHIFT: the first train of the day sleeps in the depot, cold, dark and in two halves. sim.jobs 'prepare' and 'couple' on the real train. | LIMIT, Current |
-| `src/play/depot/shunter.js` | 22 | SHUNTER: a handle, a fan of sidings, real carriages. Everything on the rails is sim.jobs 'shunt'; this file is hands and eyes. | Yard, shunt |
-| `src/play/depot/tech.js` | 10 | TECHNICIAN: something is wrong with a real train. Its fault, its departure and what happens after a bad repair are the simulation's. |  |
+| `src/play/depot/night.js` | 16 | NIGHT SHIFT: the first train of the day sleeps in the depot, cold, dark and in two halves. sim.jobs 'prepare' and 'couple' on the real train. | LIMIT, Current |
+| `src/play/depot/shunter.js` | 24 | SHUNTER: a handle, a fan of sidings, real carriages. Everything on the rails is sim.jobs 'shunt'; this file is hands and eyes. | Yard, shunt |
+| `src/play/depot/tech.js` | 11 | TECHNICIAN: something is wrong with a real train. Its fault, its departure and what happens after a bad repair are the simulation's. |  |
 | `src/play/depot/yard.js` | 4 | SHUNTER: the rules that need no picture. A small solver knows how few couplings a slip needs; the puzzle itself is sim.jobs 'shunt'. | PULL, CAP, NAME, solve, SHIFTS |
 
 ## src/play/drive
@@ -119,21 +128,21 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | File | KB | What it is | Exports |
 |---|---|---|---|
 | `src/play/manager/bot.js` | 4 | PLAYERS WHO ARE NOT PEOPLE: for tests, the autopilot, and nobody else. night(B) does the evening's work, call(B) answers a small question. | player |
-| `src/play/manager/core.js` | 37 | STATION MANAGER, the rules without a page. Runs in node too (tools/play-manager-sim.mjs). | VER, mod, eur, TRACKS, REV, EXP, fresh, Boss, topCause |
-| `src/play/manager/data.js` | 47 | STATION MANAGER, words and numbers: companies, parts of the building, teams, calls, events, chapters. No page and no simulation in here. | CYC, WIN, RUNS, RUN_NAME, TYPES, CO, coById, MODS, modById, TEAMS |
-| `src/play/manager/index.js` | 11 | STATION MANAGER: evenings at the desk, days in the living station. Rules: core.js, words: data.js, one real day: live.js, plan: plan.js, screens: ui.js, lights on the rails: scene.js. docs/ARCHITECTURE.md, section Manager. |  |
+| `src/play/manager/core.js` | 39 | STATION MANAGER, the rules without a page. Runs in node too (tools/play-manager-sim.mjs). | VER, mod, eur, TRACKS, REV, EXP, fresh, Boss, topCause |
+| `src/play/manager/data.js` | 48 | STATION MANAGER, words and numbers: companies, parts of the building, teams, calls, events, chapters. No page and no simulation in here. | CYC, WIN, RUNS, RUN_NAME, TYPES, CO, coById, MODS, modById, TEAMS |
+| `src/play/manager/index.js` | 14 | STATION MANAGER: evenings at the desk, days in the living station. Rules: core.js, words: data.js, one real day: live.js, plan: plan.js, screens: ui.js, lights on the rails: scene.js. docs/ARCHITECTURE.md, section Manager. |  |
 | `src/play/manager/live.js` | 25 | ONE DAY OF THE PLAN IN THE REAL SIMULATION: lays on the trains, passes lateness from a train to the one it comes back as, counts everything, and carries out what the manager decides. | Live |
 | `src/play/manager/plan.js` | 14 | THE PLAN YOU CAN TOUCH: tracks from top to bottom, two hours from left to right. By night you drag trains on it, by day the same picture shows where they really are. | PlanView |
 | `src/play/manager/scene.js` | 5 | THE STATION AS THE MANAGER SEES IT: sleeping parts, the ways of a train lit up on the real rails while you drag it, red where two of them meet, arcs where people change. | Scene |
-| `src/play/manager/ui.js` | 33 | THE MANAGER'S DESK: six pages by night, one strip by day. Cream enamel and navy like the rest of the station; every list works on an upright phone. | Desk |
+| `src/play/manager/ui.js` | 38 | THE MANAGER'S DESK: six pages by night, one strip by day. Cream enamel and navy like the rest of the station; every list works on an upright phone. | Desk |
 
 ## src/play/pass
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/play/pass/cake.js` | 24 | THE CAKE: a late train, a real connection, and a case with a bad wheel. The case has its own momentum, and the cake remembers everything. | caseRig, carry, reveal |
+| `src/play/pass/cake.js` | 25 | THE CAKE: a late train, a real connection, and a case with a bad wheel. The case has its own momentum, and the cake remembers everything. | caseRig, carry, reveal |
 | `src/play/pass/chess.js` | 8 | THE LAST MOVE: a small chess board on a table, enough rules to know a legal move and a checkmate, and an opponent who thinks for exactly as long as is polite. | parse, legal, name, GAMES, lastMove |
-| `src/play/pass/class.js` | 32 | TWO BY TWO: lead eight children through the station with one finger, from above. They walk the way you walked. Nobody tells you if one is missing. | lead |
-| `src/play/pass/clock.js` | 27 | UNDER THE CLOCK: find somebody you have never seen by what they see. Every answer on the phone is read from the simulation at that moment. | hunt |
+| `src/play/pass/class.js` | 35 | TWO BY TWO: lead eight children through the station with one finger, from above. They walk the way you walked. Nobody tells you if one is missing. | lead |
+| `src/play/pass/clock.js` | 28 | UNDER THE CLOCK: find somebody you have never seen by what they see. Every answer on the phone is read from the simulation at that moment. | hunt |
 | `src/play/pass/index.js` | 0 | PASSENGER: all scenes and games of this group. |  |
 | `src/play/pass/lib.js` | 15 | PASSENGER GAMES, SHARED: borrowing real people and giving them back, seeing with their eyes, colours in words, two people talking, small panels of our own. | cl, borrow, pauseOne, colour, traits, MARKS, sees, inView, hallCount, goodHour |
 | `src/play/pass/scenes.js` | 10 | SHORT SCENES FOR STORY OF A TRAIN: somebody you have never seen, the bad wheel, the late runner. | doorNear |
@@ -141,10 +150,10 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 ## src/play/platform
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/play/platform/announce.js` | 28 | ANNOUNCER, "Your attention please": the station from above, a wooden mixing desk below. Slot a tape, open the right zones, hold the key and pace the words between the trains. The crowd believes what it heard, and nothing else. | mic |
-| `src/play/platform/ask.js` | 8 | WHAT PEOPLE ASK at the information desk, made from what they really need. Every question knows which places are a right answer and how the person says it a second time, more plainly. | kindsFor, strip, viaOf, placeQuestion, trainQuestion, foreign, BACK, THANKS |
-| `src/play/platform/desk.js` | 28 | HELP DESK, "Ask me": the person at the counter is real, so is the queue. Pick up their little wooden figure and set it down where they should go. They walk there. If you were wrong, they walk back. | lookAt, describe, desk |
-| `src/play/platform/dispatch.js` | 29 | DISPATCHER: "Right away". One hand on the whistle, one on the baton, eyes down the train. Design: docs/games/platform.md | stand, verdict |
+| `src/play/platform/announce.js` | 36 | ANNOUNCER, "Your attention please": the station from above, a wooden mixing desk below. Slot a tape, open the right zones, hold the key and pace the words between the trains. The crowd believes what it heard, and nothing else. | chances, mic |
+| `src/play/platform/ask.js` | 8 | WHAT PEOPLE ASK at the information desk, made from what they really need. Every question knows which places are a right answer and how the person says it a second time, more plainly. | kindsFor, strip, viaOf, REACH, placeQuestion, trainQuestion, foreign, BACK, THANKS |
+| `src/play/platform/desk.js` | 29 | HELP DESK, "Ask me": the person at the counter is real, so is the queue. Pick up their little wooden figure and set it down where they should go. They walk there. If you were wrong, they walk back. | lookAt, describe, desk |
+| `src/play/platform/dispatch.js` | 34 | DISPATCHER: "Right away". One hand on the whistle, one on the baton, eyes down the train. Design: docs/games/platform.md | stand, verdict |
 | `src/play/platform/doodle.js` | 6 | DRAWINGS: what somebody without a common language puts on the back of a ticket, and the little signs burnt into the wooden model. All in a 100 x 100 box, one shaky pen. | canDraw, doodle |
 | `src/play/platform/hands.js` | 6 | THE DISPATCHER'S TWO HANDS: whistle on the left, baton on the right, drawn over the station. A thumb on each. | hands |
 | `src/play/platform/index.js` | 0 | PLATFORM AND STATION TEAM. Design: docs/games/platform.md |  |
@@ -156,10 +165,10 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 ## src/play/signal
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/play/signal/box.js` | 16 | THE SIGNAL BOX WITHOUT A PICTURE: who may move, who waits for whom, what it costs. Runs in node too, so that levels can be measured. | short, Box, Hand, typeName |
+| `src/play/signal/box.js` | 17 | THE SIGNAL BOX WITHOUT A PICTURE: who may move, who waits for whom, what it costs. Runs in node too, so that levels can be measured. | short, Box, Hand, typeName |
 | `src/play/signal/calls.js` | 5 | THE TELEPHONE. It does not stop the clock. Two answers, each with its price; not answering is an answer. | Phone |
-| `src/play/signal/desk.js` | 35 | THE DESK: a tiled relay panel in front of the window. Ten tracks at the bottom, three lines at the top, a small train for every train outside. Draw a way with a finger. | INK, Desk, NAME |
-| `src/play/signal/index.js` | 13 | SIGNAL BOX: the game, its levels, and two scenes for Story of a Train. |  |
+| `src/play/signal/desk.js` | 36 | THE DESK: a tiled relay panel in front of the window. Ten tracks at the bottom, three lines at the top, a small train for every train outside. Draw a way with a finger. | INK, Desk, NAME |
+| `src/play/signal/index.js` | 15 | SIGNAL BOX: the game, its levels, and two scenes for Story of a Train. |  |
 | `src/play/signal/levels.js` | 6 | LEVELS: a real day of the calendar, extra trains laid on in the real timetable, and what goes wrong. | layOn, LEVELS, levelById, moves |
 
 ## src/ride
@@ -188,7 +197,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/sim/facilities.js` | 11 | PLACES: queues that shuffle, counters that need staff, stock that runs out, machines that break, gates, bins, seats. | SELF, openHours, createFacilities |
 | `src/sim/index.js` | 19 | THE CLOCKWORK. createSim({seed}) builds a station that runs itself. Pure JS: no DOM, no three.js. | CLOCK, createSim |
 | `src/sim/inspect.js` | 14 | LOOKING CLOSER: turns raw state into sentences, tables and boards for the interface. | createInspect |
-| `src/sim/jobs.js` | 36 | JOBS A PLAYER CAN TAKE OVER. take(kind, train / turn / place, opts) → { ready, done, state, ..., finish(result), release() }. | createJobs |
+| `src/sim/jobs.js` | 37 | JOBS A PLAYER CAN TAKE OVER. take(kind, train / turn / place, opts) → { ready, done, state, ..., finish(result), release() }. | createJobs |
 | `src/sim/life.js` | 17 | LIFE ON BOARD, for play. The ordinary simulation seats, feeds and wakes people; this adds what a game can ask for: who wants something from the trolley, who | createLife |
 | `src/sim/motion.js` | 13 | BODIES IN SPACE: structure-of-arrays agent state and the per-tick movement loop (crowd steering outdoors, aisle walking on board). | MAX, STATE, POSE, ACC, createAgents |
 | `src/sim/nav.js` | 7 | WALKING SPACE. A fine 0.25 m bitmap decides what is solid; a 1 m grid carries cached distance fields, one per destination. | X0, PLAT_HALF, STAIR, fine, blockedAt, LOT_Z, regionOf, los, buildNav, cellAt |
@@ -207,8 +216,8 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/sim/town.js` | 18 | THE TOWN AT THE DOOR: people really come from somewhere. This file walks them along the pavements, decides who takes which means of transport, and hands them to the station and back. | TOWN_ACT, pathLen, LIGHTS, WAY_NAME, createTown |
 | `src/sim/townbikes.js` | 8 | BICYCLES: ridden in, locked in a real slot of the rack, still there in the evening when the owner comes back by train. | createBikes |
 | `src/sim/townfolk.js` | 32 | PEOPLE WHO ARE NOT TRAVELLING: errands, cake, ducks, dogs, swings, market days, a musician. And the shops they keep alive. | createFolk |
-| `src/sim/townroads.js` | 28 | TRAMS, BUSES, TAXIS. Timetables, doors, crowding and lateness; a rank that moves up; drivers who know the way. | createRoads |
-| `src/sim/trains.js` | 25 | LIVE TRAINS: movement, block signalling, throat interlocking, doors, station calls, turnrounds, delays with causes. | MAXT, mkSeats, createTrains |
+| `src/sim/townroads.js` | 29 | TRAMS, BUSES, TAXIS. Timetables, doors, crowding and lateness; a rank that moves up; drivers who know the way. | createRoads |
+| `src/sim/trains.js` | 26 | LIVE TRAINS: movement, block signalling, throat interlocking, doors, station calls, turnrounds, delays with causes. | MAXT, mkSeats, createTrains |
 | `src/sim/yard.js` | 3 | THE DEPOT'S TRACKS: five dead-end sidings side by side, fanning into one lead that joins the track out of the city on the S line. Pure geometry, for the | join, leadEdge, sidings, YARD |
 
 ## src/town
@@ -259,6 +268,8 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 |---|---|---|---|
 | `tools/break/all.sh` | 0 | tools/break/all.sh <out folder> <play/leave/thumbs>... : every game and scene of list.txt, three side by side, one JSON file each; finished ones are skipped, so it can be stopped and started again |  |
 | `tools/break/cost.cjs` | 7 | What a picture costs, and who asks for it. Draw calls and triangles for every view, split into picture and shadow, by owner. |  |
+| `tools/break/leak.cjs` | 3 | Ten games one after another, each played for some seconds and left, then the whole round again: what is left behind? |  |
+| `tools/break/overtaken.mjs` | 1 | A train overtaken for ever: one morning with an extra train from the depot. node tools/break/overtaken.mjs 0 (no job at all) / 1 / 2 (depot job taken and released). Healthy: 'nothing overdue'. |  |
 | `tools/break/run.cjs` | 12 | Plays one game or scene with the autopilot, or leaves it at three random moments, and reports everything that is different afterwards. |  |
 | `tools/break/sum.py` | 1 | python3 tools/break/sum.py <folder> [play/leave/thumbs] : one line per run, only what is not normal |  |
 
@@ -271,6 +282,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `tools/gestures.cjs` | 5 | real multi-touch: does the world follow the fingers, and does the canvas fill the window whatever happens while loading? |  |
 | `tools/line-ride.cjs` | 2 | pictures of the midday ride with a choice open. node tools/line-ride.cjs WxH out |  |
 | `tools/live.cjs` | 1 | runs a game as a person gets it (no test mode): node tools/live.cjs <dist> <WxH> <prefix> 'selector or js to start' secs... ; reports page errors and whether the picture moves |  |
+| `tools/merge-review.sh` | 0 | lead only: takes the reviewer's text and tools from the branch `review` into main |  |
 | `tools/modelshot-mock.js` | 2 |  | POSE, mockSim |
 | `tools/modelshot-page.js` | 3 |  |  |
 | `tools/modelshot-scenes.js` | 10 |  | scenes |
@@ -284,7 +296,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `tools/play-line-sim.mjs` | 3 | The rules played in node, without a picture: node tools/play-line-sim.mjs [idle/sensible/good] [seed] |  |
 | `tools/play-line.cjs` | 5 | Plays LINE BY LINE from the title to the last paper in a real browser page, through its own buttons. node tools/play-line.cjs sensible/idle [seed] [shotprefix] |  |
 | `tools/play-manager-sim.mjs` | 2 | The manager played in node without a picture: node tools/play-manager-sim.mjs [sensible/idle/careless/greedy/free] [days] [seed] [save.json] [v] |  |
-| `tools/play-manager-touch.cjs` | 10 | Station manager with real touches: node tools/play-manager-touch.cjs 412x915 shots/boss_t_ [full/clumsy/free/late]. DIST as for play.cjs |  |
+| `tools/play-manager-touch.cjs` | 11 | Station manager with real touches: node tools/play-manager-touch.cjs 412x915 shots/boss_t_ [full/clumsy/free/late/lose]. DIST as for play.cjs |  |
 | `tools/play-night.cjs` | 3 | plays the story by itself. node tools/play-night.cjs <chapter> <choice seed> [shots,comma] : hops to each goal and uses it; choices from the seed. Prints the script it heard and any errors. |  |
 | `tools/play.cjs` | 4 | The autopilot plays a game or a scene and takes pictures. |  |
 | `tools/pn.sh` | 0 | all five chapters at once-ish: tools/pn.sh <seed> |  |
@@ -295,6 +307,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `tools/sig.cjs` | 3 | One page load, a game played step by step, a picture in both shapes at each stop. |  |
 | `tools/simtest.mjs` | 21 | Runs the clockwork headless and checks that it is sound. |  |
 | `tools/slot.sh` | 0 | tools/slot.sh cmd args... : runs cmd when one of four slots is free, first come first served, so that helpers do not overload the machine |  |
+| `tools/smoke.cjs` | 3 | every game and option in one page: start it, let the autopilot play some seconds, leave, look for errors and leftovers. DIST=dist-x node tools/smoke.cjs [WxH] [seconds] [filter] |  |
 | `tools/solo.sh` | 0 | tools/solo.sh <name> <path>... : builds the last commit plus only the files you name into dist-<name>, so that a colleague's half-finished edit cannot break your test. Then: DIST=dist-<name> node tools/play.cjs ... |  |
 | `tools/standtest.mjs` | 1 | Can a person walk through every car and up to every seat? node tools/standtest.mjs [kind] draws a map |  |
 | `tools/still.js` | 1 |  |  |
@@ -317,10 +330,17 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `tools/review/first.cjs` | 0 | first minute of several games, nobody plays, text and overlaps: arg "game/game/game",secs-list |  |
 | `tools/review/help.cjs` | 4 | arg: policy(read/same),option,max,every |  |
 | `tools/review/idle.cjs` | 0 | arg: game[:opt],maxsec,shot-times separated by /   : nobody touches the screen (except Got it if gotit=1) |  |
+| `tools/review/ink.cjs` | 1 | one case on purpose: does a tap on the guilty part count? arg: case,region |  |
 | `tools/review/klass.cjs` | 1 | the school class: get to it quickly, then look round and find the way to the end |  |
 | `tools/review/lazy.cjs` | 2 | lazy conductor: one tool for everybody, no pictures, only the end. arg: option,tool(0 hand 1 till 2 pad 3 punch 4 = by the word under the glove),max seconds |  |
 | `tools/review/lib.cjs` | 6 | real-touch player. usage in scenario: require('./lib.cjs')(async T => {...})  Run: DIST=dist-x node tools/review/help.cjs 412x915 tag 't=1035' arg |  |
 | `tools/review/menu.cjs` | 0 |  |  |
+| `tools/review/mgrday.cjs` | 1 | manager: open the doors at once, 12x, never help: how long is a day, what is asked of me, what does the evening say. arg: camp/free,max |  |
+| `tools/review/mic.cjs` | 2 | announcer with real fingers, 412x915 only. arg: option,policy(all/right),max. all: every zone open from the start, tap the tape, hold the key. right: only the zones with a number |  |
+| `tools/review/phone.cjs` | 1 | under the clock: ask every question on the phone once, look at the answers and the pictures. arg: option |  |
+| `tools/review/press.cjs` | 1 | always the same button. arg: game,regex of the button,max : e.g. night,Knock,200 or technician:hiss,Sign,150. Choices: the first one |  |
 | `tools/review/quit.cjs` | 0 | arg: game,sec  : real pause button, Leave the job; then look at the station |  |
+| `tools/review/sigbox.cjs` | 2 | signal box with real fingers. arg: level,policy(book/mash/none),max,every. book: pulls every train to the number on its label, presses every lever that is due. mash: random pulls and levers |  |
+| `tools/review/troll.cjs` | 3 | trolley with real fingers. arg: option,policy(push/serve),max. push: hold for ever, never stop. serve: let go at "Points!" and when somebody asks; tap or drag the asked thing to the person |  |
 | `tools/review/walk.cjs` | 3 | arg: game[:opt],pick(first/last/rand),max,every  : a person who runs at the pin, presses the big button, and gives the same answer to everything |  |
 | `tools/review/worm.cjs` | 2 | arg: policy(mash/beat/none),option,max,every |  |

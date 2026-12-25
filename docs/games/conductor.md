@@ -59,6 +59,12 @@ Four people in, somebody is asleep and the next stop is theirs: a cough of the r
 - `desk.js`, `art.js`: the ticket in the hand and the leather tray; one table unit is a hundred screen points.
 - `person.js`: a face that can worry, for the people you talk to. The crowd figure is hidden while it is there.
 
+## Fairness (found by a reviewer playing badly on purpose)
+- The tools say the same words for everybody until the thumb has found the fault.
+- An odd one counts as found only if the thumb was on it; below half found, the score is capped. People without any ticket are not counted there.
+- Never more than two people in a row with nothing wrong; good ones are often odd-looking.
+- Leaving somebody unwell alone costs a star.
+
 ## The other two
-- **Trolley**: hold to push, let go before the points or something falls; everybody says what they want once; pour while the floor moves; choose the load yourself, because the last carriage is the thirstiest. Orders are what the simulation says the passengers want.
-- **Night attendant**: knock when your sleeper is quiet and the neighbours snore; two tickets for one bed; three clues to who walks the corridor. Sleepers and rooms are real, their shoes and cups are made up for the night.
+- **Trolley** (three levels): hold to push; two seconds before a jolt all glasses start to ring, let go then or something falls. Wishes are said once and stay as a small drawing over the head; on the last level the drawing fades. Pour while the floor moves. From level two you pack the trolley yourself by tapping, and the last carriage is the thirstiest. Orders are what the simulation says the passengers want.
+- **Night attendant** (three nights): read the list, remember who wanted to be woken for what, and knock on the door itself: between two snores of the sleeper, in the middle of the neighbours' (the ring shows how long the moment lasts). Night two: knock exactly as often as the list says. Night three: points turn sleepers over and the rhythm changes. Between: two tickets for one bed, and three clues to who walks the corridor, another story each night. Sleepers and rooms are real, their wishes, shoes and cups are made up for the night.

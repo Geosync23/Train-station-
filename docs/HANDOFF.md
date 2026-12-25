@@ -1,4 +1,18 @@
 # Handing the project over (or picking it up after a break)
+
+## Where things stand (25 December, 05:50 UTC)
+The owner's page shows commit `bb1b5d2` (71 of 71 games and levels start, play and leave cleanly in the smoke test). `main` is newer and builds. The builders were stopped by a weekly usage limit (resets 26 December, 16:00 UTC) in the middle of their second round; their unfinished edits are on the branch `wip`: read the difference, test, take over what is good.
+
+Open, most important first:
+1. **Trains (`src/sim/trains.js`, `terminus()`)**: a waiting train can be overtaken again and again. Cause and fix are known: in both waiting branches also wait when another train of the same line that is boarding (auth < 1, knock > 20, not held, no signal or dispatch job) has an earlier departure. Repeat with `node tools/break/overtaken.mjs 0`. An attempt is in `wip`.
+2. **Town (`src/sim/town*.js`)**: two days without gridlock; the parts `day`, `sweep`, `moments`, `shows` and `games` of the simtest have not been run on the last version.
+3. **Conductor**: punching everybody still earned two stars in shift 1; an attempt is in `wip`.
+4. **The weakest games by the review** (docs/REVIEW.md, ranking at the top): technician, announcer, trolley, night shift, manager. First changes for all of them are in `main`, not re-tested by the reviewer. Announcer changes are in `wip`.
+5. **Dispatcher without a touch**: the first train never leaves.
+6. **Speed**: docs/BREAK.md was not written yet; measured so far is in docs/RENDERING.md. A real phone was never tested, nor was sound.
+7. Second review of the reworked games, last test from a clean copy, final update of the page.
+
+How to go on: `docs/PLAN.md` (owners), `node tools/smoke.cjs` (every game in one page), `node tools/play.cjs story:first` (a whole story), `tools/merge-review.sh` (takes the reviewer's branch).
 Read this first if you are new: another account, another session, or this one after its memory was shortened.
 
 ## In one minute

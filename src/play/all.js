@@ -9,3 +9,4 @@ import './platform/index.js';
 import './manager/index.js';
 import './signal/index.js';
 import './depot/index.js';
+import './arrive/index.js';
