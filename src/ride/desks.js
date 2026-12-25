@@ -20,7 +20,7 @@ export class Labels extends Signs { put(key, r, x, y, z, tilt, w, h, off = .003,
 // ---------- enclosure of an electric cab: dash, pillars, ceiling, side and back walls around a windscreen g(u -1..1, v 0..1)
 function shellOf(b, S, c) { const { g, W, xb, H, wall, dash, trim, sx, sy, dx, dy } = c, two = (f, a, d, mat, nu = 8, nv = 2) => b.surf(mat, (u, v) => { const p = f(u), q = d(u); return p.map((k, i) => k + (q[i] - k) * v); }, nu, nv); void a; function a() { }
   two(u => g(u * 2 - 1, 0), null, u => { const p = g(u * 2 - 1, 0); return [dx, dy, (u * 2 - 1) * Math.max(c.dw, Math.abs(p[2]) * 0 + c.dw)]; }, dash, 14, 3); // shelf from the glass to the desk
-  two(u => g(u * 2 - 1, 1), null, u => [c.hx, H, (u * 2 - 1) * (W - .12)], wall, 14, 2); // header
+  two(u => g(u * 2 - 1, 1), null, u => [c.hx, H + .1 * (1 - (u * 2 - 1) ** 2), (u * 2 - 1) * (W - .12)], wall, 14, 2); // header
   for (const s of [-1, 1]) { b.tube(trim, [g(s, -.04), g(s, .3), g(s, .65), g(s, 1.03)], c.pr || .045, 8, 8); two(v => g(s, v), null, v => [c.sx[1], sy[0] + (sy[1] - sy[0]) * v, s * W], wall, 6, 2); // pillar, corner
     two(v => { const p = g(s, 0); return [p[0] + (c.sx[1] - p[0]) * v, p[1] + (sy[0] - p[1]) * v, p[2] + (s * W - p[2]) * v]; }, null, v => { const p = g(s, 0); return [p[0] + (c.sx[1] - p[0]) * v, 0, p[2] + (s * W - p[2]) * v]; }, wall, 4, 1);
     two(v => { const p = g(s, 1); return [p[0] + (c.sx[1] - p[0]) * v, p[1] + (sy[1] - p[1]) * v, p[2] + (s * W - p[2]) * v]; }, null, v => { const p = g(s, 1); return [c.hx + (c.sx[1] - c.hx) * v, H, s * (W - .12)]; }, wall, 4, 1);
