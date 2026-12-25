@@ -116,3 +116,50 @@ Played: "Out of the piano" on the beat (three stars, 40 seconds), by mashing and
 3. **The notes cover the head.** Close to the camera they are bigger than the person. Suggest: smaller, or see-through when somebody in reach is behind them.
 4. **A carrier can walk out of the station with you**, alone on an empty square: 65 seconds with nobody in reach until "Forgotten". Suggest: a warning at the door ("They are going out. Last heads"), and a quicker end outside.
 5. "One heads. The clock struck twelve", at 11:11. Suggest: another sentence when the tune dies early, and the plural.
+
+## Announcer: Your attention please
+*The whole hall listens to one thumb. A lovely desk and a clear cause and effect, with too little to say.* Fun 6, clarity 5, beauty 8.
+Played on b295bf3: "Testing, testing" with real touches upright (every zone open and the key held: no star; the numbered zones, spoken slowly: 238 of 268, two stars), no input (no star), "The swap" by the autopilot sideways. Not played: Fog, Friday.
+1. **More than half of the shift is silence.** A good player is done with each message in ten seconds and then sees "quiet": 57 to 100 of 173 seconds. The rule is ten seconds. Suggest: the next tape waits until the desk is free and then comes; between them small ones (a lost child, a car in the bus lane, Otti's birthday).
+2. **The most important rule is hidden.** Holding the key where it is means talking too fast; nobody understands a word (6 of 54), and the train is gone before the card explains it. That the key can be pulled down is said in the last line of that card. Suggest: the words appear at the speed one speaks and turn to mush visibly; an arrow under the thumb during the first message.
+3. **An open zone from the last message costs points in the next** ("5 times you told people who did not need to know"). That is a price for tidiness, not for a decision. Suggest: faders fall back by themselves.
+4. The first sign says "One change, one last call" from the first to the last second; it should say what is on the tape.
+5. The people who are wrong are red points of six pixels in a hall of a thousand. When they turn round, nobody sees it, and it is the reward. Suggest: a short look at the crowd after a good message, as it turns.
+
+## Trolley: Two at a time
+*A real tray in a real aisle, and the best small talk on the train. The pushing is the weak half.* Fun 6, clarity 6, beauty 8.
+Played: with real touches upright (pushing without letting go, stopping but not serving, serving), autopilot on both express and commuter. Not finished by thumb: my serving script could not follow every wish.
+1. **The wishes disappear before one can act on them.** They are shown while the thumb still pushes, and when "Serve them" begins there are only two "?" left. Tap to hear them again: "Is that all?", which is not the wish. Suggest: the wish stays as a small drawing (cup, slice) after the sentence has gone.
+2. **Not serving costs 30 seconds per pair of standing still.** "Never mind." comes after half a minute. Suggest: 12 seconds, with the face changing on the way.
+3. **"Let go when the wheels rattle" is luck for a beginner.** "Points!" and "Curve!" appear at the moment of the jolt; the autopilot at 90% still loses soup, tea and wine, ends with 1 and 0 stars. Suggest: the rattle comes a second before, seen in the cups.
+4. **The first minute is a form.** Six lines of plus and minus before the player has seen a single passenger; "Off we go" with everything at four is as good as any. Suggest: begin in the aisle, load only from the second level, and there with a hint worth reading.
+5. Bubbles of two neighbours cover the face of the front one; "Points!" is drawn on top of people's heads in white.
+
+## Night attendant: Wake room fourteen
+*Small, warm and complete: a corridor of wood and blue doors, and a rule one understands in one breath.* Fun 7, clarity 7, beauty 8.
+Played: always knocking at once (one star, 38%), no input, autopilot (31 seconds, 100%).
+1. **It is over in half a minute if one is good**, and there is only one night. Suggest: three stations in one night, each with a new rule: a dog that hears everything, a room that wants to be woken gently, a heater that covers the noise.
+2. **The knocking is looked for in a diagram, not at a door.** The two waves are clear, but the picture behind them stands still: a blank wooden wall takes half the screen sideways. Suggest: the doors breathe (light under the door, curtain, shoes hopping) and the diagram gets small.
+3. **Without a touch the first room waits for one minute** before the round goes on. Suggest: 20 seconds, then the sleeper wakes alone and is cross.
+4. Always knocking still gives a star and 52% for "Quiet knocks", although slippers fly every time.
+
+## Shunter: Tea in the middle
+*A real puzzle with real buffers. For people who like it, the best game here; for everybody else it starts too coldly.* Fun 7, clarity 6, beauty 7.
+Played: autopilot in two shifts (108 and 239 seconds), first shift without input sideways. The driving by thumb was not judged.
+1. **The same carriage has the same colour as its neighbour.** At night the sleeping car, the night coach and the dining car are dark blue roofs; the labels of the first shift are gone, on purpose, but the roofs do not differ at all. Suggest: something to notice from above: a chimney on the dining car, lamps, a white roof.
+2. **Without a touch nothing ever happens**: old Benno repeats the same sentence after 30 and 99 seconds. Suggest: he does the first coupling himself.
+3. **Much of the time is driving out and back** (15 seconds a move, ten moves by lamplight). Suggest: faster when the way is free, and the points already turn while the last carriage rolls over them.
+4. Sideways all carriages lie in the upper left fifth of the picture and are 25 pixels high; the turntable and the empty yard get the rest. Suggest: frame the tracks, not the yard.
+5. The labels of two neighbours touch ("Tea car" and "Old coach").
+
+## Technician: It makes a noise
+*Listening with a finger is a fine idea, and the underside of a train is a good place. It explains with a paragraph what the hands could find out.* Fun 6, clarity 5, beauty 7.
+Played: signing at once (no star, as it should be), no input, autopilot (22 seconds). The search by thumb was not finished.
+1. **The lesson is 65 words in one card** before anything has been touched: pump, gauge, cocks, hose, valve, tank, spanner. Suggest: three moments: the gauge sinks (pump it), a cock glows (close it), then "listen".
+2. **After the departure time nothing happens.** The clock counts "+0:01 late" and on, the same picture for 90 seconds. Suggest: the driver leans in every ten seconds, the passengers are heard, the next train is on the board.
+3. **"Hold to listen" is drawn on top of the lesson card** (and three times over each other after quick taps).
+4. **The end card contradicts itself**: "Late, but it runs" beside "Time to spare 108 s", for somebody who signed after two seconds and did not repair anything.
+5. The number of the carriage stands behind the small map ("4 No. 1"), and "Sign it off" covers the next one.
+
+## Night shift (depot)
+Fun 6, clarity 7, beauty 7. Two short, handsome scenes (wake the train, join the halves), 51 seconds with the autopilot. It ends when it begins to be a shift. The switches in the dark and the soft touch of the halves are worth a second train that is awkward.
