@@ -53,6 +53,7 @@ Looks only; life is in the next section. Every position both sides need is in `s
 | `districts.js` | blocks, villas, allotments, works, canal with lock, ring lane, scattered houses |
 | `harbour.js` | basin west of the canal (x 156..207, z -116..-90): steps to sit on, storehouses, lifting bridge, boats; crane, tour boat and swans move (functions of time, not simulated) |
 | `yard.js` | depot: `GROUND, RECT, TABLE, STALLS, HUT, BENCH`; `town.table.rotation.y` turns the turntable. Rails come from `src/sim/yard.js` |
+| `throat.js` | ballast field between the lines: `bed()` is two flat boxes whose shader reads the distance to the nearest rail from a small table (rust, oil, weeds, puddles by `U.uWet`, snow beside the rails); `throat()` places huts, lamps, troughs, flowers and the old signal bridge only where `railDist` leaves room. `report.skipped` lists what found none |
 | `edges.js` | where things end: grass creeping into the yard, canteen carriage, gardens, beer garden behind the market hall, orchards, sheep, windmill. `town.fringe.keep` lists circles no scattered house may stand in |
 | `clock.js`, `fun.js` | noon ritual; fountains, carousel, chimney smoke, swings, crossing lights |
 | `facade.js`, `plants.js`, `mats.js` | houses near and far; trees, hedges, flowers; materials, light pools, water |
