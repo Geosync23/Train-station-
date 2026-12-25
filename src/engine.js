@@ -47,12 +47,12 @@ function soil() { const on = tf && tf.mode == 'side' && rig.pitch < .3 && rig.di
     E.time += dt; fr++; U.uTime.value = E.time; E.before?.(dt); advance(dt); if ((skyT -= dt * Math.max(1, E.speed)) < 0 || !S.sunDir) { skyT = 1; const k = E.clock || sim.time; S.setTime(k.minute, k.week ?? sim.time.week, k.weather || sim.time.weather); }
     const own = E.camera?.(dt); if (!own) { focusCam(dt); rig.update(dt); soil(); } const go = E.paused ? 0 : E.speed; st.group.visible = wd.group.visible = !E.away; if (!E.away) { roof(dt); st.update(sim, dt * Math.min(go, 2)); wd.update(sim, dt * Math.min(go, 3), rig.t, rig.dist, E.time); } const a = go ? sim.alpha : 1;
     fleet.update(sim, a, dt * go, S.cam); crowd.update(sim, a, dt, S.cam, E.focusOverride || (tf ? { trainId: tf.id, car: tf.car, mode: tf.mode } : null)); mark();
-    S.focus.dist = rig.dist; S.focus.range = tf ? 26 : Math.max(14, rig.dist * .5); S.dof = E.dof ?? (tf ? (tf.mode == 'side' ? .55 : .8) : U.uStyle.value == 3 ? 0 : cl(1.05 - Math.abs(Math.log(rig.dist / 170)) * .14, .4, 1)); S.fitShadow(rig.t, rig.dist); E.after?.(dt); S.render(fr % 2 == 0 || rig.dist < 90); snd.update(sim, S.cam, rig.t, rig.dist, go);
+    S.focus.dist = rig.dist; S.focus.range = tf ? 26 : Math.max(14, rig.dist * .5); S.dof = E.dof ?? (tf ? (tf.mode == 'side' ? .55 : .8) : U.uStyle.value == 3 ? 0 : cl(1.05 - Math.abs(Math.log(rig.dist / 170)) * .14, .4, 1)); S.fitShadow(rig.t, rig.dist); E.after?.(dt); if (!E.noDraw) S.render(fr % 2 == 0 || rig.dist < 90); E.overlay?.(dt); snd.update(sim, S.cam, rig.t, rig.dist, go);
   }
   // the picture may be skipped while a full-screen panel is open: E.hidden = true keeps the simulation running
   function start_() { let l = performance.now(); S.r.setAnimationLoop(n => { const dt = Math.max(0, Math.min(.1, (n - l) / 1000)); l = n; adapt(dt); if (E.hidden) { E.time += dt; E.before?.(dt); advance(dt); E.after?.(dt); } else frame(dt); }); }
   function jump(w, d, m) { leaveTrain(); E.sel = null; sim.jump(w, d, m); skyT = -1; st.lastMin = -9; st.boardT = 0; }
   const view = (o, instant) => { leaveTrain(); rig.fly(o, o.k); if (instant) { Object.assign(rig, { yaw: rig.g.yaw, pitch: rig.g.pitch, dist: rig.g.dist }); rig.t.copy(rig.g.t); } };
-  Object.assign(E, { THREE, S, st, wd, rig, sim, fleet, crowd, snd, U, frame, start: start_, jump, view, enterTrain, leaveTrain, setCar, trainById, carById, carPose, agentPos, objPos, pick, ground, project, setStyle: i => { U.uStyle.value = i; } }); Object.defineProperty(E, 'focus', { get: () => tf });
+  E.jumpTo = jump; Object.assign(E, { selPos, THREE, S, st, wd, rig, sim, fleet, crowd, snd, U, frame, start: start_, jump, view, enterTrain, leaveTrain, setCar, trainById, carById, carPose, agentPos, objPos, pick, ground, project, setStyle: i => { U.uStyle.value = i; } }); Object.defineProperty(E, 'focus', { get: () => tf });
   window.G = E; return E;
 }

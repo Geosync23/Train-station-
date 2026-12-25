@@ -7,3 +7,6 @@
 - `python3 tools/sheet.py out.png cols files...`: contact sheet.
 Every scene: finish it with the autopilot, with clumsy thumbs (late, shaky, letting go), and leave half way; then look at pictures upright (412x915) and sideways (915x412).
 Limits: software rendering here is slow, so frame rate on a phone, vibration and sound cannot be judged.
+
+## Testing beside colleagues
+`tools/solo.sh <name> <your paths...>` builds the last commit plus only your files into `dist-<name>`, so a colleague's half-finished edit cannot break your test. Then run the tools with `DIST=dist-<name>`. If the build fails there is no `dist-<name>`, so you can never test an old page by mistake.

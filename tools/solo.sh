@@ -1,0 +1,3 @@
+#!/bin/bash
+# tools/solo.sh <name> <path>... : builds the last commit plus only the files you name into dist-<name>, so that a colleague's half-finished edit cannot break your test. Then: DIST=dist-<name> node tools/play.cjs ...
+set -e; n=$1; shift; r=$(cd "$(dirname "$0")/.." && pwd); w=${TMPDIR:-/tmp}/station-solo-$n; rm -rf "$w" "$r/dist-$n"; mkdir -p "$w"; cd "$r"; git archive HEAD | tar x -C "$w"; for p in "$@"; do mkdir -p "$w/$(dirname "$p")"; rm -rf "$w/$p"; cp -r "$p" "$w/$p"; done; ln -s "$r/node_modules" "$w/node_modules"; (cd "$w" && node tools/build.mjs --out=out); mv "$w/out" "$r/dist-$n"; rm -rf "$w"

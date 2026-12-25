@@ -37,16 +37,22 @@ game({ id: 'conductor', group: 'crew', name: 'Conductor', line: 'Everybody has a
   options: K => [{ id: 'shift1', name: 'First shift', text: 'Valid and expired', stars: 2, locked: false }],   // optional: days, levels
   *script(H, c, K) { const r = yield* H.play('cond_check', { train, rules }); ...; return { title, text, rows: [['Fines', '€120']], score }; } });
 ```
+Extras for a game's menu page: `first` (option chosen at first), `extra(K)` returns HTML, buttons in it with `data-q="x"` call `act('x', K)`. End card: `next: { id, option, label }` offers the next level; `quiet: true` leaves out the card (the game showed its own).
+
+Test: `node tools/play.cjs <game[:option]|scene> 412x915 shots/x_ "" t=1035` lets the autopilot play and takes a picture at every change of scene (`quit=9` leaves after nine seconds, `skill=.4` plays badly, `skill=none` does nothing). `src/play/selftest.js` (`_kit`) shows every part of the kit in use.
+
 Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On board · `drive` Driver · `signal` Signal box · `platform` Platform and station team · `depot` Depot · `manager` Station manager · `extra` Something else.
 
 `H.play(id | def, ctx)` · `H.card(role, name, line)` · `H.idle(until, text)` (watch, then fast-forward, never over ten real seconds of nothing) · `H.results` · `H.total()`.
 
 ## The kit `K`
 - `K.E` engine, `K.sim`, `K.W` (inner world of the simulation), `K.t` play time, `K.port` (upright?), `K.rng`.
-- `K.me` the walking figure: `put(x,z,ry)`, `board(train,car,x,z)`, `go(x,z)` (generator), `x z ry train car`, `frozen`, `look`. `K.me.on` false means there is no figure in this game. View from above is offered wherever walking is used.
+- `K.figure(look?)` puts a walking figure into the world and returns it (`K.noFigure()` removes it; the kit removes it when the game ends). `K.me` is that figure: `put(x,z,ry)`, `board(train,car,x,z)`, `go(x,z)` (generator), `x z ry train car`, `frozen`, `look`. `K.me.on` false means there is no figure in this game. View from above is offered wherever walking is used.
 - `K.goal(title, line, target)`; target is a world point, an agent index or an object id, shown as a pin and an arrow at the edge of the screen.
 - `K.spot({ at|agent|obj, r, label, go })` something nearby the big button can do. `K.say(who, text, secs)`, `K.phone(who, text, replies)` (generator, returns the chosen index), `K.ask({ who, text, opts: [{ t, s, r }] })` (generator), `K.toast(text)`, `K.teach(key, title, text)` (generator, once per player: explains a rule at the first mistake).
 - `K.cam(o)`: fixed or moving shot `{ at:[x,y,z], yaw, pitch, dist, fov, snap }` or a function returning one. `K.eye({ pos:[x,y,z], look:[x,y,z], fov })`: a first-person or close-up camera. `K.seat(train, car, seat)`: from a passenger seat.
+- `K.view(v)` / `K.cab(train)` / `K.seat(train, car, seat)`: views from `src/ride`, return `{ view, close() }`; dragging looks around with the player's settings.
+- `K.talk(who, text)` (generator, waits for a tap), `K.fade(fn, text)` (generator: dark, do fn, light), `K.fork(generator)` runs beside the scene, `K.keep = [agents]` people the walking camera must not hide, `K.bot` is `{ skill }` while the autopilot plays.
 - `K.speed(n)`, `K.buzz(ms)`, `K.sfx(name)`, `K.save(key, value)`, `K.load(key)`, `K.set` settings (`invert`, `look`, `buzz`).
 - Close-up stages: `K.table()` returns a small three.js scene with its own light drawn over (or in place of) the station, for desks, tools, trays and tickets: `{ scene, camera, grab({ objs, plane, onGrab, onMove, onDrop }), ray(x,y), close() }`. This is where most hands-on work happens. Panels alone are not a game: give each game its own signature mechanic.
 - Widgets `K.w` (all return 0..1, all have an autopilot): `hold, needle, dial, slide, choose, sort, swipe, trace, tapmany`.
@@ -64,3 +70,4 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 ## What exists
 | Game | Group | Files | State |
 |---|---|---|---|
+| Story of a Train | story | `src/play/story.js` | the director is ready, waiting for scenes |
