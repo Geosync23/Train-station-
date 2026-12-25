@@ -50,3 +50,17 @@ It rings; it does not stop the clock. Two answers, each with its price in people
 - *"I do nothing."* Trains stand, the counter runs, nobody is harmed, the staff take over the moment you leave.
 
 Easy to finish: a level ends after its trains, whatever the counter says. Hard to perfect: three stars mean losing clearly fewer minutes than the automatic box does on the same traffic (measured, not guessed).
+
+## Measured
+Lost minutes on the same trains (seed 7, `src/play/signal/box.js` runs without a picture). *par* is what the automatic box loses, *gold* (three stars) what a planning autopilot reaches or nearly reaches. Runs differ by up to a fifth.
+
+| Level | Automatic box | Autopilot | par | gold |
+|---|---|---|---|---|
+| Quiet Sunday | 344 | 343 | 344 | 360 |
+| Saturday shoppers | 9,900 to 12,400 | 11,400 to 14,400 | 11,000 | 9,900 |
+| Monday morning | 8,100 to 8,400 | 6,600 to 7,200 | 8,300 | 6,900 |
+| Points out of order | 15,800 | 12,300 to 13,100 | 15,800 | 13,200 |
+| Snow | 6,400 | 4,700 to 5,000 | 6,400 | 5,000 |
+| Harbour festival | 8,800 | 6,700 to 7,500 | 8,700 | 7,000 |
+
+Weak: on Saturday the autopilot never beat the automatic box, so three stars there are not proven.
