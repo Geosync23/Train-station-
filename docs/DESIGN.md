@@ -35,3 +35,5 @@ Fast rhythm (a two-minute dwell is a scene), shared track as the big puzzle, the
 - Voices and running jokes: Otti, the retired conductor who still turns up every day to check the clocks. The pigeon called Direktor. The coffee machine at Espresso Uno that everybody has a theory about. Announcements are text and slightly too honest.
 
 - **No depth of field by default.** The blur is a setting that starts switched off; no view may depend on it.
+- **People behind train windows are real 3D people**, in every view; painted figures are only the light fallback in Settings.
+- **The page runs very smoothly on the owner's top-end phone** (25 December, with the finished town at rush hour). There is room for more people later; it was asked to keep that as an option, not to do it yet.
