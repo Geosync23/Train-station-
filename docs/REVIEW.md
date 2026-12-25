@@ -26,3 +26,13 @@ Played: shift 1 upright by the clock without looking round (0 stars: two trains 
 4. **"A lamp is still lit. Tap that door"** also appears when the lamp is out of the picture (second train), with no arrow. The red arrows that do appear belong to late runners, which nobody says. Suggest: a lamp-shaped arrow at the edge of the screen in shift 1, a small running figure for runners.
 5. **The same goal text stays when the train has gone** ("Something is caught. Tap that door" over the empty track at 18:08).
 6. **The people in the train are dark blobs without faces**, three hand-widths from the eye. Suggest: light in the carriage, or curtains of reflection.
+
+## Help desk: Ask me
+*The best first minute in the station: a wooden toy, a face, a sentence that means something else.* Fun 8, clarity 7, beauty 9.
+Played: the first morning upright, reading the question and carrying the figure (3 stars, 61 seconds of play, one wrong answer). Not yet played: landscape by touch, days 2 to 4. Always giving the same answer sends people back and was not yet measured to the end.
+1. **The lesson card is covered by the desk's own parts.** "The timetable knows" appears behind the question and the Timetable button, which hide half of the text and the top of "Got it". The pause menu will have the same fault. Cause: `ui.root.append(e)` in `desk.js` puts the bubble after `#pover`. Fix: `insertBefore(e, ui.$over)`, as the conductor does; the dispatcher's scale and labels are appended in the same way.
+2. **A right answer is laughed at.** "My sister lives in Seebad." The timetable shows a train to Seebad from track 7; I sent her there; "The man at track 7 laughed." By the code a train counts only if it leaves in more than 34 seconds, while the paper lists it from 14. Suggest: strike out trains that can no longer be reached, or let her come back and say "It left while I was reading the sign."
+3. **"Nobody came back" on the end card, and somebody did** (the row below says "at the second try").
+4. **The same words twice in a row.** Kofi and Moritz, one after the other: "It is urgent. I would rather not say it louder." Suggest: no line twice in a shift.
+5. **It is over in a minute** (the menu promises four). The first day may be short, but it ends just as it begins to be a crowd. Suggest: ten people, the last three at once.
+6. Track pieces 3 and 4, 7 and 8 and so on look alike and the finger covers them; the name tag above the finger saves it. Keep that tag.
