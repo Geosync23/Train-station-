@@ -45,7 +45,7 @@ The real passengers cost .3 to .8 million here; with their switch in Settings of
 
 Other games now, after twelve seconds: Announcer 3,266 (481) / 3,463 (477) · Trolley 3,198 (492) / 3,271 (488) · Conductor 3,128 (374) / 3,417 (454) · Under the clock 2,717 / 3,513 · Help desk 2,373 (439) / 2,716 (483) · Earworm 2,369 / 2,657 · Night attendant 2,356 / 2,769 (385) · Station manager 2,164 / 1,884 · Driver 2,144 / 2,619 · Two by two 2,072 / 2,111 · Signal box 1,835 / 2,203 · Night shift 1,575 / 1,964 · Shunter 1,432 / 1,637 · The cake 1,118 / 1,355 · Technician 79 / 86 (the station behind the bench is not drawn).
 
-**The limits** are 3.5 million upright and 4.5 sideways; the owner's phone draws this very smoothly. Everything measured keeps them, except the people in the hall upright, 1% over.
+**The limits** are 3.5 million upright and 4.5 sideways; the owner's phone draws this very smoothly. Everything measured keeps them, except the people in the hall upright, 1% over; the platform comes close when a train is full.
 
 **Script** is no problem: .2 to 1.5 ms for an ordinary frame, simulation included.
 
@@ -72,7 +72,7 @@ Bookings for every train times 1.5 and 2 and the caps raised, on a private copy 
 | of them aboard / in town / in hall and on platforms | 918 / 706 / 1,550 | 1,642 / 711 / 2,098 | 1,720 / 729 / 3,080 |
 | Simulation, one tick (ten a second) | 3.7 ms | 4.4 ms | 4.9 ms |
 | The slowest ticks (1 in 100) | 15 ms | 17 ms | 16 ms |
-| Changing the calendar | 2.3 s | 2.7 s | 3.2 s |
+| Building the simulation at the start | 2.3 s | 2.7 s | 3.2 s |
 | Script for one picture, hall sideways | 1.6 ms | 2.0 ms | 2.5 ms |
 | Triangles: opening view | 2,865 / 3,192 | 2,988 / 3,331 | 3,099 / 3,461 |
 | Hall | 3,057 / 3,697 | 3,117 / 3,827 | 3,178 / 3,949 |
@@ -82,7 +82,7 @@ Bookings for every train times 1.5 and 2 and the caps raised, on a private copy 
 
 Times on this machine while other tests ran; read them against each other, not as phone times. (Triangles of today differ from the table above because a little more time had passed.)
 - **People are cheap.** Twice as many cost 60 to 450 thousand triangles, no draw call and about one millisecond. The town and the building cost far more than the crowd.
-- 1.5 times fits everywhere except among the people upright, which is over already; twice is 3 to 9% over in that view and on the platform upright.
+- Against the limits of 3.5 and 4.5 million: upright, the platform is at the limit today, 3% over with either number; among the people 2% over at 1.5 times and 9% at twice, sideways 3% at twice. Hall and opening view always fit.
 - **What stands in the way:** `MAX` = 6,144 places for people (`src/sim/motion.js`), of which 5,608 were used at the peak with twice as many: beyond that it has to grow. The cap of 3,600 plus the town is set in `src/sim/index.js` and again every second in `src/sim/town.js`. Trains are limited to 1.08 times their seats (`src/sim/timetable.js`).
 - Nobody got stuck in that minute. A whole day with more people was not run, nor what queues and gates do with it; only one minute was watched.
 
