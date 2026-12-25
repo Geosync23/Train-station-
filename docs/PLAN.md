@@ -15,7 +15,7 @@ Status: [ ] open · [~] in work · [x] done and looked at
 
 ## Order and owners
 ### Round 1: foundations
-- [~] Town look: `src/town/*`, world edges (helper `town`)
+- [x] Town look: `src/town/*`, world edges, depot yard, shop dressing (helper `town`, paused with everything committed; resume for polish)
 - [~] Town life: trams, buses, bicycles, taxis, walkers, shops; people really come from there (`src/sim/town*.js`, helper `flow`)
 - [x] Rail simulation for games: onward journeys, taking over jobs, true tickets, depot and shunting (`src/sim/jobs.js`, `onward.js`, `tickets.js`, `life.js`, `depot.js`). Left out: trains returning to the depot at night
 - [x] Watching: cab view, seat view, 3D cutaway in place, countryside beyond the map (`src/ride/*`, helper `views`)
