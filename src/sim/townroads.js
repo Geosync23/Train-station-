@@ -66,7 +66,7 @@ export function createRoads(W, T) {
   // ---- buses, taxis: called by cars.js for every one of them on the road
   const speed = c => Math.abs(c.x + 126) < 5 ? (c.z > -66 && c.z < 74 ? 6 : 9.5) : 5;
   function drive(v, dt) {
-    if (v.kind == 'taxi') return taxi(v, dt); if (v.state == 'coming' && v.path.stop - v.s < .12 || v.state == 'stop') { v.v = 0; v.wait = 1; atStop(v, dt); if (v.state == 'going') { v.wait = 0; v.pull = true; } return; }
+    if (v.kind == 'taxi') return taxi(v, dt); if (v.state == 'coming' && v.path.stop - v.s < .12 || v.state == 'stop') { v.v = 0; v.wait = 1; atStop(v, dt); if (v.state == 'going') { v.wait = 0; v.pull = true; v.stillFor = 0; } return; }
     if (v.pull) { if (!C.pullClear(v)) { v.v = 0; v.stillFor += dt; return; } v.pull = false; } C.roll(v, v.state == 'coming' ? v.path.stop : 1e9, speed(v), dt); if (v.s > v.path.len - .5) { v.dead = v.off = true; }
   }
   // ---- waiting at a stop
@@ -90,7 +90,7 @@ export function createRoads(W, T) {
     t.rest = t.state == 'rank' && !(t.go && rank[0] === t);
     if (t.wait > 0) { t.wait -= dt; t.v = 0; t.braking = true; if (t.wait > 0) return; if (t.state == 'dropping') { const j = t.job; t.job = null; if (j) { const g = j.run.turn.state == 'cancelled' ? null : T.party(j.run, j.kind, Math.min(j.n, 4), 'taxi'); if (g) { fromTaxi(g, t, t); T.start(g, ID.portal); fare(t); } t.wait = 1.5; return; } rank.push(t); t.state = 'rank'; } }
     if (t.state == 'coming') { const dropping = t.job, p = t.path; if (!dropping && !rank.includes(t) && t.s > sAt(p, dropZ) - 40) { rank.push(t); t.state = 'rank'; } C.roll(t, dropping ? sAt(p, dropZ) : rankS(p, NR - 1), speed(t), dt); if (dropping && sAt(p, dropZ) - t.s < .15) { t.state = 'dropping'; t.wait = 1.6; } return; }
-    if (t.state == 'rank') { const k = rank.indexOf(t); if (t.go && k == 0) { rank.shift(); t.state = 'fare'; t.pull = true; } else return C.roll(t, rankS(t.path, k), 3.2, dt); }
+    if (t.state == 'rank') { const k = rank.indexOf(t); if (t.go && k == 0) { rank.shift(); t.state = 'fare'; t.pull = true; t.stillFor = 0; } else return C.roll(t, rankS(t.path, k), 3.2, dt); }
     if (t.state == 'fare') { if (t.pull) { if (!C.pullClear(t)) { t.v = 0; t.stillFor += dt; return; } t.pull = false; } C.roll(t, 1e9, speed(t), dt); if (t.s > t.path.len - .5) { t.dead = t.off = true; t.state = 'away'; t.go = false; t.party = 0; t.load = null; t.back = W.now + rng.range(50, 150); } }
   }
   const fare = t => { const f = Math.round((7 + rng.next() * 17) * 2) / 2; t.fares++; t.earned += f; T.today.taxiFares++; T.today.takings += f; return f; };

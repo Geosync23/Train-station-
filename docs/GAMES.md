@@ -22,6 +22,8 @@ scene({ id: 'disp_flag', group: 'platform', role: 'Dispatcher', name: 'Right awa
 `yield 2` waits two seconds of play, `yield () => test` waits for something, bare `yield` waits a frame, `yield* other()` runs another generator. Quitting calls `return()` on the generator, so **clean-up belongs in `finally`**; hooks from `K.on` are removed by the kit.
 - `c` (context): `train` (live train or null), `turn` (its place in the timetable), `story` (true inside Story of a Train), plus whatever a game adds.
 - `alike: 'face'`: scenes with the same word never appear together in one story.
+- `bad: true`: drawn first on a bad day. What a scene leaves for the next one is in `LINKS` in `story.js` (a sentence on the next card and a real change of mood); scenes read `c.trail[id]` (score, note and whatever else they returned).
+- `kinds: ['bad']`: only in these kinds of story (`arrival`, `turnaround`, `quick`, `first`, `bad`).
 - `solo: true` keeps a scene out of stories; `key: true` always includes it; `cap: 60` most play-seconds a story waits before leaving it out.
 - A scene works on any suitable train, by night and in snow, cleans up, and can be finished by the autopilot.
 
@@ -79,8 +81,9 @@ Groups (menu order): `story` Story of a Train · `pass` Passenger · `crew` On b
 | The cake | pass | `src/play/pass/cake.js` | a case with a bad wheel, three connections |
 | Conductor | crew | `src/play/crew/conductor.js`, `shift.js`, `cases.js`, `adapter.js`, `desk.js`, `art.js`, `person.js` | eight shifts and any train; scenes `cond_check`, `cond_trouble`; design in docs/games/conductor.md |
 | Trolley | crew | `src/play/crew/trolley.js` | three levels; scene `cond_trolley` |
-| Night attendant | crew | `src/play/crew/night.js` | one night; scene `cond_night` |
+| Night attendant | crew | `src/play/crew/night.js` | three nights; scene `cond_night` |
 | (short scenes) | pass | `src/play/pass/scenes.js` | `pass_meet`, `pass_case`, `pass_run` |
+| (arrivals, bad day) | platform | `src/play/arrive/` | `arr_gates`, `arr_left`, `arr_crowd` (`bad: true`); design in docs/games/arrive.md |
 | Earworm | extra | `src/play/extra/tune.js` | you are a tune: four levels; design in docs/games/extra.md |
 | Station manager | manager | `src/play/manager/` | campaign `camp` (six chapters, an ending) and `free` (everything open); scene `mgr_day`; how it works in ARCHITECTURE.md, Manager |
 | Nobody noticed (driver) | drive | `src/play/drive/` | six shifts and an open cab; scenes `drive_in`, `drive_out`; design in docs/games/driver.md |

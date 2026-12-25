@@ -71,6 +71,10 @@ Every position comes from `src/town/plan.js`. The town runs when `createSim` get
 
 **Tests.** `node tools/simtest.mjs town` runs two days: vehicles apart, nobody forgotten, all counters agree with real people, the town does not empty. The same checks run inside every other part.
 
+**Crossings.** Pedestrian lights run a 29 s round. At the tram tracks people yield, but after 14 s of waiting trams that can still brake stop for them (`c.since`, `c.open`).
+
+**Measured** (week 20 or 21, seed 7). A Tuesday brings about 880 people on foot, 730 by tram, 330 by bus, 230 by taxi and 145 by bicycle; the others come by U-Bahn and car. Two days: no gridlock, about 25 people a day give up waiting. Cost is about 1.8 times that of the station without a town (30 against 16 ms of processor time per simulated second in the morning rush, on a loaded machine), a jump takes under a second. Missed trains on a full Wednesday: 270 with the town, 203 before; satisfaction .72 against .73.
+
 ## Games: taking part in the railway (`src/sim/jobs.js onward.js tickets.js life.js depot.js`)
 Everything here works on the one running simulation. Nothing happens until it is called, and everything can be handed back at any moment. "s" are motion seconds (3 to a clock minute), distances metres, speeds m/s. `t` is a train from `sim.trains`, `i` an agent index.
 
@@ -141,6 +145,9 @@ One evening at the desk, one day in the real simulation, again and again. `sa.mg
 - **`plan.js`** the timetable you touch (canvas; also the moving strip by day). **`scene.js`** the decisions in 3D: sleeping parts under sheets, a ribbon on the chosen track, red rings at a clash, arcs for connections. **`ui.js`** the desk and the day strip. **`index.js`** scene `mgr_day`, game `manager`, chapters, the ending. **`bot.js`** five test players.
 - **The pattern**: two hours, repeated from 06:00 to 22:00. A stand blocks its track from 16 minutes before arrival to 9 after departure. Two trains on one line need 22 minutes between them (14 on the fast line). Measured in the simulation: the north and south lines carry five trains in two hours only in a perfect rhythm, four in comfort; the fast line eight and six. One more, and the delays never drain.
 - **Changing trains** takes 18 minutes on the same platform, about 44 plus twice the platforms in between across the hall.
+- **The clock of the campaign**: every chapter has `days` (its last day), `need` (trains promised to the town, also a fifth part of the daily score) and `hours` (blocks of two hours the station is open: the first chapters have short days). `left()`, `late()`; once in a campaign `plead()` buys two more days, after that the ministry signs and the chapter starts again from `M.back`. `on` in EVENTS: questions that come on a fixed evening (the roof, the bus, the cold); what is not paid for stays as `M.flags`.
+- **Neglect**: rails wear by the train; below 60% they rattle, below `BAR` (40%) the track stays closed and its trains do not run.
+- **Time**: "Next" runs at 16 times (20 on short days) and slows down for a question or an open train card.
 - **Money**: the companies pay less for late trains (60% of the fee over 5 minutes, 25% over 15) and the town's grant follows punctuality (all of it from 80% on time, a tenth at 35%). Without that, careless play got rich.
 - **Simulation hooks** (only while the game runs, `W.G`): `track(n, t)` may a train stand here; `T.moveTo(unit, n)` moves a booked train; `X.transfer(i, to)` and `W.G.change` choose a connection; the feel hook passes the reason. `setGame(null)` clears them.
 - **Tests**: `tools/play-manager-sim.mjs` whole campaigns without a picture, `tools/play-manager-touch.cjs` real touches in the page (see TESTING.md).

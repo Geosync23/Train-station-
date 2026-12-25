@@ -2,7 +2,7 @@
 import { D, trackPlatform } from './core.js';
 const ORDER = ['bakery', 'side', 'benches', 'market', 'clock', 'machines', 'north', 'tram', 'tickets', 'noodle', 'depot', 'far', 'info', 'pretzel', 'wcN', 'park', 'coffee', 'fast', 'news', 'flowers', 'lounge', 'nightline', 'book', 'lockers', 'piano', 'pharmacy'], ON = { N: [1, 2, 3, 4], E: [4, 5, 6, 7], S: [7, 8, 9, 10] };
 export function player(kind) {
-  if (kind == 'idle') return { night: B => { B.M.ask = null; return []; }, call: () => { } };
+  if (kind == 'idle') return { night: B => { const M = B.M; if (M.ask) B.answer(1); return []; }, call: () => { } };
   const careless = kind == 'careless', greedy = kind == 'greedy';
   return {
     night(B) {

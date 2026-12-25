@@ -9,7 +9,7 @@ export class PlanView {
   size() {
     const p = this.c.parentElement; if (!p) return false; const w = Math.max(200, p.clientWidth), dpr = Math.min(2.5, window.devicePixelRatio || 1), n = this.rows.length, L = this.live, H = this.o.height ? this.o.height() : 400;
     this.G = 32; this.top = 24; this.tray = !L && (this.held ? this.tray : this.B.M.plan.some(e => !e.tr) ? 50 : 0); const use = ['N', 'E', 'S'].filter(l => this.B.M.plan.some(e => this.B.line(e) == l)); this.ls = L ? [] : use; this.lh = H < 400 ? 14 : 19; const foot = this.ls.length ? this.ls.length * this.lh + 20 : 2;
-    this.rh = clamp((H - this.top - this.tray - foot) / Math.max(1, n), L ? 22 : H < 400 ? 24 : 32, L ? 40 : 76); const h = Math.ceil(this.top + this.tray + this.rh * n + foot); if (this.w != w || this.h != h || this.dpr != dpr) { this.w = w; this.h = h; this.dpr = dpr; this.c.width = w * dpr; this.c.height = h * dpr; this.c.style.height = h + 'px'; } this.k = (w - this.G - 4) / CYC; return true;
+    this.rh = clamp((H - this.top - this.tray - foot) / Math.max(1, n), L ? 22 : H < 400 ? 24 : 32, L ? 58 : 76); const h = Math.ceil(this.top + this.tray + this.rh * n + foot); if (this.w != w || this.h != h || this.dpr != dpr) { this.w = w; this.h = h; this.dpr = dpr; this.c.width = w * dpr; this.c.height = h * dpr; this.c.style.height = h + 'px'; } this.k = (w - this.G - 4) / CYC; return true;
   }
   X(m) { return this.G + m * this.k; } Y(tr) { return this.top + this.tray + this.rows.indexOf(tr) * this.rh; }
   trayX(i) { return this.G + i * 92; }

@@ -4,7 +4,7 @@ import { edges } from '../../network.js'; import { trackZ, platforms, trackPlatf
 export class Scene {
   constructor(E, B) { this.E = E; this.B = B; this.g = new THREE.Group(); this.g.renderOrder = 40; E.S.scene.add(this.g); this.closed = new Closed(E); this.key = ''; this.t = 0; this.pulse = []; this.match(); E.roofPref = 'off'; }
   // the sleeping kit asks a few questions; answer them from the manager's books
-  get C() { const B = this.B; return { hallOpen: k => B.hallOpen(k), shedOpen: k => B.shedOpen(k), has: id => id == 'machines' || id == 'benches' ? B.has(id) : B.has(id) || !D.modById[id] }; }
+  get C() { const B = this.B; return { hallOpen: k => B.hallOpen(k), shedOpen: k => !this.dark && B.shedOpen(k), has: id => id == 'machines' || id == 'benches' ? B.has(id) : B.has(id) || !D.modById[id] }; }
   match() { this.closed.match(this.C); } wake() { this.closed.wake(this.C); }
   mat(col, o) { return new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthTest: false, depthWrite: false, side: 2, toneMapped: false }); }
   ribbon(P, w, col, o, y = 1.1) { const n = P.length, v = new Float32Array(n * 6), ix = []; for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2; v.set([P[i][0] + nx, P[i][1] + y, P[i][2] + nz, P[i][0] - nx, P[i][1] + y, P[i][2] - nz], i * 6); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(v, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, this.mat(col, o)); m.renderOrder = 40; m.frustumCulled = false; this.g.add(m); return m; }

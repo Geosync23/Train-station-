@@ -21,8 +21,8 @@ const third = (c, n) => c < n / 3 ? 'near the front' : c >= n * 2 / 3 ? 'near th
 // what the driver says. Truthful, unless it is that kind of driver
 export const report = (f, n, r) => f.kind == 'leak' ? pick(['The pressure will not stay up. I pump, it sulks.', 'The gauge sinks while I look at it. It does it on purpose.'], r) : f.kind == 'crack' ? `Something knocks. Once for every turn of a wheel, ${third(f.car, n)}.` : `It smells of burnt toast ${third(f.car, n)}. The kitchen says it is not them.`;
 export const CASES = [
+  { id: 'knock', name: 'Something knocks', text: 'Sixteen wheels, one hammer', cars: 4, kinds: ['crack'], secs: 90, teach: 'crack' },
   { id: 'hiss', name: 'A quiet hiss', text: 'Four carriages, one leak', cars: 4, kinds: ['leak'], secs: 110, teach: 'leak' },
-  { id: 'knock', name: 'Something knocks', text: 'Twenty wheels, one hammer', cars: 5, kinds: ['crack'], secs: 90, teach: 'crack' },
   { id: 'toast', name: 'Burnt toast', text: 'A smell with two possible causes', cars: 5, kinds: ['hot', 'stuck'], secs: 100, teach: 'hot' },
   { id: 'certain', name: 'The driver is certain', text: 'And has been wrong before', cars: 6, kinds: ['leak', 'crack', 'hot', 'stuck'], secs: 130, wrong: true },
   { id: 'three', name: 'Three before nine', text: 'Three trains, one after the other', cars: 6, kinds: ['leak', 'crack', 'hot', 'stuck'], secs: 95, rounds: 3 },

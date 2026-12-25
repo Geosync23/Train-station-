@@ -16,7 +16,7 @@ A train will not leave: something is wrong, and the driver's description is not 
 - **Noticed.** A needle that sinks, a warm hand, one brake block that has not moved when all the others stand clear.
 - **Worked out.** Halving: a leak in four carriages is found in two tests. A hot wheel has two causes, and air in the pipe tells them apart.
 - **Price.** Seconds until the departure of a real train; it leaves late if you are late. A good part replaced costs 25 of them. Signing off without a repair is allowed, and the train is then late with a fault on board.
-- **Grows.** A leak; a cracked wheel; a smell with two suspects; a driver who is certain and wrong; three trains in a row.
+- **Grows.** The hammer (a cracked wheel); the gauge (a leak); the hand: a smell with two suspects; a driver who is certain and wrong; three trains in a row.
 - Not built: isolating or giving up a carriage; hatches.
 - *Bored player:* "I open everything." The clock does not allow it. "I guess." One in six.
 
