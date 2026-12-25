@@ -11,6 +11,7 @@ By `breaker`, who built none of the games. Software-drawn browser on four cores:
 | The same 96 (with the newer ones), current main | fe393e2 | still running |
 | Each left by the real buttons at three random moments, then five minutes of railway | same | still running |
 | Clumsy thumbs for a minute: taps, drags, two fingers, pause, turning the phone | same | still running |
+| Main menu: every page looked at, then mishandled for a minute (taps, back, turning, close and reopen, games started and left), both shapes | 9e1688d | pass: 1,285 touches, 33 turns, 21 games left, no error, no dead end. One wish: the switches in Settings are 34 pixels high, small for a thumb |
 | Twelve games one after another, then again | faec846 | no leak: second round flat (first 8 games of it; my time limit ended the run) |
 | Clean copy: clone, `npm ci`, both builds, one game in each | fe393e2 | pass: Driver and Conductor played to the end; the small build is 2.4 MB, .9 MB packed |
 
@@ -91,7 +92,7 @@ Times on this machine while other tests ran; read them against each other, not a
 2. The town: 500 to 1,400 thousand triangles in most views, half of it shadow. Trees 300 metres away have 650 to 920 each. Only needed for weaker phones.
 
 ## Tools (`tools/break/`)
-`run.cjs` one game played, left or mishandled · `all.sh` every game of `list.txt`, three at a time, can be interrupted · `sum.py` only what is not normal · `cost.cjs` triangles and calls by owner · `hitch.cjs` slowest frames and what they did · `leak.cjs` · `overtaken.mjs`, `foot.mjs`, `aboard.mjs` for the simulation · `quality.mjs` · `more.mjs` (what more people cost).
+`run.cjs` one game played, left or mishandled · `all.sh` every game of `list.txt`, three at a time, can be interrupted · `sum.py` only what is not normal · `cost.cjs` triangles and calls by owner · `menu.cjs` the main menu · `hitch.cjs` slowest frames and what they did · `leak.cjs` · `overtaken.mjs`, `foot.mjs`, `aboard.mjs` for the simulation · `quality.mjs` · `more.mjs` (what more people cost).
 
 ## Not tested
 A real phone: frame rate, heat, memory of the browser, sound, vibration. Memory was only counted in geometries, textures and programs. Safari and Firefox. More than about six minutes of play in one go.
