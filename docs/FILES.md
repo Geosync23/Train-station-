@@ -8,7 +8,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/carplans.js` | 9 | INTERIOR PLANS. Car-local metres: +x toward the car's front, z across (interior half-width 1.38), floor at y=CAR_FLOOR above rail. | CAR_FLOOR, plans, consists, GAP |
 | `src/chores.js` | 0 | CHORES: things that will be wanted soon and take a moment to build (the inside of a carriage, a person seen close up). They are built ahead in small pieces while nobody is watching closely: | chore, left, work |
 | `src/dress.js` | 10 | DRESSING OF THE STATION: what makes a shop a particular shop. Menus, goods on the counters, posters, hanging baskets. | dress |
-| `src/engine.js` | 17 | THE ENGINE: the living station without any interface. Each prototype in src/games/<name>/ builds on this. See GAMES.md. | TEST, createEngine |
+| `src/engine.js` | 18 | THE ENGINE: the living station without any interface. Each prototype in src/games/<name>/ builds on this. See GAMES.md. | TEST, createEngine |
 | `src/kit.js` | 23 | GEOMETRY + MATERIAL KIT. Everything solid in the world shares ONE uber-material driven by vertex attributes, so a whole building is one draw call. | U, PAT, m, patch, makeOpaque, makeGlass, Builder, Signs, peelable |
 | `src/layout.js` | 10 | THE STATION PLAN. Single source of truth for where everything is. Metres. | FLOOR, HALL, SHED, PLAZA, PLATFORM, platforms, trackZ, trackPlatform, BUFFER_X, gates |
 | `src/main.js` | 35 | THE STATION PAGE: everything around the picture (clock, buttons, sheets, calendar, lenses, film). The picture itself is engine.js; the games are play/. |  |
@@ -143,7 +143,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 ## src/play/pass
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/play/pass/cake.js` | 25 | THE CAKE: a late train, a real connection, and a case with a bad wheel. The case has its own momentum, and the cake remembers everything. | caseRig, carry, reveal |
+| `src/play/pass/cake.js` | 26 | THE CAKE: a late train, a real connection, and a case with a bad wheel. The case has its own momentum, and the cake remembers everything. | pairFor, caseRig, carry, reveal |
 | `src/play/pass/chess.js` | 8 | THE LAST MOVE: a small chess board on a table, enough rules to know a legal move and a checkmate, and an opponent who thinks for exactly as long as is polite. | parse, legal, name, GAMES, lastMove |
 | `src/play/pass/class.js` | 36 | TWO BY TWO: lead eight children through the station with one finger, from above. They walk the way you walked. Nobody tells you if one is missing. | lead |
 | `src/play/pass/clock.js` | 28 | UNDER THE CLOCK: find somebody you have never seen by what they see. Every answer on the phone is read from the simulation at that moment. | hunt |
@@ -278,11 +278,16 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `tools/break/all.sh` | 0 | tools/break/all.sh <out folder> <play/leave/thumbs>... : every game and scene of list.txt, three side by side, one JSON file each; finished ones are skipped, so it can be stopped and started again |  |
 | `tools/break/cost.cjs` | 7 | What a picture costs, and who asks for it. Draw calls and triangles for every view, split into picture and shadow, by owner. |  |
 | `tools/break/foot.mjs` | 1 | A train ends out of sight at the very moment somebody is in its door. node tools/break/foot.mjs |  |
+| `tools/break/gone.cjs` | 1 | The menu looks at a train, the train's journey ends, the player goes back to the station: does the picture go on? With the live loop. DIST=dist-x node tools/break/gone.cjs |  |
 | `tools/break/hitch.cjs` | 3 | The slowest frames of a game (script only, nothing drawn) and what they were doing; also whether a full-screen close-up hides a station that is still being drawn. |  |
 | `tools/break/leak.cjs` | 3 | Ten games one after another, each played for some seconds and left, then the whole round again: what is left behind? |  |
+| `tools/break/left.py` | 1 | python3 tools/break/left.py <folder> : what the leaving runs found different afterwards, most frequent first |  |
+| `tools/break/menu.cjs` | 9 | The main menu, first page by page (does it fit, is every button big enough and in reach), then mishandled for a while with real touches: taps, back, turning the phone, close and reopen, start a game and quit back. |  |
+| `tools/break/more.mjs` | 1 | What more people cost the simulation: node more.mjs <src folder>  (rush hour: half a minute to settle, one minute measured, processor time) |  |
 | `tools/break/overtaken.mjs` | 1 | A train overtaken for ever: one morning with an extra train from the depot. node tools/break/overtaken.mjs 0 (no job at all) / 1 / 2 (depot job taken and released). Healthy: 'nothing overdue'. |  |
 | `tools/break/quality.mjs` | 2 | The automatic quality on make-believe phones: goes down in steps, comes back, never flickers. node tools/break/quality.mjs |  |
 | `tools/break/run.cjs` | 12 | Plays one game or scene with the autopilot, or leaves it at three random moments, and reports everything that is different afterwards. |  |
+| `tools/break/sit.cjs` | 2 | A long sitting: DIST=dist-x node tools/break/sit.cjs 0 10 (rounds from, to; two minutes of play each): menu, a game, the station, inside a train, again and again; prints memory and errors |  |
 | `tools/break/sum.py` | 1 | python3 tools/break/sum.py <folder> [play/leave/thumbs] : one line per run, only what is not normal |  |
 
 ## tools

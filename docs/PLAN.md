@@ -31,14 +31,14 @@ Status: [ ] open · [~] in work · [x] done and looked at
 - [x] Passenger stories: Under the clock, Two by two, The cake (helper `stories`, waiting for reviews)
 - [x] Something nobody asked for: Earworm (helper `stories`)
 ### Round 3: hard looks
-- [~] Two independent reviewers on their own machines: `critic` in its third, short round (docs/REVIEW.md); `breaker` with lighter drawing and automatic quality (docs/BREAK.md)
+- [x] Two independent reviewers on their own machines: `critic` three rounds (docs/REVIEW.md); `breaker` with lighter drawing and automatic quality (docs/BREAK.md)
 - [x] Weakest games sent back and improved (two rounds)
-- [ ] Final test from a clean copy; station page updated
+- [x] Final test from a clean copy; station page updated
 
 ## Finished means
-- [ ] Story of a Train plays through in every kind, on real trains
-- [ ] every game reaches its end without errors and can be left half way
-- [ ] the conductor stands alone
+- [x] Story of a Train plays through in every kind, on real trains
+- [x] every game reaches its end without errors and can be left half way
+- [x] the conductor stands alone
 - [x] the manager works as it is and as a campaign
-- [ ] every game looked at upright and sideways
-- [ ] documents up to date
+- [x] every game looked at upright and sideways
+- [x] documents up to date

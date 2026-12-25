@@ -13,6 +13,7 @@ By `breaker`, who built none of the games. Software-drawn browser on four cores:
 | Clumsy thumbs for a minute each, 96 runs: 18,222 touches, 572 turns of the phone, 880 pauses | 4883ea1 | pass: no game broke, nobody was stuck, nothing left behind (`mgr_day` as above) |
 | Smoke test, 73 games and levels in one page, both shapes | 4977f85 | pass (in two parts; my time limit cut the first) |
 | Main menu: every page looked at, then mishandled for a minute (taps, back, turning, close and reopen, games started and left), both shapes | 9e1688d | pass: 1,285 touches, 33 turns, 21 games left, no error, no dead end. One wish: the switches in Settings are 34 pixels high, small for a thumb |
+| A long sitting (`sit.cjs`): 34 minutes of play in two runs of 20 and 14, menu, every game for 15 s, station, inside trains | main after 8ecf671 | pass in the second run: no error; memory level, shapes level off once every game was visited. The first run reached 20 minutes, its error list was cut off by a time limit |
 | Twelve games one after another, then again | faec846 | no leak: second round flat (first 8 games of it; my time limit ended the run) |
 | Clean copy: clone, `npm ci`, both builds, one game in each | fe393e2 | pass: Driver and Conductor played to the end; the small build is 2.4 MB, .9 MB packed |
 
