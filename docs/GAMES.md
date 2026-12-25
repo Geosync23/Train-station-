@@ -24,6 +24,7 @@ scene({ id: 'disp_flag', group: 'platform', role: 'Dispatcher', name: 'Right awa
 - `alike: 'face'`: scenes with the same word never appear together in one story.
 - `bad: true`: drawn first on a bad day. What a scene leaves for the next one is in `LINKS` in `story.js` (a sentence on the next card and a real change of mood); scenes read `c.trail[id]` (score, note and whatever else they returned).
 - `kinds: ['bad']`: only in these kinds of story (`arrival`, `turnaround`, `quick`, `first`, `bad`).
+- `types: ['night']`: only for these kinds of train. `pax: 9`: only with at least so many people aboard.
 - `solo: true` keeps a scene out of stories; `key: true` always includes it; `cap: 60` most play-seconds a story waits before leaving it out.
 - A scene works on any suitable train, by night and in snow, cleans up, and can be finished by the autopilot.
 
