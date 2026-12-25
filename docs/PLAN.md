@@ -17,20 +17,20 @@ Status: [ ] open · [~] in work · [x] done and looked at
 ### Round 1: foundations
 - [~] Town look: `src/town/*`, world edges (helper `town`)
 - [~] Town life: trams, buses, bicycles, taxis, walkers, shops; people really come from there (`src/sim/town*.js`, helper `flow`)
-- [~] Rail simulation for games: onward journeys, taking over jobs, true tickets, depot (`src/sim/jobs.js`, `src/sim/onward.js`, helper `rails`)
+- [x] Rail simulation for games: onward journeys, taking over jobs, true tickets, depot and shunting (`src/sim/jobs.js`, `onward.js`, `tickets.js`, `life.js`, `depot.js`). Left out: trains returning to the depot at night
 - [x] Watching: cab view, seat view, 3D cutaway in place, countryside beyond the map (`src/ride/*`, helper `views`)
 - [~] Station manager (`src/play/manager/*`, helper `boss`)
 - [x] Shared kit, menu, settings, Story of a Train director; engine shared by the station page (lead)
 ### Round 2: games
 - [~] Conductor, first and excellent; trolley; night attendant (helper `conductor`)
-- [ ] Driver (lead or `views` after the cab)
+- [x] Driver: Nobody noticed (`src/play/drive`)
 - [~] Signal box · Shunter · Technician (helper `signal`)
 
 - [~] Dispatcher, help desk, announcer, lost property, assistance, duty manager (helper `platform`)
 - [~] Passenger stories (helper `stories`)
 - [~] Something nobody asked for (helper `stories`)
 ### Round 3: hard looks
-- [ ] Two independent reviewers who try to break it and say which parts are chores
+- [~] Two independent reviewers who try to break it and say which parts are chores (first one, `critic`, running: docs/REVIEW.md)
 - [ ] Weakest games sent back and improved
 - [ ] Final test from a clean copy; station page updated
 
