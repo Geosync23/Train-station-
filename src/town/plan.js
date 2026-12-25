@@ -136,3 +136,23 @@ export const solids = [[-61, 101, -9, 124], [-91.7, -5.7, -80.3, 5.7], ...[-48, 
 // the harbour: a basin west of the canal, beside the throat. Water inside x0..x1, z0..z1 at canal.y; steps to sit on in the south, going down towards -z from y 1 in five steps of .74, 2 m deep
 export const harbour = { x0: 156, x1: 207.5, z0: -116, z1: -90, steps: { x0: 164, x1: 196, z: -80 }, crane: { x: 178, z: -120.4 } };
 export const canal = { half: 4.5, y: -3.6, pts: [[212, -452], [212, 404], [216, 440], [238, 505], [285, 575], [360, 625]], lock: { z0: 372, z1: 396 }, yAfter: -2, boat: { len: 14, w: 2.1 } };
+// ---------------------------------------------------------------- places further out where people sit (src/sim/townplaces.js): harbour, beer garden, boules, depot canteen
+// added after the homes, so that no door changes its node
+{ const hx = harbour.steps, WY = canal.y;
+  n('hN0', -96, -59.2); n('hN1', -65, -59.6); n('hN2', -6, -60.2); n('hN3', 0, -64.2, .85); n('hN4', 147, -64.2, .85); n('hN5', 147.6, -77.2); n('endHN', 147.6, -158); // along the north side of the station
+  chain(['walk0', 'hN0', 'hN1', 'hN2', 'hN3', 'hN4'], 1.4); e('hN4', 'hN5', 1.6); e('hN5', 'endHN', 1.4);
+  n('hP0', 158, -79.2); n('hP1', 170, -76.9); n('hP2', 182, -79.5); n('hP3', 199, -79.8); chain(['hN5', 'hP0', 'hP2', 'hP3'], 1); chain(['hN5', 'hP1', 'hP2'], .8); // promenade above the steps
+  for (let i = 0; i < 4; i++) n('hS' + i, 182, -81 - i * 2 - .4, 1 - (i + 1) * .74); n('hL', 182, -91.6, WY + .42); chain(['hP2', 'hS0', 'hS1', 'hS2', 'hS3', 'hL'], .8); // the stairs in the middle
+  n('hB0', 204.1, -89, 1.02); n('hB1', 204.1, -117, 1.02); n('hQ1', 192, -117.9); n('hQ2', 155, -118.4); n('hW', 155, -89); chain(['hP3', 'hB0', 'hB1', 'hQ1', 'hQ2', 'hW', 'hP0'], 1); // over the lifting bridge and round the basin
+  n('gW', -64.2, 93); n('gM', -42.4, 93); n('gG', -42.4, 101); chain(['hallC', 'gW', 'gM', 'gG'], 1.2); [102.8, 108.5, 115.5, 121.6].forEach((z, r) => { ['a', 'b', 'c', 'd'].forEach((c, k) => n('g' + c + r, [-55.6, -48.4, -41.2, -34][k], z)); chain(['ga' + r, 'gb' + r, 'gc' + r, 'gd' + r], .4); }); chain(['gG', 'gc0', 'gc1', 'gc2', 'gc3'], .8); // beer garden: aisles between the tables
+  n('gE', -24.6, 100); n('gB', -25.4, 109); n('gB1', -25.4, 115.2); e('gM', 'gE', 1.2); chain(['gE', 'gB', 'gB1'], .8);
+  n('cDoor', 252, 149, -.3); n('cYard', 246.5, 122, -.3); e('cDoor', 'cYard', 1); }
+export const places = (() => { const H = harbour, node = k => nodeId[k], steps = [], quay = [], garden = [], canteen = [], up = Math.PI;
+  for (let i = 0; i < 4; i++) for (let x = H.steps.x0 + 1.4; x < H.steps.x1 - 1; x += .95) if (Math.abs(x - 182) > 1.7) steps.push({ x, z: -81.85 - i * 2, y: 1 - (i + 1) * .74, sink: .45, ry: up, node: node('hS' + i), row: i });
+  for (const x of [165.5, 172.5, 187.5, 194.5]) for (const q of [-.5, .5]) quay.push({ x: x + q, z: -78.4, y: 1, ry: up, node: node(x < 180 ? 'hP1' : 'hP2') });
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { if (i == 3 && j == 2) continue; const x = -52 + i * 7.2, z = 105 + j * 7; for (const s of [-1, 1]) for (const q of [-.65, .65]) garden.push({ x: x + q, z: z + s * .72, y: 1, ry: s < 0 ? 0 : up, node: node('g' + 'abcd'[i] + (j + (s > 0 ? 1 : 0))), table: i * 3 + j }); }
+  for (let i = 0; i < 4; i++) { const x = 245 + i * 2.7 + (i > 1 ? 5 : 0); for (const s of [-1, 1]) canteen.push({ x: x + s * .35, z: 148 + s * .75, y: -.3, ry: s < 0 ? 0 : up, node: node('cDoor') }); }
+  return { steps, quay, garden, canteen, swans: [171, 175.6, 187, 191].map(x => ({ x, z: -93, y: canal.y + .42, ry: up, node: node('hL') })), kiosk: [190.8, 192, 193.2].map(x => ({ x, z: -118.9, y: 1, ry: up, node: node('hQ1') })),
+    boat: [[193, -114.35], [195.1, -114.3], [193, -110.85], [195.3, -110.9]].map(([x, z]) => ({ x, z, y: canal.y + 1.1, ry: z < -112 ? 0 : up })), houseboat: { x: 158.9, z: -109, y: canal.y + .98, ry: up }, bench: [[-21.5, 116.2], [-20.5, 116.2], [-13.5, 116.2], [-12.5, 116.2]].map(([x, z]) => ({ x, z, y: 1, ry: up, node: node('gB1') })),
+    boules: { ends: [{ x: -22.6, z: 111.4, ry: Math.PI / 2 }, { x: -22.4, z: 112.9, ry: Math.PI / 2 }], jack: { x: -13, z: 112 } }, bar: { x: -33.4, z: 116.4, node: node('gd2') }, round: ['hP2', 'hP3', 'hB0', 'hB1', 'hQ1', 'hQ2', 'hW', 'hP0'].map(node),
+    bus: { pts: [[330, -72.2], [186, -72.2, 8], [178, -74, 6], [163, -74, 6], [155, -72.2, 8], [143.7, -72.2, 7], [143.7, -300]], x: 170, wait: { x: 170, z: -76.8, node: node('hP1') } } }; })();

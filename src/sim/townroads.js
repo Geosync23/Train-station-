@@ -67,7 +67,7 @@ export function createRoads(W, T) {
   const speed = c => Math.abs(c.x + 126) < 5 ? (c.z > -66 && c.z < 74 ? 6 : 9.5) : 5;
   function drive(v, dt) {
     if (v.kind == 'taxi') return taxi(v, dt); if (v.state == 'coming' && v.path.stop - v.s < .12 || v.state == 'stop') { v.v = 0; v.wait = 1; atStop(v, dt); if (v.state == 'going') { v.wait = 0; v.pull = true; v.stillFor = 0; } return; }
-    if (v.pull) { if (!C.pullClear(v)) { v.v = 0; v.stillFor += dt; return; } v.pull = false; } C.roll(v, v.state == 'coming' ? v.path.stop : 1e9, speed(v), dt); if (v.s > v.path.len - .5) { v.dead = v.off = true; }
+    if (v.pull) { if (!C.pullClear(v)) { v.v = 0; v.stillFor += dt; return; } v.pull = false; } C.roll(v, v.state == 'coming' ? v.path.stop : 1e9, speed(v), dt); if (v.s > v.path.len - .5) { v.dead = v.off = true; T.folk.places.leaves(v); }
   }
   // ---- waiting at a stop
   R.stopFor = (way, home) => { if (way == 'bus') { const n = next('bus'); return n && soon('bus') && sB.wait.length + R.heading(sB.id, -1) < 20 ? pick(sB, 'bus', home) : null; } const c = LINES.south.some(l => l[2].includes(home)) ? 'south' : LINES.north.some(l => l[2].includes(home)) ? 'north' : rng.chance(.5) ? 'north' : 'south'; const n = next(c); return n && soon(c) && stopOf(c).wait.length + R.heading(stopOf(c).id, -1) < 20 ? pick(stopOf(c), c, home) : null; }; const soon = key => trips.some(t => t.key == key && t.state == 'planned' && goal(0, t) > W.now + 35 && goal(0, t) < W.now + 90); // it takes 40 to 60 seconds to get there
