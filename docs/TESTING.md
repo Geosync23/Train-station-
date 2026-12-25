@@ -4,6 +4,7 @@
 - `tools/slot.sh <cmd>`: every browser run goes through this (three at a time on this machine).
 - `DIST=dist-x node tools/multi.cjs shots/name_ 412x915 "t=480" "js1" "js2"`: one page load, a picture after each piece of JS (`G` is the engine, `pose(x,y,z,dist,yaw,pitch)` moves the camera).
 - `node tools/play.cjs <game|scene:id|story:kind> [WxH] [out] [secs,secs...] [key=value...]`: plays with the autopilot and takes pictures (see the header of the file).
+- `node tools/ride.cjs shots/x_ 412x915 "t=600&w=20&day=5" "return cab('commuter')" "return away('bullet', 3300, 30, 'seat')"`: views from inside the trains, also beyond the map (helpers in `tools/ride-page.js`); prints draw calls and triangles. `node tools/standtest.mjs`: every car can be walked.
 - `python3 tools/sheet.py out.png cols files...`: contact sheet.
 Every scene: finish it with the autopilot, with clumsy thumbs (late, shaky, letting go), and leave half way; then look at pictures upright (412x915) and sideways (915x412).
 Limits: software rendering here is slow, so frame rate on a phone, vibration and sound cannot be judged.
