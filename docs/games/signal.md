@@ -38,7 +38,7 @@ It rings; it does not stop the clock. Two answers, each with its price in people
 
 ## Scenes for Story of a Train
 - `sig_in` (A 18): this train is coming, its track may or may not be free, the rest of its line is yours for that minute.
-- `sig_out` (D 92): get it out through the traffic.
+- `sig_out` (D 86, before the dispatcher: the way stays green for them): get it out through the traffic.
 
 ## Attack by a bored player
 - *"I draw every way as soon as I can."* Then you lock the throat for forty seconds at a time and the counter runs. The desk shows how long a lock was held for nothing.

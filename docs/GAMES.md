@@ -29,7 +29,7 @@ scene({ id: 'disp_flag', group: 'platform', role: 'Dispatcher', name: 'Right awa
 |---|---|---|
 | `C` cold start, depot | 0–9 | wake the train, checks, couple, bring it to the platform |
 | `A` arriving | 10 on board before arrival · 18 signal box · 24 driver brakes to the mark · 30 platform · 34 doors · 36 goodbye, helping hands · 40 barrier, lost property |
-| `D` turnaround and leaving | 50 clean · 54 stock · 58 technician · 62 ticket office, help desk · 66 announcer · 70 passenger · 76 assistance · 80 crew change, cab set-up · 84 late runner · 88 dispatch · 92 signal out · 95 driver pulls away |
+| `D` turnaround and leaving | 50 clean · 54 stock · 58 technician · 62 ticket office, help desk · 66 announcer · 70 passenger · 76 assistance · 80 crew change, cab set-up · 84 late runner · 86 signal out · 88 dispatch · 95 driver pulls away |
 | `O` on the move | 100 first ticket check · 104 trolley · 108 trouble on board · 112 next stop |
 
 ## A game
