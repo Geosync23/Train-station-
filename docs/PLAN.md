@@ -18,7 +18,7 @@ Status: [ ] open · [~] in work · [x] done and looked at
 - [~] Town look: `src/town/*`, world edges (helper `town`)
 - [~] Town life: trams, buses, bicycles, taxis, walkers, shops; people really come from there (`src/sim/town*.js`, helper `flow`)
 - [~] Rail simulation for games: onward journeys, taking over jobs, true tickets, depot (`src/sim/jobs.js`, `src/sim/onward.js`, helper `rails`)
-- [~] Watching: cab view, seat view, 3D cutaway in place, countryside beyond the map (`src/ride/*`, helper `views`)
+- [x] Watching: cab view, seat view, 3D cutaway in place, countryside beyond the map (`src/ride/*`, helper `views`)
 - [~] Station manager (`src/play/manager/*`, helper `boss`)
 - [x] Shared kit, menu, settings, Story of a Train director; engine shared by the station page (lead)
 ### Round 2: games

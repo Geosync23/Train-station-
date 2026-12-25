@@ -1,4 +1,5 @@
 // ROLLING STOCK EXTERIORS. buildCar(kind, livery, {cut, lo}) → {opaque, glass, tris, shadowCount}
+import { shunter } from './shunter.js';
 import * as THREE from 'three';
 import { Builder, Signs, m, PAT } from '../kit.js';
 import { plans } from '../carplans.js';
@@ -29,7 +30,7 @@ export const xNose = { b_nose: 4.4 };
 function under(b, o, L0, L1, bog, col = '#24272c') { const { cut, lo } = o, fl = m('#4a4d52', { r: .8, t: cut ? 61 : 0 }), dk = m(col, { r: .75 }); b.box(fl, (L0 + L1) / 2, .975, 0, L1 - L0 - .12, .15, 2.76); if (cut && o.cabX) b.box(fl, L1 + o.cabX / 2, .975, 0, o.cabX, .15, 2.2); if (!o.boxes) return; const g = [m('#53585f', { r: .55, m: .3 }), m('#3c4046', { r: .6 }), m('#6b6f74', { r: .5, m: .3 })]; let i = 0; if (lo) { b.box(dk, 0, .66, 0, 4.6, .5, 2.3); return; }
   for (const [x, w, h, d] of o.boxes) { b.box(g[i++ % 3], x, .9 - h / 2, 0, w, h, d, { b: .04 }); for (const s of [-1, 1]) { b.box(g[1], x, .9 - h / 2, s * (d / 2 + .01), w * .8, h * .66, .03); if (i % 2) for (let k = 0; k < 3; k++) b.box(dk, x, .9 - h * (.3 + k * .2), s * (d / 2 + .03), w * .7, .03, .02); } } b.tube(m('#2b2b2b'), [[-4, .82, .9], [0, .8, .95], [4, .82, .9]], .03, 10, 5); }
 function rail(b, mt, x, y0, y1, z) { b.bar(mt, [x, y0, z], [x, y1, z], .032); for (const y of [y0, y1]) b.bar(mt, [x, y, z], [x, y, z - Math.sign(z) * .08], .03); }
-function buffers(b, x, s, o = {}) { const k = m('#2a2c30', { r: .5, m: .4 }), st = m('#a9adb2', { r: .3, m: .8 }); for (const z of [-.88, .88]) { b.cyl(k, x + s * .16, 1.02, z, .11, .13, .32, 12, { rz: Math.PI / 2 }); b.cyl(st, x + s * .36, 1.02, z, .06, .06, .18, 10, { rz: Math.PI / 2 }); b.cyl(st, x + s * .46, 1.02, z, .23, .23, .045, 18, { rz: Math.PI / 2 }); } b.box(k, x + s * .14, .96, 0, .28, .18, .16, { b: .03 }); b.torus(k, x + s * .32, .84, 0, .1, .028, { seg: 12, ry: Math.PI / 2 * 0 }); }
+export function buffers(b, x, s, o = {}) { const k = m('#2a2c30', { r: .5, m: .4 }), st = m('#a9adb2', { r: .3, m: .8 }); for (const z of [-.88, .88]) { b.cyl(k, x + s * .16, 1.02, z, .11, .13, .32, 12, { rz: Math.PI / 2 }); b.cyl(st, x + s * .36, 1.02, z, .06, .06, .18, 10, { rz: Math.PI / 2 }); b.cyl(st, x + s * .46, 1.02, z, .23, .23, .045, 18, { rz: Math.PI / 2 }); } b.box(k, x + s * .14, .96, 0, .28, .18, .16, { b: .03 }); b.torus(k, x + s * .32, .84, 0, .1, .028, { seg: 12, ry: Math.PI / 2 * 0 }); }
 const LAMP = (r = .2) => m('#ffffff', { p: PT.lamp, r }), TAIL = m('#5a0a08', { p: PT.tail, r: .3 });
 // ---------- AURORA
 function aurora(kind, liv, o) { const b = new Builder(), { cut, lo } = o, pl = plans[kind], id = PT[liv], pw = m('#ffffff', { p: id, r: .25 }), T = cut ? 60 : 0, half = pl.len / 2, nose = kind == 'b_nose', cafe = kind == 'b_cafe', dm = m(liv == 'crimson' ? '#d8d5cc' : '#8f1020', { r: .28 });
@@ -99,4 +100,4 @@ function teak(kind, liv, o) { const b = new Builder(), { cut, lo } = o, pl = pla
   return finish(b, mark); }
 const mcrest = (x, w, h) => { const c = w / 2; x.fillStyle = '#1d4a33'; x.strokeStyle = '#e8bf5e'; x.lineWidth = w * .04; x.beginPath(); x.arc(c, h / 2, w * .44, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#e8bf5e'; x.font = `italic 700 ${h * .62}px ${FACE}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('M', c * .97, h * .53); };
 const mk = { b: aurora, c: metropol, l: dachs, h: teak };
-export function buildCar(kind, livery, o = {}) { if (kind == 'h_loco') return steamLoco(o); if (kind == 'n_loco') return nightloco(kind, livery, o); if (kind[0] == 'n') return nightcoach(kind, livery, o); return mk[kind[0]](kind, livery, o); }
+export function buildCar(kind, livery, o = {}) { if (kind == 'y_shunter') return shunter(o); if (kind == 'h_loco') return steamLoco(o); if (kind == 'n_loco') return nightloco(kind, livery, o); if (kind[0] == 'n') return nightcoach(kind, livery, o); return mk[kind[0]](kind, livery, o); }

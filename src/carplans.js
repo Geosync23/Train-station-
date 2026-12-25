@@ -38,6 +38,8 @@ def('n_seat', withWc({ doors: [-8.4, 8.4], cls: 'coach', label: 'Night seats', s
 def('h_loco', { cab: 1, len: 18, doors: [], crewOnly: true, cls: 'loco', label: 'Steam locomotive and tender', spots: [{ type: 'driver', x: -1.6, z: .65, ry: Math.PI / 2 }, { type: 'fireman', x: -2.2, z: -.6, ry: -Math.PI / 2 }] });
 def('h_coach', withWc({ doors: [-8.4, 8.4], cls: 'coach', label: 'Teak saloon', spots: bays(-5.3, 11, Z22, 'coach'), walls: [{ x: -7.4 }, { x: 7.4 }] }, -6.6));
 def('h_tea', { doors: [-8.4], cls: 'cafe', label: 'Tea room', walls: [{ x: -7.4 }, { x: 5.0 }], furn: [...[-6, -3.9, -1.8, .3, 2.4].flatMap(x => [{ type: 'dinetable', x, z: -.98, w: .7, d: .75 }, { type: 'dinetable', x, z: .98, w: .7, d: .75 }]), { type: 'kitchen', x: 7.1, z: -.75, w: 3.8, d: 1.2 }], spots: P.n_diner.spots.map(s => ({ ...s })) });
+// ---- THE DEPOT: a small shunting engine, in no timetable train
+def('y_shunter', { cab: 1, len: 9, doors: [], crewOnly: true, cls: 'loco', label: 'Shunting engine', spots: [{ type: 'driver', x: -1.6, z: .5, ry: Math.PI / 2 }] });
 for (const p of Object.values(P)) p.spots.forEach((s, i) => { s.id = i; if (s.type == 'seat' || s.type == 'bed') s.reservable = true; });
 export const plans = P;
 // CONSISTS, front (outbound end, +x at the terminus side reversed by sim) to back. flip=true turns the car round.
