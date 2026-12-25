@@ -51,7 +51,7 @@ export class Walker {
   go(x, z, ry) { return new Promise(done => { this.auto = { x, z, ry, done }; }); }
   // ---- camera. Outdoors it follows behind the shoulder; on board it looks through the cut wall.
   // the carriage you are in is cut open, so that you can see yourself
-  open(on) { const E = this.E, t = on ? this.train : null; if (t) { E.focusOverride = { trainId: t.id, car: this.car, mode: 'iso' }; E.fleet.setFocus(t.id, this.car, 'iso'); this.opened = true; } else if (this.opened) { this.opened = false; E.focusOverride = null; E.fleet.setFocus(null); } }
+  open(on) { const E = this.E, t = on ? this.train : null; if (t) { E.focusOverride = { trainId: t.id, car: this.car, mode: 'iso' }; E.fleet.setFocus(t.id, this.car, 'iso'); this.opened = true; E.fleet.veil = this.veil ||= p => { const c = E.S.cam.position, w = this.world(), X = c.x - w.x, Z = c.z - w.z, L = Math.hypot(X, Z) || 1, a = ((p.x - w.x) * X + (p.z - w.z) * Z) / L, b = Math.abs((p.x - w.x) * Z - (p.z - w.z) * X) / L; return a > 1.6 && a < L + 3 && b < 34; }; } else if (this.opened) { this.opened = false; E.fleet.veil = null; E.focusOverride = null; E.fleet.setFocus(null); } }
   camYaw() { return this.cam.yaw; }
   // walk somewhere the way a person would: a coarse search over the floor, then straight lines between corners. Also used by tap-to-walk.
   route(x1, z1) { return findPath((x, z) => this.free(x, z), this.x, this.z, x1, z1); }
@@ -82,6 +82,7 @@ export function solidAt(E, x, y, z) {
   if (y < FLOOR + .25) return true; for (const f of TALL) if (x > f[0] - .25 && x < f[2] + .25 && z > f[1] - .25 && z < f[3] + .25 && y < f[4] + FLOOR) return true;
   if (y < 13 && x > HALL.x0 - .6 && x < HALL.x0 + .6 && Math.abs(z) < 51) { let door = false; for (const [d, w] of [[-40, 6], [-20, 6], [0, 10], [20, 6], [40, 6]]) if (Math.abs(z - d) < w / 2 - .3 && y < 6) door = true; if (!door) return true; }
   if (x > -62 && x < 166 && Math.abs(z) > 49.4 && y < 14) return true;
+  if (x > -7.1 && x < -5.3 && y < 14) for (const c of [9, 27, 45, 50]) if (Math.abs(Math.abs(z) - c) < .9) return true; // the stone pillars before the gates
   if (x > -4.9 && x < -3.1 && y > FLOOR + 3.6 && y < FLOOR + 5.8 && platforms.some(p => Math.abs(z - p.z) < 4.4)) return true; // the portal with the numbers hangs where the camera flies
   if (x > 3 && y < 4.6) for (const t of E.sim.trains) { if (!t.atPlatform && t.state != 'arriving' && t.state != 'departing') continue; const tz = trackZ(t.track); if (Math.abs(z - tz) < 1.75) for (const c of t.cars) if (Math.abs(x - c.x) < c.plan.len / 2 + .4) return true; }
   return false;
