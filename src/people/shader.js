@@ -10,7 +10,7 @@ vec3 ry_(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,-p.
 vec3 rz(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z);}
 bool pHidden(){if(aP.z==0.)return false;int k=int(abs(aP.z)-.5);bool on=((int(iC2.z+.5)>>k)&1)==1;return aP.z>0.?!on:on;}
 void rig(inout vec3 p,inout vec3 n){
- vec4 j0=iJ0*PI,j1=iJ1*PI,j2=iJ2*PI,j3=iJ3*PI;int part=int(aP.x+.5);float g=iMisc.y>5.?iMisc.y-10.:iMisc.y;
+ vec4 j0=iJ0*PI,j1=iJ1*PI,j2=iJ2*PI,j3=iJ3*PI;int part=int(aP.x+.5);float g=iMisc.y>15.?iMisc.y-20.:iMisc.y>5.?iMisc.y-10.:iMisc.y;
  float kid=smoothstep(.86,.7,iMisc.x);
  if(part==12){vec3 q=p;q=rx(q,-.6*iMisc.z);n=rx(n,-.6*iMisc.z);p=q+vec3(-.34*iMisc.x+.04*iMisc.z,0.,mix(iMisc.w,-.62*iMisc.x,iMisc.z));p=ry_(p,iPos.w);n=ry_(n,iPos.w);p+=iPos.xyz;return;}
  if(part==0||part==1||part==11||part==13){float k=part==13?mix(1.,g,.5):g;p.x*=k;p.z*=mix(1.,k*k,.6);}
@@ -32,7 +32,7 @@ void rig(inout vec3 p,inout vec3 n){
 const COL = `
 vec3 up3(float f){vec3 c=vec3(mod(floor(f/65536.),256.),mod(floor(f/256.),256.),mod(f,256.))/255.;return pow(c,vec3(2.2));}
 varying vec3 vR;varying vec3 vC;varying vec3 vC2;varying vec3 vW;flat varying float vSl;flat varying float vStyle;flat varying float vBits;varying float vShade;flat varying float vIn;
-void dress(){vIn=step(5.,iMisc.y);vR=position;float s=aP.y;vSl=s;vShade=aP.w;vStyle=iC2.w;vBits=iC2.z;vec3 skin=up3(iC1.x),hair=up3(iC1.y),top=up3(iC1.z),bot=up3(iC1.w),acc=up3(iC2.x),und=up3(iC2.y);
+void dress(){vIn=step(5.,iMisc.y)+step(15.,iMisc.y);vR=position;float s=aP.y;vSl=s;vShade=aP.w;vStyle=iC2.w;vBits=iC2.z;vec3 skin=up3(iC1.x),hair=up3(iC1.y),top=up3(iC1.z),bot=up3(iC1.w),acc=up3(iC2.x),und=up3(iC2.y);
  vC2=und;float st=floor(iC2.w);
  if(s<.5){vC=skin;}else if(s<1.5)vC=hair;else if(s<2.5)vC=top;else if(s<3.5){vC=bot;vC2=skin;}else if(s<4.5){vC=mod(st,3.)<1.?vec3(.025,.022,.022):mod(st,3.)<2.?vec3(.62,.6,.57):vec3(.13,.06,.03);}else if(s<5.5)vC=acc*aP.w;else if(s<6.5)vC=vec3(.018,.02,.024);else if(s<7.5)vC=vec3(.82,.8,.76);else if(s<8.5)vC=vec3(.6,.55,.42);else if(s<9.5)vC=vec3(.8,.9,.05);else if(s<10.5)vC=vec3(.85,.82,.76);else if(s<11.5){vC=skin;vC2=hair;}
  else if(s<12.5){float h=aP.w>=1.?.09:fract(aP.w*2.3+st*.13);vC=aP.w>=1.?vec3(.55,.27,.08):.12+.85*pow(clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.),vec3(1.4));}else if(s<13.5)vC=top;else if(s<14.5){vC=mod(st,8.)<.5?skin:top;}else vC=vec3(.05,.03,.02);
@@ -70,7 +70,8 @@ if(vSl>10.5&&vSl<11.5){ // the face
 }
 else if(vSl>1.5&&vSl<2.5){ // tops
  float ax=abs(R.x);bool front=R.z>0.;
- if(bit(512.)){c=vec3(.95,.38,.02);float b=max(ln(R.y-1.06,.022),ln(R.y-1.19,.022));b=max(b,ln(ax-.095,.018)*step(1.1,R.y));c=mix(c,vec3(.85,.87,.8),b);if(R.y<.94)c=vC;}
+ if(bit(4194304.)){if(R.y<1.0&&R.z<-.02)discard;c=mix(c,c*.72,ln(R.y-1.405,.012));if(front){float bib=lt(ax-(R.y>1.02?.105:1.))*step(R.y,1.3);bib=max(bib,ln(ax-.085-(R.y-1.3)*.1,.012)*step(1.3,R.y));c=mix(c,vC2,bib);c=mix(c,vC2*.7,ln(R.y-1.01,.007)+ln(R.y-.86,.004)*step(ax,.1));}else c=mix(c,vC2,ln(R.y-1.01,.016));} // apron: bib, strings, pocket; behind it nothing hangs down
+ else if(bit(512.)){c=vec3(.95,.38,.02);float b=max(ln(R.y-1.06,.022),ln(R.y-1.19,.022));b=max(b,ln(ax-.095,.018)*step(1.1,R.y));c=mix(c,vec3(.85,.87,.8),b);if(R.y<.94)c=vC;}
  else if(bit(256.)){float v=front?lt(ax*2.1+(R.y-1.42)*-1.*-.0-(R.y-1.22)*.32):0.;v*=step(1.22,R.y);c=mix(c,vec3(.86,.86,.84),v);c=mix(c,vC2,v*lt(ax-.016));if(front){c=mix(c,vec3(.75,.55,.18),max(el(vec2(ax-.045,mod(R.y,.085)-.042),vec2(.0095))*step(1.0,R.y)*step(R.y,1.2),0.));}c=mix(c,vec3(.75,.55,.18),ln(R.y-1.372,.006)*step(.11,ax));}
  else if(ts<.5){c=mix(c,c*.72,ln(R.y-1.405,.012));if(mod(st,3.)<1.&&front)c=mix(c,vC2,el(vec2(R.x,R.y-1.22),vec2(.05,.045)));}
  else if(ts<2.5){float w=.03+.2*max(0.,R.y-1.05)*.55;float v=front?lt(ax-w):0.;c=mix(c,vC2,v);c=mix(c,vC*.55,front?ln(ax-w-.004,.004):0.);c=mix(c,vC*.7,ln(R.y-.965,.004));} // open jacket
@@ -91,7 +92,7 @@ if(vStyle<0.){c=vC;pr=.92;}
 diffuseColor.rgb=c;
 if(uStyle>.5&&uStyle<1.5){float lm=dot(c,vec3(.3,.6,.1));diffuseColor.rgb=mix(vec3(.80,.76,.70),vec3(.93,.90,.85),sqrt(lm));}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=pr;')
-      .replace('#include <emissivemap_fragment>', `{float hall=smoothstep(-66.,-60.,vW.x)*(1.-smoothstep(172.,186.,vW.x))*(1.-smoothstep(49.,54.,abs(vW.z)))*(1.-smoothstep(8.,24.,vW.y));totalEmissiveRadiance+=diffuseColor.rgb*(uGlow*hall*uNight*.55+vec3(1.,.8,.6)*(.05+vIn*mix(.16,.5,uNight)));if(vSl>5.5&&vSl<6.5&&bit(262144.)&&R.y<.9&&R.z<.056)totalEmissiveRadiance+=vec3(.25,.4,.6);}`); };
+      .replace('#include <emissivemap_fragment>', `{float hall=smoothstep(-66.,-60.,vW.x)*(1.-smoothstep(172.,186.,vW.x))*(1.-smoothstep(49.,54.,abs(vW.z)))*(1.-smoothstep(8.,24.,vW.y));totalEmissiveRadiance+=diffuseColor.rgb*(uGlow*hall*uNight*.55+vec3(1.,.8,.6)*(.05+(vIn>1.5?mix(.42,.55,uNight):vIn*mix(.16,.5,uNight))));if(vSl>5.5&&vSl<6.5&&bit(262144.)&&R.y<.9&&R.z<.056)totalEmissiveRadiance+=vec3(.25,.4,.6);}`); };
   mat.customProgramCacheKey = () => 'person';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = sh => { sh.vertexShader = vtx(sh).replace('#include <begin_vertex>', 'vec3 rp=position,rn=vec3(0.,1.,0.);bool hid=pHidden();if(!hid)rig(rp,rn);vec3 transformed=hid?vec3(0.,-999.,0.):rp;').replace('#include <project_vertex>', '#include <project_vertex>\nif(hid)gl_Position=vec4(2.,2.,2.,1.);'); };

@@ -1,27 +1,41 @@
 # Review: playing the games as a stranger
 By `critic`, who built none of them. Played with real touches at 412x915 and 915x412 in a software-rendered browser, so frame rate, vibration and sound were not judged. "Lazy" means a strategy without thought: do nothing, always the same answer, mash. Scores are 1 to 10. Commits differ from section to section because builders are still working.
 
-## Ranking (on 7e371eb, with the builders' first round of fixes)
-Fun, clarity and beauty as scored below; conductor, help desk, dispatcher and driver as they are after the re-test.
+## Ranking (second round, on 5ae82ff and 3c098a1)
+Fun, clarity and beauty. Marked * = played again in the second round; the others keep their old scores until their turn comes.
 1. Help desk 8 · 8 · 9
 2. Conductor 8 · 8 · 9
-3. Signal box 8 · 6 · 9
-4. Earworm 8 · 7 · 8
-5. Under the clock 7 · 7 · 8
-6. Night attendant 7 · 7 · 8
-7. Driver 7 · 6 · 8
-8. Dispatcher 7 · 6 · 8
-9. The cake 7 · 7 · 6
-10. Shunter 7 · 6 · 7
-11. Story of a Train 6 · 7 · 9
-12. Two by two 6 · 7 · 7
-13. Station manager 6 · 7 · 7
-14. Trolley 6 · 6 · 8
-15. Night shift 6 · 7 · 7
-16. Announcer 6 · 5 · 8
-17. Technician 6 · 5 · 7
+3. Signal box* 8 · 7 · 9
+4. Earworm* 8 · 7 · 8
+5. Night attendant* 8 · 7 · 9
+6. Announcer* 8 · 7 · 9
+7. Story of a Train* 7 · 8 · 9
+8. Under the clock* 7 · 7 · 8
+9. The cake* 7 · 8 · 8
+10. Dispatcher* 7 · 6 · 8
+11. Two by two* 7 · 7 · 7
+12. Driver 7 · 6 · 8
+13. Shunter 7 · 6 · 7
+14. Trolley* 6 · 6 · 8
+15. Station manager 6 · 7 · 7 (not played again yet)
+16. Night shift 6 · 7 · 7
+17. Technician 6 · 5 · 7 (not played again yet)
 
-**The three weakest, and what would make each clearly better**
+## Second round: what is still wrong (5ae82ff, 3c098a1)
+No lazy strategy wins any more in the games played again: no touch gives no star in announcer, dispatcher, signal box, Two by two and Earworm; every zone open gives none at the announcer; mashing gives one star in Earworm and in the night attendant. Most serious first.
+1. **Dispatcher, upright: the crowded door is still outside the picture.** "Crowded doors. Tap the crowd" shows four windows, the front of the train and backs of heads for the whole 25 seconds; the door, "27 waiting" and the runner are arrows at the right edge. Sideways one door is in view. Suggest: upright, turn 25 degrees further right and step back a metre, so that the arrow's door stands in the middle.
+2. **Trolley: the first customer cannot be seen.** Upright, in the first carriage, "Soup. I am feeling brave" and the soup sign float over an empty seat at the left edge; who asks sits outside the picture (seen in every run). The first act of the game is serving nobody. Suggest: stop half a metre earlier and turn the head to whoever asks.
+3. **Trolley: the floor still wins.** With the warnings the autopilot at 90% loses soup, tea or wine in every run and ends with one star on the express. The warnings come every ten seconds (points, curve, bridge, points), also while serving. Suggest: half as many, and a jolt during serving should only tilt the cup.
+4. **Night attendant: a player who only reads waits for ever at the list**, 300 seconds without a word (third night, five rooms to remember). And in the first night the two tickets for one bed stand there for a minute without a hint. Suggest: a cough from the corridor, then the lights go down by themselves.
+5. **Earworm: a tree hides everybody.** Twice the camera stood over the crown of a tree: the head one is in, the notes and the labels were behind leaves. People and trees must not block the camera. The message bar still lies over heads at the top edge ("Two people humming at each other").
+6. **Two by two, sideways: the last pair walks behind the pretzel cart** and the children are twelve pixels high; the yellow rings help, but four rings can be counted without looking at a child. Suggest: closer sideways, and roofs above the line become see-through.
+7. **Announcer: "Too fast for this place" also comes up when the key is simply held**, although holding is now slow enough: the lesson contradicts the desk. In the first shift a careful player still gets "5 times you told people who did not need to know" when somebody walks from one zone to the next while the words are spoken. Suggest: count a zone only if nobody in it needed it when the key went down.
+8. **Under the clock: the same sentence twice** in the sign and in the speech card, for five seconds after every answer.
+9. **Story: "Bring a towel" beside a good drive** and "1 left behind, 14 min" with three stars are still on the end card; the dispatcher's own card is right about it.
+What is clearly better: the letters that fall to pieces over the hall, the rings at the sleeping doors, the gates and the lost badger in "An arrival", a fault on every bad day, a conductor at the end of the first train, the cake that is seen in the carriage and a connection one can miss. The wait in Two by two is gone (50 seconds from the hall to the door).
+Played: announcer 1 and 2 by touch; dispatcher 1 by touch in both shapes, 2 and 3 only without touching; Two by two by the autopilot and without touch; The cake by thumb at full speed; Under the clock by asking everybody and by phone; Earworm by mashing; night attendant 1 by knocking all the time, 3 without touch; trolley by the autopilot and without serving; stories: all kinds by the autopilot, good and bad. Signal box: no touch and the autopilot (two stars); my own finger script pulls beside the trains after the labels moved, so its results are not counted.
+
+**The three weakest of the first round (announcer has since moved up; technician and trolley remain)**
 - **Technician**: it explains in 65 words what the hands should discover, and nothing happens when time runs out. Teach by three single moments, and let the train, the driver and the passengers push.
 - **Announcer**: a wonderful desk that is silent for a third to a half of the shift, with its one skill (speaking slowly) hidden in the last line of a card. Make the words visibly turn to mush, and never leave the desk empty.
 - **Trolley**: the wishes are gone when serving begins, and the jolt comes with its own warning. Keep the wish as a drawing, let the cups rattle a second earlier, start in the aisle and not in a form.

@@ -24,7 +24,8 @@ Status: [ ] open · [~] in work · [x] done and looked at
 ### Round 2: games
 - [x] Conductor, trolley, night attendant (helper `conductor`, finished; three points waiting for the reviewer)
 - [x] Driver: Nobody noticed (`src/play/drive`)
-- [~] (playable, technician is the weakest) Signal box · Shunter · Technician (helper `signal`)
+- [x] Signal box · Shunter · Technician · Night shift (helper `signal`, finished)
+- [x] Arrivals and the bad day (`src/play/arrive`, helper `stories`, finished)
 
 - [x] Dispatcher, help desk, announcer (helper `platform`, finished; lost property, assistance and duty manager were cut)
 - [x] Passenger stories: Under the clock, Two by two, The cake (helper `stories`, waiting for reviews)

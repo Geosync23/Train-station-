@@ -12,7 +12,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/layout.js` | 10 | THE STATION PLAN. Single source of truth for where everything is. Metres. | FLOOR, HALL, SHED, PLAZA, PLATFORM, platforms, trackZ, trackPlatform, BUFFER_X, gates |
 | `src/main.js` | 33 | THE STATION PAGE: everything around the picture (clock, buttons, sheets, calendar, lenses, film). The picture itself is engine.js; the games are play/. |  |
 | `src/network.js` | 6 | RAIL GEOMETRY as an arc-length parametrised graph. Shared by the simulation (movement, interlocking) and the renderer (rails, terrain). | Edge, THROAT, lines, SEP, edges, conflicts, Path, arrivalPath, departurePath |
-| `src/people.js` | 21 | THE CROWD. Three instanced draw calls (near / far / tiny detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader. | POSES, lookOf, strideOf, Crowd, personPreview |
+| `src/people.js` | 22 | THE CROWD. Three instanced draw calls (near / far / tiny detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader. | POSES, lookOf, strideOf, Crowd, personPreview |
 | `src/pitches.js` | 5 | The five game directions, the activity deck and the art directions. shot = camera pose shown behind the card. | pitches, recommend, activities, styles |
 | `src/render.js` | 15 | Light, sky and the post chain: MSAA HDR scene -> half-res AO -> blur pyramid (bloom + tilt-shift) -> grade. | Stage |
 | `src/rig.js` | 5 | Camera rig: map-style gestures, smoothed; plus a train-focus mode that slides along the cars. | Rig |
@@ -113,7 +113,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 ## src/play/drive
 | File | KB | What it is | Exports |
 |---|---|---|---|
-| `src/play/drive/glass.js` | 5 | A GLASS OF WATER on the driver's desk: a damped pendulum with a rim. What is still in it says how gently you drove. | Glass |
+| `src/play/drive/glass.js` | 6 | A GLASS OF WATER on the driver's desk: a damped pendulum with a rim. What is still in it says how gently you drove. | Glass |
 | `src/play/drive/hud.js` | 6 | The driver's lever, the horn and the ribbon of what lies ahead. | DriveHud |
 | `src/play/drive/index.js` | 6 | THE DRIVER: six shifts and an open cab, and two scenes for Story of a Train. Design: docs/games/driver.md |  |
 | `src/play/drive/run.js` | 15 | DRIVING a real train with one lever and a glass of water. run(c, K, o) drives until o.until says so; games and scenes are made of it. | eta, run |
@@ -206,7 +206,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/sim/pax.js` | 52 | PASSENGERS IN THE STATION: who they are, the ticket they hold, the list of things to do before the train, and how they get through it. | WAYS, createPax |
 | `src/sim/rail.js` | 3 | RUNNING: paths cut into signalled sections, speed limits, station stops, and the speed controller shared by timetable planning and live trains. | VLINE, blocksOf, stopS, stopById, route, control, profile, profileAt, profileV |
 | `src/sim/rng.js` | 1 | Seeded randomness. `Rng` is a small stateful stream; `hash` gives a stable number for a set of integers. | Rng, hash, hash01, clamp |
-| `src/sim/staff.js` | 17 | PEOPLE AT WORK: shifts, counters, patrols, cleaning and repairs in the station; drivers, conductors and café crews on the trains. | ROLES, createStaff |
+| `src/sim/staff.js` | 18 | PEOPLE AT WORK: shifts, counters, patrols, cleaning and repairs in the station; drivers, conductors and café crews on the trains. | ROLES, createStaff |
 | `src/sim/stand.js` | 9 | A LONG STAND BY TIMETABLE, for a story that follows one train: its departure is moved ahead of time, as a real change of the timetable, so nobody is late and | createStands |
 | `src/sim/stats.js` | 6 | THE BOOKS: every euro is one transaction, every movement is counted, every ten clock minutes a sample is kept. | REV, createStats, createMoney |
 | `src/sim/stories.js` | 5 | SMALL EVENTS: the things people tell each other about when they get home. | createStories |
@@ -215,7 +215,8 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/sim/timetable.js` | 9 | THE TIMETABLE: a clock-face pattern per line, shaped by day type, then a planner that finds a platform and a free path through the throat. | HOME, DEST, TYPE_NAME, CAP, buildDay, forecastDay |
 | `src/sim/town.js` | 18 | THE TOWN AT THE DOOR: people really come from somewhere. This file walks them along the pavements, decides who takes which means of transport, and hands them to the station and back. | TOWN_ACT, pathLen, LIGHTS, WAY_NAME, createTown |
 | `src/sim/townbikes.js` | 8 | BICYCLES: ridden in, locked in a real slot of the rack, still there in the evening when the owner comes back by train. | createBikes |
-| `src/sim/townfolk.js` | 32 | PEOPLE WHO ARE NOT TRAVELLING: errands, cake, ducks, dogs, swings, market days, a musician. And the shops they keep alive. | createFolk |
+| `src/sim/townfolk.js` | 33 | PEOPLE WHO ARE NOT TRAVELLING: errands, cake, ducks, dogs, swings, market days, a musician. And the shops they keep alive. | createFolk |
+| `src/sim/townplaces.js` | 18 | PLACES FURTHER OUT: the harbour with its steps, swans and the end of bus 12; the beer garden and the boules court behind the market hall; the canteen at the depot. | TRADE, createPlaces |
 | `src/sim/townroads.js` | 29 | TRAMS, BUSES, TAXIS. Timetables, doors, crowding and lateness; a rank that moves up; drivers who know the way. | createRoads |
 | `src/sim/trains.js` | 26 | LIVE TRAINS: movement, block signalling, throat interlocking, doors, station calls, turnrounds, delays with causes. | MAXT, mkSeats, createTrains |
 | `src/sim/yard.js` | 3 | THE DEPOT'S TRACKS: five dead-end sidings side by side, fanning into one lead that joins the track out of the city on the S line. Pure geometry, for the | join, leadEdge, sidings, YARD |
@@ -233,7 +234,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/town/life.js` | 13 | EVERYTHING THAT MOVES IN TOWN: trams, buses, taxis, bicycles, dogs, ducks, pigeons, a boat, the accordion. (Crossing lights and swings: fun.js.) | Life |
 | `src/town/lifekit.js` | 11 | Shapes for life.js. Forward is +x, doors on the right-hand side (+z), wheels stand on y = 0. White paint takes the instance colour. | lifeMat, lampMat, tramHead, tramMid, busBody, doorLeaf, taxiBody, taxiSign, bike, dogBody |
 | `src/town/mats.js` | 5 | Town materials: one shared opaque material (windows that light up by the hour, shops that light up when open), leaves, light pools, water. | T, townMat, townGlass, leafMat, Pools, waterMat |
-| `src/town/plan.js` | 20 | THE TOWN PLAN. Pure data, no three.js: the simulation imports it in node, src/town/build.js draws it. | FLOOR, street, service, medians, tram, bus, taxi, sideStreets, walkStreet, bikes |
+| `src/town/plan.js` | 23 | THE TOWN PLAN. Pure data, no three.js: the simulation imports it in node, src/town/build.js draws it. | FLOOR, street, service, medians, tram, bus, taxi, sideStreets, walkStreet, bikes |
 | `src/town/plants.js` | 7 | Trees, hedges, flower beds. Trees are instanced per species and per map tile. | lump, SPECIES, TreeField, hedge, flowers |
 | `src/town/quarter.js` | 37 | The quarter in front of the station: street, tram stops, boulevard, Kornmarkt, park with pond, market hall. | lamp, benchG, street, boulevard, kornmarkt, stalls, parkland, forecourt, marketHall |
 | `src/town/yard.js` | 16 | The depot: sheds round the south side of the turntable, five sidings (rails: src/sim/yard.js, drawn by world.js rails()), and everything that gathers in such a place. | GROUND, RECT, TABLE, yard |
@@ -268,8 +269,11 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 ## tools/break
 | File | KB | What it is | Exports |
 |---|---|---|---|
+| `tools/break/aboard.mjs` | 3 | Hard on people aboard: trains end out of sight, conductors walk in, seats change, quarrels and lost children are settled late, all at once. |  |
 | `tools/break/all.sh` | 0 | tools/break/all.sh <out folder> <play/leave/thumbs>... : every game and scene of list.txt, three side by side, one JSON file each; finished ones are skipped, so it can be stopped and started again |  |
 | `tools/break/cost.cjs` | 7 | What a picture costs, and who asks for it. Draw calls and triangles for every view, split into picture and shadow, by owner. |  |
+| `tools/break/foot.mjs` | 1 | A train ends out of sight at the very moment somebody is in its door. node tools/break/foot.mjs |  |
+| `tools/break/hitch.cjs` | 3 | The slowest frames of a game (script only, nothing drawn) and what they were doing; also whether a full-screen close-up hides a station that is still being drawn. |  |
 | `tools/break/leak.cjs` | 3 | Ten games one after another, each played for some seconds and left, then the whole round again: what is left behind? |  |
 | `tools/break/overtaken.mjs` | 1 | A train overtaken for ever: one morning with an extra train from the depot. node tools/break/overtaken.mjs 0 (no job at all) / 1 / 2 (depot job taken and released). Healthy: 'nothing overdue'. |  |
 | `tools/break/run.cjs` | 12 | Plays one game or scene with the autopilot, or leaves it at three random moments, and reports everything that is different afterwards. |  |

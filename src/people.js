@@ -4,7 +4,7 @@ import { personNear, personFar, personTiny, BIT } from './people/geo.js';
 import { personMaterials } from './people/shader.js';
 import { carPose, beyondPortal } from './trains/pose.js';
 import { plans, CAR_FLOOR } from './carplans.js';
-import * as L from './layout.js'; import { benches as TB, tables as TT } from './town/plan.js';
+import * as L from './layout.js'; import { benches as TB, tables as TT, places as PL } from './town/plan.js';
 const PI = Math.PI, hx = h => typeof h == 'string' ? parseInt(h.slice(1), 16) : h;
 const SKIN = ['#f0c3a2', '#ecb893', '#e2a67d', '#d39570', '#bd7f58', '#a06742', '#835033', '#663d28', '#4c2e20', '#eebd9b'].map(hx);
 const HAIR = ['#2a1c14', '#3d2817', '#1a1412', '#5a3a1f', '#7a5029', '#a8763a', '#d1a55a', '#9c4a22', '#8d8a86', '#c9c5be', '#e2dccf', '#6e2f1c'].map(hx);
@@ -13,11 +13,14 @@ const FIT = [['#2f4a6d', '#2b2f38', '#e9e3d6', '#c9582f'], ['#b8432f', '#34445c'
 const CASE = ['#c23b34', '#2f6f8f', '#e0a83a', '#3a3f4a', '#7fa8a0', '#d9d4ca', '#8a5a86', '#2f5b46', '#e07b4f'].map(hx);
 export const POSES = ['stand', 'walk', 'sit', 'sleep', 'lean', 'type', 'phone', 'eat', 'play', 'read', 'run', 'cycle', 'lookup'];
 const rnd = (s, k) => { s = Math.imul(s ^ (k * 0x9e3779b1), 0x85ebca6b); s = Math.imul(s ^ (s >>> 13), 0xc2b2ae35); return ((s ^ (s >>> 16)) >>> 0) / 4294967296; };
-export function lookOf(seed, acc, role, out, o) { // writes scale, girth, C1(4), C2(4) at out[o..o+9]
+// people behind a counter: [shirt, trousers, apron (or tie and waistcoat), cap or 0, kind of top (see shader), apron?, cap: 'beanie' | 'hat']. A.trade picks the row; 0 = everybody else
+const APRON = 4194304, TRADES = [0, [0xf3efe6, 0x3a4048, 0xf7f3ea, 0xf7f3ea, 6, 1, 'beanie'], [0x2a2c30, 0x23262c, 0x2f5a48, 0, 6, 1], [0x9db8cf, 0x2c3340, 0x9c4a2c, 0, 6, 1], [0xe9d3cf, 0x4a5a3c, 0x5f8a4a, 0, 6, 1], [0xf6f7f5, 0x39434f, 0x3c8a5a, 0, 2, 0], [0xf6f4ee, 0x1d1f24, 0x7a2430, 0, 6, 1], [0x6a4a34, 0x3b3f45, 0xe8dcc2, 0, 5, 0], [0xf3f1ea, 0x30343a, 0x2b3f63, 0x2b3f63, 6, 1, 'beanie']];
+export function lookOf(seed, acc, role, out, o, trade = 0) { // writes scale, girth, C1(4), C2(4) at out[o..o+9]
   const r = k => rnd(seed | 0, k), si = r(1) * SKIN.length | 0, f = FIT[r(2) * FIT.length | 0], child = acc & BIT.child, old = !child && r(3) < .16;
   const hair = old ? HAIR[8 + (r(4) * 3 | 0)] : si > 4 && si < 9 ? HAIR[[0, 1, 2, 2][r(4) * 4 | 0]] : HAIR[r(4) < .04 ? 11 : r(19) * 8 | 0];
   let ts = r(5) * 8 | 0, top = f[0], bot = f[1], und = f[2], accC = f[3], bits = acc & 16383;
   if (acc & BIT.uniform) { top = role == 2 ? 0x6b1a2c : 0x22345a; bot = role == 2 ? 0x2a1c22 : 0x1c2436; und = role == 2 ? 0xc9a04a : 0x9c2336; bits &= ~(BIT.hat | BIT.coat); }
+  const tr = TRADES[trade]; if (tr) { acc &= ~(BIT.uniform | BIT.hat); bits &= ~(BIT.uniform | BIT.hat | BIT.coat | BIT.hivis); top = tr[0]; bot = tr[1]; und = tr[2]; ts = tr[4]; if (tr[5]) bits |= APRON | BIT.coat; else if (ts == 2) bits |= BIT.coat; if (tr[6]) { bits |= BIT[tr[6]]; accC = tr[3]; } }
   if (acc & BIT.suitcase && r(6) < .7) accC = CASE[r(7) * CASE.length | 0];
   if ((acc & BIT.hat) && r(9) < .45) bits = bits & ~BIT.hat | BIT.beanie;
   if (!(acc & BIT.longHair) && r(10) < .12) bits |= BIT.bun; if (!(acc & (BIT.longHair | BIT.hat)) && !(bits & BIT.bun) && r(11) < .07) bits |= BIT.bald;
@@ -55,7 +58,7 @@ class Layer { constructor(geo, mats, max) { this.g = geo; this.max = max; this.a
     geo.instanceCount = 0; const m = this.mesh = new THREE.Mesh(geo, mats.mat); m.customDepthMaterial = mats.depth; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.n = 0; }
   flush() { this.g.instanceCount = this.n; this.mesh.visible = this.n > 0; if (!this.n) return; for (const a of this.attrs) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } this.ib.clearUpdateRanges(); this.ib.addUpdateRange(0, this.n * NJ); this.ib.needsUpdate = true; } }
 const seatHash = new Set(), sk = (x, z) => Math.round(x * 2) + ',' + Math.round(z * 2);
-for (const b of [...L.benches, ...L.tables, ...TB, ...TT]) for (const s of b.seats) for (const dx of [-.25, .25]) for (const dz of [-.25, .25]) seatHash.add(sk(s.x + dx, s.z + dz));
+for (const b of [...L.benches, ...L.tables, ...TB, ...TT, ...[PL.steps, PL.quay, PL.garden, PL.canteen, PL.bench].map(seats => ({ seats }))]) for (const s of b.seats) for (const dx of [-.25, .25]) for (const dz of [-.25, .25]) seatHash.add(sk(s.x + dx, s.z + dz));
 for (const f of L.facilities) for (const s of f.seats || []) seatHash.add(sk(s.x, s.z));
 const SEATED = { seat: .45, diner: .45, stool: .74, roomseat: .45, driver: .5, wc: .42 };
 export class Crowd {
@@ -65,23 +68,24 @@ export class Crowd {
   // colour the crowd by any quantity: fn(agentIndex) → 0xRRGGBB, or -1 to dim. null restores clothes. Sampled 5x a second.
   setLens(fn) { this.lens = fn || null; this.lensAge = 1; }
   _names(sim) { if (this._ps === sim.POSE) return this._nm; this._ps = sim.POSE; const p = sim.POSE; return this._nm = !p ? POSES : Array.isArray(p) ? p.slice() : (() => { const o = []; for (const k in p) if (typeof p[k] == 'number') o[p[k]] = k; else o[+k] = p[k]; return o; })(); }
-  update(sim, alpha, dt, camera, focus) { const A = sim.agents, N = Math.min(A.n, this.max), names = this._names(sim), nr = this.near, fr = this.far, ty = this.tiny, farPx = this.farPx, frame = ++this.frame, J = this.joints; dt = Math.min(.1, dt); this.t += dt; const t = this.t; nr.n = fr.n = ty.n = 0; this.nDrawn = 0;
+  update(sim, alpha, dt, camera, focus, shown) { const A = sim.agents, N = Math.min(A.n, this.max), names = this._names(sim), nr = this.near, fr = this.far, ty = this.tiny, farPx = this.farPx, frame = ++this.frame, J = this.joints; dt = Math.min(.1, dt); this.t += dt; const t = this.t; nr.n = fr.n = ty.n = 0; this.nDrawn = 0;
     const lens = this.lens; let lensNow = false; if (lens) { this.lensCol ||= new Int32Array(this.max).fill(-2); this.lensAge += dt; if (this.lensAge > .2) { this.lensAge = 0; lensNow = true; } }
     const fid = focus == null ? null : typeof focus == 'object' ? (focus.mode === null ? null : focus.trainId ?? focus.id ?? null) : focus; let fslot = -1, poses = null, train = null;
     if (fid != null && sim.trainSlots) { for (let i = 0; i < sim.trainSlots.length; i++) { const tr = sim.trainSlots[i]; if (tr && tr.id === fid) { fslot = i; train = tr; break; } } if (train) poses = train.cars.map(c => carPose(c, alpha)); }
+    let side = null; /* carriages near the eye whose riders are seen through the glass: slot → {train, cars, poses} */ if (shown?.size) for (let i = 0; i < sim.trainSlots.length; i++) { const tr = sim.trainSlots[i], cars = tr && i !== fslot && shown.get(tr.id); if (cars) (side ||= new Map()).set(i, { train: tr, cars, poses: tr.cars.map((c, k) => cars.has(k) ? carPose(c, alpha) : null) }); }
     camera.updateMatrixWorld(); const e = this.vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, P = this.pl; for (let i = 0; i < 6; i++) { const r = i >> 1, sg = i & 1 ? -1 : 1; let a = e[3] + sg * e[r], b = e[7] + sg * e[4 + r], c = e[11] + sg * e[8 + r], d = e[15] + sg * e[12 + r]; const l = Math.hypot(a, b, c) || 1; P[i * 4] = a / l; P[i * 4 + 1] = b / l; P[i * 4 + 2] = c / l; P[i * 4 + 3] = d / l; }
     const cx = camera.matrixWorld.elements[12], cy = camera.matrixWorld.elements[13], cz = camera.matrixWorld.elements[14], persp = camera.isPerspectiveCamera, ky = camera.projectionMatrix.elements[5] * 450 * 1.75; // px height of a person on a 900px view at 1m
     const rain = sim.time?.weather && /rain/.test(sim.time.weather.kind) && sim.time.weather.amount > .15, minK = this.nearPx;
     for (let i = 0; i < N; i++) { if (!A.alive[i]) { this.last[i] = -1; this.key[i] = -1; continue; }
-      const tr = A.train[i]; if (tr >= 0 && tr !== fslot) { this.last[i] = -1; continue; }
+      const tr = A.train[i]; const nb = tr >= 0 && tr !== fslot ? side?.get(tr) : null; if (tr >= 0 && tr !== fslot && !nb?.cars.has(Math.max(0, A.car[i]))) { this.last[i] = -1; continue; }
       const dx = A.x[i] - A.px[i], dz = A.z[i] - A.pz[i], jump = dx * dx + dz * dz > 9, k = jump ? 1 : alpha; let x = A.px[i] + dx * k, y = A.py[i] + (A.y[i] - A.py[i]) * k, z = A.pz[i] + dz * k; let dr = A.ry[i] - A.pry[i]; dr -= Math.round(dr / (2 * PI)) * 2 * PI; let ry = A.pry[i] + dr * k; const lx = x, lz = z, ly = y; let kind = null;
-      if (tr >= 0) { const c = Math.max(0, A.car[i]), q = poses[c]; if (!q || beyondPortal(q.x, q.z)) continue; kind = train.cars[c].kind; x = q.x + lx * q.c + lz * q.s; z = q.z - lx * q.s + lz * q.c; y = q.y + CAR_FLOOR + ly + Math.sin(q.pitch) * lx; ry += q.h; }
+      if (tr >= 0) { const c = Math.max(0, A.car[i]), q = (nb ? nb.poses : poses)[c]; if (!q || beyondPortal(q.x, q.z)) continue; kind = (nb ? nb.train : train).cars[c].kind; x = q.x + lx * q.c + lz * q.s; z = q.z - lx * q.s + lz * q.c; y = q.y + CAR_FLOOR + ly + Math.sin(q.pitch) * lx; ry += q.h; }
       this.wx[i] = x; this.wy[i] = y; this.wz[i] = z; this.wr[i] = ry; if (this.skip && this.skip(i, x, z)) continue; // a game may keep the view clear
       // cull
       let vis = true; for (let p = 0; p < 24; p += 4) if (P[p] * x + P[p + 1] * (y + .9) + P[p + 2] * z + P[p + 3] < -4) { vis = false; break; }
       const ddx = lx - this.lx[i], ddz = lz - this.lz[i], mv = Math.sqrt(ddx * ddx + ddz * ddz); this.lx[i] = lx; this.lz[i] = lz; if (!vis) { this.last[i] = -1; continue; }
       // look (only when it changes)
-      const lo = i * 10, LK = this.look, key = A.look[i] * 65536 + A.acc[i] + (A.role[i] & 3) * .25; if (key !== this.key[i]) { this.key[i] = key; lookOf(A.look[i], A.acc[i], A.role[i], LK, lo); if (mv > 1) this.phase[i] = rnd(A.look[i] | 0, 40); }
+      const lo = i * 10, LK = this.look, key = A.look[i] * 65536 + A.acc[i] + (A.role[i] & 3) * .25 + (A.trade ? A.trade[i] : 0) / 64; if (key !== this.key[i]) { this.key[i] = key; lookOf(A.look[i], A.acc[i], A.role[i], LK, lo, A.trade ? A.trade[i] : 0); if (mv > 1) this.phase[i] = rnd(A.look[i] | 0, 40); }
       const s = LK[lo], g = LK[lo + 1], pi = A.pose[i], v = Math.min(5, A.speed ? A.speed[i] : mv / Math.max(dt, .001)); let pose = names[pi] || 'stand'; if (pose == 'walk' && v > 2.5) pose = 'run'; if (mv < 1.2) this.phase[i] = (this.phase[i] + mv / strideOf(v, s)) % 1;
       const fresh = this.last[i] < 0; if (pi !== this.last[i]) { this.last[i] = pi; this.age[i] = fresh ? 9 : 0; this._seat(i, pose, kind, lx, lz, ly); } else this.age[i] += dt;
       const S = this.sit[i] > 0 && pose != 'walk' && pose != 'run' && pose != 'stand' && pose != 'lean', bed = this.bed[i] && pose == 'sleep', q = (A.look[i] % 997) / 997; let bits = LK[lo + 8]; if (pose == 'phone') bits |= BIT.phone; else if (pose == 'read') bits |= BIT.book; else if (pose == 'eat' && !(bits & BIT.cup)) bits |= BIT.food; if (bed) { bits |= BIT.blanket; bits &= ~(1 | 2 | 4 | 8 | 32 | 64 | 128 | 2048 | 4096 | BIT.beanie); } if (S && tr >= 0) bits &= ~(1 | 2 | 4 | 8 | 2048 | BIT.beanie); if (pose == 'eat' || pose == 'type' || pose == 'play' || pose == 'read') { if (pose != 'eat') bits &= ~128; bits &= ~4096; }
@@ -91,10 +95,10 @@ export class Crowd {
       const jo = i * NJ, age = this.age[i]; // far-off people who are not walking refresh their pose every 8th frame
       if (Y !== ty || age < .6 || pose == 'walk' || pose == 'run' || !(i + frame & 7)) { target(pose, S, this.sit[i], this.phase[i], v, t, q, s, bits, bed); const ar = this.arms && this.arms.get(i); if (ar) for (let m = 0; m < 4; m++) if (ar[m] != null) T[4 + m] = ar[m]; /* a game moves the arms */ const kk = age > .55 ? 1 : 1 - Math.exp(-dt * (7 + 60 * age * age)); if (kk >= 1) for (let m = 0; m < NJ; m++) J[jo + m] = T[m]; else for (let m = 0; m < NJ; m++) J[jo + m] += (T[m] - J[jo + m]) * kk; }
       let ox = x, oz = z, oy = y; if (S) { ox -= Math.sin(ry) * .1; oz -= Math.cos(ry) * .1; } if (bed) { oy = y + .11 * g; }
-      Y.pos[o] = ox; Y.pos[o + 1] = oy; Y.pos[o + 2] = oz; Y.pos[o + 3] = ry; const mi = Y.misc; mi[o] = s; mi[o + 1] = tr >= 0 ? g + 10 : g; const tl = pose == 'walk' || pose == 'run' ? 1 : 0; mi[o + 2] = tl ? Math.min(1, age * 4 + (fresh ? 1 : 0)) : Math.max(0, 1 - age * 4); mi[o + 3] = S ? .35 : 0;
+      Y.pos[o] = ox; Y.pos[o + 1] = oy; Y.pos[o + 2] = oz; Y.pos[o + 3] = ry; const mi = Y.misc; mi[o] = s; mi[o + 1] = nb ? g + 20 : tr >= 0 ? g + 10 : g; const tl = pose == 'walk' || pose == 'run' ? 1 : 0; mi[o + 2] = tl ? Math.min(1, age * 4 + (fresh ? 1 : 0)) : Math.max(0, 1 - age * 4); mi[o + 3] = S ? .35 : 0;
       const c1 = Y.c1, c2 = Y.c2; c1[o] = LK[lo + 2]; c1[o + 1] = LK[lo + 3]; c1[o + 2] = LK[lo + 4]; c1[o + 3] = LK[lo + 5]; c2[o] = LK[lo + 6]; c2[o + 1] = LK[lo + 7]; c2[o + 2] = bits; c2[o + 3] = LK[lo + 9] + (pose == 'sleep' ? .5 : 0);
       if (lens) { const LC = this.lensCol; if (lensNow || fresh || LC[i] === -2) LC[i] = lens(i); c1[o] = LC[i] < 0 ? 0x565b63 : LC[i]; c2[o + 3] = -1; }
-      const jj = Y.j, jn = n * NJ; for (let m = 0; m < NJ; m++) jj[jn + m] = J[jo + m] * I16; this.drawn[this.nDrawn++] = i; }
+      const jj = Y.j, jn = n * NJ; for (let m = 0; m < NJ; m++) jj[jn + m] = J[jo + m] * I16; if (!nb) /* a tap means the train, not a rider behind the glass */ this.drawn[this.nDrawn++] = i; }
     this.stats.near = nr.n; this.stats.far = fr.n; this.stats.tiny = ty.n; nr.flush(); fr.flush(); ty.flush(); }
   // is this agent on something to sit on? decides whether reading/typing/eating is done seated, and how high the seat is
   _seat(i, pose, kind, x, z, y) { this.bed[i] = 0; if (pose == 'walk' || pose == 'stand' || pose == 'lean' || pose == 'run' || pose == 'cycle' || pose == 'lookup') { this.sit[i] = 0; return; }

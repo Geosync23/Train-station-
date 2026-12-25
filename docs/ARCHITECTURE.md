@@ -73,11 +73,16 @@ Every position comes from `src/town/plan.js`. The town runs when `createSim` get
 | `townroads.js` | timetable (tram 3 and 5 both ways, bus 12 and 27), trams, buses, stops, taxis and their rank |
 | `townbikes.js` | 96 real slots; a bicycle stays until its owner comes back |
 | `townfolk.js` | residents, shops with hours and takings, market (Wed and Sat 07:00 to 14:00), musician, dogs, ducks, swings |
+| `townplaces.js` | harbour (steps, swans, fish rolls, cafe boat, houseboat), end of bus 12, beer garden with waiters, boules, depot canteen. At most about 115 people on top of the quarter; `goal` says how many by weather, hour and weekday |
 | `cars.js` | the lanes. Buses and taxis are guests there (`C.guests`), so everybody keeps distance from everybody |
 
 **An agent belongs to the town while `P[i].tw` is set.** Its act is `TOWN_ACT` (60), so arriving goes to `W.town.arrive`, thinking to `W.town.think`; `tw.mode` says what it is doing. Role 4 is a resident: not a passenger, not in the station's statistics. `T.joined(i)` hands an agent to the hall, `T.out(i, exit)` takes it back.
 
 **`sim.town`**: `on, noon` (0..1 during the ritual, else null), `market, count, lights, crossings, trams, buses, taxis, stops, bikes, shops, dogs, ducks, swings, musician, board(n)`, `today {in, out` (people by way)`, late, takings, taxiFares, unjams, ghosts, gaveUp}`, `yesterday`. Everything that moves has `x z h` and `px pz ph` (previous tick) for the picture. `sim.getPerson(i).travel = { came, home }`. `sim.objectInfo(id)` knows `tram…`, `bus…`, `taxi…`, `bike…`, `dog…`, `duck…`, `musician`, shops, benches, tables, stalls, stops (`stop-north` …), `rank`, `rack-north`, `rack-south`.
+
+**Places further out.** Seats and paths are `places` at the end of `plan.js`. A seat with `sink` is an edge to sit on: the agent is lowered by that much once seated. Bus 12 that leaves the station comes to the harbour 18 s later as `sim.town.harbourBus`, with the same driver; it is not in `sim.town.buses` and does not use the lanes of `cars.js`. One traveller in ten on foot goes by the harbour in good weather, or comes from there with a train to catch (`way`, `linger`).
+
+**Clothes by trade.** `sim.agents.trade[i]` (0 none, 1 baker, 2 barista, 3 grocer, 4 florist, 5 pharmacist, 6 waiter, 7 bookseller, 8 cook) picks a row of `TRADES` in `people.js`; the apron is drawn by the shader (bit 4194304). Ticket office, information and platform staff keep the railway uniform.
 
 **Traffic cannot stop for good.** `c.by` is whoever a vehicle stands behind: the one in front, the owner of a reserved junction, somebody alongside when it wants to pull out. A ring of those is a gridlock; a queue at a light is not one. `unjam()` in `cars.js` gives one of the ring right of way after 25 s (`today.unjams`) and lets it drive slowly through the others after 45 s (`today.ghosts`). `c.merge`: 1 asks to be let out, 2 is on its way out, and nobody behind its middle may move up beside it. Without that rule a bus leaving the bay and a taxi swinging into the rank crossed each other and the whole street died in the evening.
 
