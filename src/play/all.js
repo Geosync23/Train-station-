@@ -2,3 +2,4 @@
 import './selftest.js';
 import './story.js';
 import './crew/index.js';
+import './drive/index.js';
