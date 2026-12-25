@@ -1,0 +1,27 @@
+// THE STATION AS THE MANAGER SEES IT: sleeping parts, the ways of a train lit up on the real rails while you drag it, red where two of them meet, arcs where people change.
+import * as THREE from 'three';
+import { edges } from '../../network.js'; import { trackZ, platforms, trackPlatform } from '../../layout.js'; import { Closed } from '../../games/line/closed.js'; import { U } from '../../kit.js'; import { D } from './core.js';
+export class Scene {
+  constructor(E, B) { this.E = E; this.B = B; this.g = new THREE.Group(); this.g.renderOrder = 40; E.S.scene.add(this.g); this.closed = new Closed(E); this.key = ''; this.t = 0; this.pulse = []; this.match(); E.roofPref = 'off'; }
+  // the sleeping kit asks a few questions; answer them from the manager's books
+  get C() { const B = this.B; return { hallOpen: k => B.hallOpen(k), shedOpen: k => B.shedOpen(k), has: id => id == 'machines' || id == 'benches' ? B.has(id) : B.has(id) || !D.modById[id] }; }
+  match() { this.closed.match(this.C); } wake() { this.closed.wake(this.C); }
+  mat(col, o) { return new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthTest: false, depthWrite: false, side: 2, toneMapped: false }); }
+  ribbon(P, w, col, o, y = 1.1) { const n = P.length, v = new Float32Array(n * 6), ix = []; for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2; v.set([P[i][0] + nx, P[i][1] + y, P[i][2] + nz, P[i][0] - nx, P[i][1] + y, P[i][2] - nz], i * 6); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(v, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, this.mat(col, o)); m.renderOrder = 40; m.frustumCulled = false; this.g.add(m); return m; }
+  ring(x, z, r, col) { const m = new THREE.Mesh(new THREE.RingGeometry(r * .72, r, 40).rotateX(-Math.PI / 2), this.mat(col, .95)); m.position.set(x, 2, z); m.renderOrder = 42; this.g.add(m); this.pulse.push(m); return m; }
+  wipe() { for (const m of [...this.g.children]) { this.g.remove(m); m.geometry.dispose(); m.material.dispose(); } this.pulse.length = 0; }
+  // e: the train in your hand or the one you tapped. Everything it needs glows
+  show(e) {
+    const B = this.B, C = e && e.tr ? B.clashes(e) : [], L = e && e.tr ? B.links().filter(l => l.a === e || l.b === e) : [], key = !e ? 'off' : [e.id, e.tr, C.map(c => c.a.id + c.kind + c.b.id + c.b.tr + c.a.tr), L.map(l => l.a.id + '>' + l.b.id + l.ok + l.a.tr + l.b.tr)].join(); if (key == this.key) return; this.key = key; this.wipe(); if (!e || !e.tr) return;
+    const way = (q, dir) => edges[`T${q.tr}${B.line(q)}${dir}`].pts, bed = (q, col, o) => this.ribbon([[0, 0, trackZ(q.tr)], [190, 0, trackZ(q.tr)]], 3.4, col, o), ink = D.coById[e.co].ink; bed(e, ink, .8); this.ribbon(way(e, 'in'), 2.6, ink, .85); this.ribbon(way(e, 'out'), 2.6, ink, .45);
+    for (const c of C) { const o = c.a === e ? c.b : c.a; if (c.kind == 'track') { bed(o, '#ff3a1c', .55); this.ring(95, trackZ(e.tr), 9, '#ff3a1c'); continue; } let best = null; for (const d1 of ['in', 'out']) for (const d2 of ['in', 'out']) { if (c.kind == 'line' && d1 != d2) continue; for (const p of way(e, d1)) for (const q of way(o, d2)) { const d = Math.hypot(p[0] - q[0], p[2] - q[2]); if (d < 2.2 && (!best || p[0] < best.x)) best = { x: p[0], z: p[2], d2 }; } } this.ribbon(way(o, best ? best.d2 : 'in'), 2.2, '#ff3a1c', .75, 1.3); if (best) this.ring(c.kind == 'line' ? 414 : best.x, best.z, 8, '#ff3a1c'); }
+    for (const l of L.slice(0, 8)) { const a = platforms[trackPlatform(l.a.tr)].z, b = platforms[trackPlatform(l.b.tr)].z, x0 = 42 + (l.a.id % 4) * 9, x1 = 60 + (l.b.id % 4) * 9, P = []; for (let i = 0; i <= 30; i++) { const u = i / 30; P.push([x0 + (x1 - x0) * u, 2 + Math.sin(u * Math.PI) * (a == b ? 5 : 11), a + (b - a) * u]); } this.ribbon(P, 1.5, l.ok ? '#37d08f' : '#ffb52e', .95, 0); }
+  }
+  // camera places, with the panel out of the way
+  look(k, x) { const E = this.E, p = innerWidth < innerHeight, T = this.B.tracks, z = T.reduce((a, n) => a + trackZ(n), 0) / T.length, S = { over: { at: [10, 1, 4], yaw: 214, pitch: 42, d: p ? 190 : 210 }, rails: { at: [185, 1, z * .75], yaw: 250, pitch: 54, d: p ? 330 : 270 }, hall: { at: [-34, 1, 6], yaw: 205, pitch: 34, d: p ? 150 : 120 }, day: { at: [42, 1, z * .75], yaw: 222, pitch: 40, d: p ? 150 : 170 }, lamp: { at: [26, 1, 33], yaw: 232, pitch: 24, d: p ? 52 : 46 } }; if (E.focus) E.leaveTrain(); E.rig.fly(S[k] || { at: [x[0], 1, x[1]], yaw: 212, pitch: 28, d: p ? 95 : 70 }, 1.9); }
+  aside(x, y) { this.E.rig.go.x = x; this.E.rig.go.y = y; }
+  update(dt) { this.t += dt; this.closed.update(dt); for (const m of this.pulse) { const s = 1 + .22 * Math.sin(this.t * 5); m.scale.set(s, 1, s); } }
+  // the desk is a blue hour: light enough to see the rails, dark enough for the lamps
+  dusk(on) { const s = this.E.sim.time; this.E.clock = on ? { minute: 1092, week: 11, weather: { kind: 'clear', amount: 0 } } : null; void s; this.E.relight(); }
+  close() { this.E.clock = null; this.E.roofPref = 'auto'; this.E.relight(); this.wipe(); this.E.S.scene.remove(this.g); const c = this.closed; this.E.S.scene.remove(c.g); c.g.traverse(o => { o.geometry?.dispose?.(); }); U.uSleepOn.value = 0; U.uSleep.value.fill(0); this.aside(0, 0); }
+}

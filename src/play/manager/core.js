@@ -17,7 +17,7 @@ export function fresh(mode = 'camp') {
   const M = { v: VER, mode, day: 1, week: CHAPTERS[0].week, dow: 0, chap: 0, chapDay: 1, cash: 5200, pop: 34, eid: 1, plan: [], con: [], open: { south: 1 }, staff: {}, wear: { points: 82 }, rent: 1, park: 1, price: {}, loans: [], hist: [], next: {}, works: [], seen: {}, flags: {}, taught: {}, walk: {}, tot: { pax: 0, trains: 0, late: 0, kept: 0, lost: 0 }, rng: 1 + Math.floor(Math.random() * 1e6), spare: 0, low: 0 };
   for (const k in TEAMS) M.staff[k] = { n: TEAMS[k].start, tired: 8, skill: 0 }; for (let n = 1; n <= 10; n++) M.wear['t' + n] = 78 + (n * 7) % 15;
   const B = new Boss(M);
-  if (mode == 'camp') { B.sign('sea', 95, 0); B.add('sea', true); M.plan[0].a = 14; M.plan[0].tr = 9; }
+  if (mode == 'camp') { B.sign('sea', 95, 0); B.add('sea', true); M.plan[0].a = 14; M.plan[0].tr = 9; B.add('sea', true).day = 0; }
   else { // run it as it is: everything open, a full plan, a loan that somebody else signed
     M.week = 20; M.cash = 9000; M.pop = 55; for (const m of MODS) M.open[m.id] = 1; for (const [c, n] of [['blitz', 3], ['nacht', 2], ['mat', 1], ['lin', 3], ['sea', 3], ['zack', 1]]) { B.sign(c, coById[c].fee, 0); for (let i = 0; i < n; i++) B.add(c, true); } B.tidy(); Object.assign(M.staff.plat, { n: 8 }); Object.assign(M.staff.hall, { n: 7 }); Object.assign(M.staff.clean, { n: 4 }); Object.assign(M.staff.fix, { n: 2 }); M.loans.push({ id: 'old', name: 'What the last manager owed', left: 24000, day: 800 }); }
   return M;
@@ -53,7 +53,7 @@ export class Boss {
   add(co, sure) { if (!sure && this.more(co)) return null; const c = coById[co], n = this.M.plan.filter(e => e.co == co).reduce((a, e) => Math.max(a, e.n), 0) + 1; const e = { id: this.M.eid++, co, n, a: 0, stay: TYPES[c.type].stay + (c.type == 'night' ? 20 : 0), tr: 0, run: co == 'nacht' ? (n % 2 ? 'eve' : 'morn') : c.runs || 'all', day: this.M.day }; this.M.plan.push(e); return e; }
   drop(e) { this.M.plan = this.M.plan.filter(q => q !== e); this.mood(e.co, -5); }
   name(e) { return e ? coById[e.co].tag + (e.co == 'mat' ? '' : ' ' + e.n) : ''; } line(e) { return coById[e.co].line; } type(e) { return coById[e.co].type; }
-  L0() { return coById[(this.M.con[Math.floor(this.rnd() * this.M.con.length)] || { co: 'sea' }).co]; }
+  L0() { const M = this.M; if (!this.con(M.askCo)) M.askCo = (this.pick(M.con) || { co: 'sea' }).co; return coById[M.askCo]; }
   serves(e) { return lines[this.line(e)].serves; } canStand(e, tr) { return this.serves(e).includes(tr) && this.tracks.includes(tr); }
   // ---- THE PLAN: two hours on a circle
   together(a, b) { return RUNS[a.run].some(c => RUNS[b.run].includes(c)); }
@@ -126,7 +126,7 @@ export class Boss {
     M.hist.push(row); for (const h of M.hist.slice(0, -3)) { delete h.feel; delete h.roots; delete h.notes; } if (M.hist.length > 60) M.hist.shift(); M.tot.pax += d.out + d.in; M.tot.trains += d.trains; M.tot.kept += d.kept; M.tot.lost += d.lost; this.day = null; M.next = {}; this.stepDate(); this.event(); return row; }
   stepDate() { const M = this.M; M.day++; M.chapDay++; if (++M.dow > 6) { M.dow = 0; M.week = (M.week + 1) % 52; } }
   // one bigger question, most evenings
-  event() { const M = this.M; M.ask = null; if (M.day < 3 || this.rnd() < .22 || M.flags.final) return; const wx = this.wx(), L = D.EVENTS.filter(e => (this.free || e.chap <= M.chap) && !(M.seen[e.id] > M.day - 14) && (!e.wx || e.wx.includes(wx)) && (!e.w || e.w(M, this) > 0)); if (!L.length) return; const w = L.map(e => (e.w ? e.w(M, this) : 1) * (e.wx ? 3 : 1) * (e.chap == M.chap ? 1.6 : 1)); let r = this.rnd() * sum(w, q => q), k = 0; while (r > w[k] && k < L.length - 1) r -= w[k++]; M.ask = L[k].id; M.askT = L[k].t(M, this); M.seen[L[k].id] = M.day; }
+  event() { const M = this.M; M.ask = null; M.askCo = null; if (M.day < 3 || this.rnd() < .22 || M.flags.final) return; const wx = this.wx(), L = D.EVENTS.filter(e => (this.free || e.chap <= M.chap) && !(M.seen[e.id] > M.day - 14) && (!e.wx || e.wx.includes(wx)) && (!e.w || e.w(M, this) > 0)); if (!L.length) return; const w = L.map(e => (e.w ? e.w(M, this) : 1) * (e.wx ? 3 : 1) * (e.chap == M.chap ? 1.6 : 1)); let r = this.rnd() * sum(w, q => q), k = 0; while (r > w[k] && k < L.length - 1) r -= w[k++]; M.ask = L[k].id; M.askT = L[k].t(M, this); M.seen[L[k].id] = M.day; }
   answer(i) { const e = D.eventById[this.M.ask]; if (!e) return ''; const t = e.c[i][1](this); this.M.ask = null; this.M.pop = clamp(this.M.pop, 0, 100); return t; }
   // the night: what the workshop does while everybody sleeps
   sleep() { const M = this.M, did = []; for (const k of M.works) { const c = this.workCost(k); if (M.cash < c - 4000) continue; this.pay('repairs', c); M.wear[k] = clamp(M.wear[k] + D.WORKS[k == 'points' ? 'points' : 'track'].up / this.pace('fix'), 0, 100); did.push(this.wearName(k)); } if (did.length) { const r = M.hist[M.hist.length - 1]; if (r) r.night = did; } M.works = []; for (const k in TEAMS) this.tire(k, -7); return did; }
