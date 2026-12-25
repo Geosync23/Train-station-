@@ -22,7 +22,7 @@ Status: [ ] open · [~] in work · [x] done and looked at
 - [x] Station manager (`src/play/manager/*`, helper `boss`)
 - [x] Shared kit, menu, settings, Story of a Train director; engine shared by the station page (lead)
 ### Round 2: games
-- [~] (playable, two review points open) Conductor, first and excellent; trolley; night attendant (helper `conductor`)
+- [x] Conductor, trolley, night attendant (helper `conductor`, finished; three points waiting for the reviewer)
 - [x] Driver: Nobody noticed (`src/play/drive`)
 - [~] (playable, technician is the weakest) Signal box · Shunter · Technician (helper `signal`)
 
