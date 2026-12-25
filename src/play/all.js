@@ -5,3 +5,4 @@ import './crew/index.js';
 import './pass/index.js';
 import './extra/index.js';
 import './drive/index.js';
+import './platform/index.js';
