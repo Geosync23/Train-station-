@@ -47,4 +47,15 @@ the train, the people and the cases are drawn fresh from the station; regulars c
 - *"Kindness is always right."* No: a trick let go comes back with a cousin.
 
 ## Scenes for Story of a Train
-`cond_check` first ticket check (O 100, key) · `cond_trouble` somebody hiding, somebody unwell (O 108) · `cond_stop` doors at a small station (O 112) · `cond_trolley` (O 104).
+`cond_check` first ticket check (O 100, key) · `cond_trolley` (O 104) · `cond_night` one quiet wake-up call, night trains only (O 106) · `cond_trouble` somebody unwell, somebody in the toilet (O 108).
+
+## How it is built (`src/play/crew/`)
+- `cases.js`: every case is papers + answers + truth. `key` are the parts that are wrong, `best` says how right each tool is, `so` is the truth in one line. New case: add it here, put it into a shift's `deck`.
+- `adapter.js`: turns a real passenger into a case. The simulation's own ticket is the base; `sim.people.make` tells the simulation what is wrong, so money, mood and memory follow. When the deck is used up, people are whoever `sim.truth` says they are, as far as the rules of the shift know it.
+- `shift.js`: `Aboard`, the eye in the aisle, the look, the dots, asking, judging. The trolley and the night attendant extend it. People are placed in the camera hook, after the train has moved: before that they lag a metre behind at full speed.
+- `desk.js`, `art.js`: the ticket in the hand and the leather tray; one table unit is a hundred screen points.
+- `person.js`: a face that can worry, for the people you talk to. The crowd figure is hidden while it is there.
+
+## The other two
+- **Trolley**: hold to push, let go before the points or something falls; everybody says what they want once; pour while the floor moves; choose the load yourself, because the last carriage is the thirstiest. Orders are what the simulation says the passengers want.
+- **Night attendant**: knock when your sleeper is quiet and the neighbours snore; two tickets for one bed; three clues to who walks the corridor. Sleepers and rooms are real, their shoes and cups are made up for the night.
