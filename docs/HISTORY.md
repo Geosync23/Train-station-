@@ -22,3 +22,4 @@
 - **Automatic quality that could only fall.** It waited for frames shorter than a 60 Hz screen ever gives, so it never climbed back. Test such rules on make-believe phones (`tools/break/quality.mjs`).
 - **An animation counted in ticks shows nonsense on a slow device.** The menu's flap letters now settle by the clock.
 - **Everything with wheels is not a train with seats.** Real passengers for every carriage also tried to furnish the shunting engine and broke every picture of the depot. The smoke test over all games caught it before the page was updated: run it before every update, without exception.
+- **One bad picture stopped the station for good.** The menu held on to a train whose journey had ended; the error came inside the drawing loop, and three.js asks for the next picture only after a good one. The loop now survives and reports it. Whoever keeps a train must expect it to be gone (`node tools/break/gone.cjs`).
