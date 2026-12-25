@@ -18,5 +18,5 @@ The documents are part of the work: whoever changes how something works updates 
 - Many source lines are very long. Read with `cut -c` or grep; edit with an exact-replace script.
 - Commit often, only your own paths: `git add <paths> && git commit -m ... -- <paths>`. The team lead pushes.
 - Build to your own folder: `node tools/build.mjs --out=dist-<you>`. Never test from someone else's.
-- The machine has 4 cores. Wrap every browser run and every simulation run over 20 s in `tools/slot.sh <command>`; it allows three at a time. Keep single runs to about a minute; split longer ones.
+- The machine has 4 cores. Wrap every browser run and every simulation run over 20 s in `tools/slot.sh <command>`; it allows four at a time. Keep single runs to about a minute; split longer ones.
 - Stop only processes you started.
