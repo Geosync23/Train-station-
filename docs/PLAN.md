@@ -31,8 +31,8 @@ Status: [ ] open · [~] in work · [x] done and looked at
 - [x] Passenger stories: Under the clock, Two by two, The cake (helper `stories`, waiting for reviews)
 - [x] Something nobody asked for: Earworm (helper `stories`)
 ### Round 3: hard looks
-- [~] Two independent reviewers who try to break it and say which parts are chores (each in a cloud session on its own machine: `critic` plays as a stranger, branch `review`, docs/REVIEW.md; `breaker` breaks and measures, branch `breaker`, docs/BREAK.md)
-- [ ] Weakest games sent back and improved
+- [~] Two independent reviewers on their own machines: `critic` in its third, short round (docs/REVIEW.md); `breaker` with lighter drawing and automatic quality (docs/BREAK.md)
+- [x] Weakest games sent back and improved (two rounds)
 - [ ] Final test from a clean copy; station page updated
 
 ## Finished means

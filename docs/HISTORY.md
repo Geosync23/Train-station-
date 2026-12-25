@@ -17,4 +17,4 @@
 - **The story's waiting shot lay over the next scene.** Cameras belong to the scene; the director clears its own.
 - **Late through nobody's fault.** Scenes take longer than a real stop. A story now moves the timetable (`src/sim/stand.js`) instead of making the train late.
 - **Helpers on one machine queue for the tester.** Reviewers in their own cloud sessions, working from GitHub, were several times faster.
-
+- A `//` comment put into the middle of one of the very long lines switched off everything behind it (all weather in `World.update`), and the page still ran. Inside a long line only `/* */`; and look at a picture of every weather after touching that function.
