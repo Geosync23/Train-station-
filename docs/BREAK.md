@@ -54,7 +54,7 @@ Other games now, after twelve seconds: Announcer 3,266 (479) / 3,120 (430) · Tr
 2. People by the real height of the screen. The crowd assumed 900 pixels, also on a phone lying on its side with 412: 300 people had the finest body at half the intended size. That was the largest single item, up to 2 million triangles for the Dispatcher.
 3. Shadows of people from the next simpler body; the smallest people are a few boxes with a little over 60 triangles, and below 2.5 pixels they are left out.
 4. Bicycles beyond 85 metres and cars beyond 55 in a simple shape.
-5. Closed carriages with real passengers throw the shadow of the plain shell; their inside is drawn as far as the height of the screen allows.
+5. Closed carriages with real passengers throw the shadow of the plain shell.
 Compared side by side by day at a quarter past five; the last one also pixel by pixel (at most .8% differ, at the edges of shadows). Night and snow were compared only for the first.
 
 ### Freezes
