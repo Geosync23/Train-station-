@@ -6,7 +6,7 @@ import { carPose, beyondPortal } from './trains/pose.js';
 import { plans, CAR_FLOOR } from './carplans.js';
 import * as L from './layout.js'; import { benches as TB, tables as TT, places as PL } from './town/plan.js';
 const PI = Math.PI, hx = h => typeof h == 'string' ? parseInt(h.slice(1), 16) : h;
-const SKIN = ['#f0c3a2', '#ecb893', '#e2a67d', '#d39570', '#bd7f58', '#a06742', '#835033', '#663d28', '#4c2e20', '#eebd9b'].map(hx);
+const SKIN = ['#f0c3a2', '#ecb893', '#e2a67d', '#d39570', '#bd7f58', '#a86f49', '#92613f', '#7c5035', '#6a432d', '#eebd9b'].map(hx);
 const HAIR = ['#2a1c14', '#3d2817', '#1a1412', '#5a3a1f', '#7a5029', '#a8763a', '#d1a55a', '#9c4a22', '#8d8a86', '#c9c5be', '#e2dccf', '#6e2f1c'].map(hx);
 // coordinated outfits: top, bottom, under/secondary, accent (bag, hat, case)
 const FIT = [['#2f4a6d', '#2b2f38', '#e9e3d6', '#c9582f'], ['#b8432f', '#34445c', '#f0e6d2', '#2d4a4a'], ['#d9a441', '#3b3f4a', '#f4ede0', '#7a2e2a'], ['#4d6b57', '#c4ad8a', '#efe7d8', '#8c5a2c'], ['#e8ddc8', '#4a5a78', '#2f4a6d', '#b3402e'], ['#7b5a8c', '#2e2c34', '#e7dff0', '#e0b040'], ['#232833', '#232833', '#7e2230', '#4a3423'], ['#5c6470', '#4b525d', '#28406b', '#1d1f26'], ['#c97a5a', '#3a3b46', '#f3e3d3', '#476f73'], ['#8fb0bd', '#e2d8c5', '#ffffff', '#d2694a'], ['#a23b4f', '#22252e', '#f1dfe0', '#d8b35c'], ['#3e7d7a', '#30343f', '#eef0e6', '#e08a3c'], ['#cf9aa0', '#5b6b8a', '#fff6ee', '#7a4a5a'], ['#6b4a34', '#8f8468', '#e5d3b0', '#2f4f3f'], ['#f0ede6', '#7d8fa8', '#2f3c55', '#c23b34'], ['#d0562f', '#59503f', '#ecd9b8', '#33506e'], ['#b7a07a', '#3a4152', '#fbf4e6', '#8a2f38'], ['#4a5d8f', '#c9bfae', '#f3efe6', '#e6b23a']].map(r => r.map(hx));
