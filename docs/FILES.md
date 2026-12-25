@@ -12,14 +12,14 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/layout.js` | 10 | THE STATION PLAN. Single source of truth for where everything is. Metres. | FLOOR, HALL, SHED, PLAZA, PLATFORM, platforms, trackZ, trackPlatform, BUFFER_X, gates |
 | `src/main.js` | 33 | THE STATION PAGE: everything around the picture (clock, buttons, sheets, calendar, lenses, film). The picture itself is engine.js; the games are play/. |  |
 | `src/network.js` | 6 | RAIL GEOMETRY as an arc-length parametrised graph. Shared by the simulation (movement, interlocking) and the renderer (rails, terrain). | Edge, THROAT, lines, SEP, edges, conflicts, Path, arrivalPath, departurePath |
-| `src/people.js` | 20 | THE CROWD. Three instanced draw calls (near / far / tiny detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader. | POSES, lookOf, strideOf, Crowd, personPreview |
+| `src/people.js` | 21 | THE CROWD. Three instanced draw calls (near / far / tiny detail) sharing one vertex rig. Joint angles are computed on the CPU per visible agent (cheap, blendable, no foot skating) and posed in the vertex shader. | POSES, lookOf, strideOf, Crowd, personPreview |
 | `src/pitches.js` | 5 | The five game directions, the activity deck and the art directions. shot = camera pose shown behind the card. | pitches, recommend, activities, styles |
 | `src/render.js` | 15 | Light, sky and the post chain: MSAA HDR scene -> half-res AO -> blur pyramid (bloom + tilt-shift) -> grade. | Stage |
 | `src/rig.js` | 5 | Camera rig: map-style gestures, smoothed; plus a train-focus mode that slides along the cars. | Rig |
 | `src/sound.js` | 4 | Procedural ambience, no samples. Everything is driven by what the simulation is doing near the camera. | Sound |
 | `src/station.js` | 52 | THE TERMINUS: architecture, shops, furniture. All merged into a handful of draw calls through the kit. | NAME, W, tree, Station |
 | `src/tile.js` | 5 | BIG THINGS IN PIECES. The buildings are merged and the trees instanced over hundreds of metres, so a single corner in sight (or in the shadow map) used to draw all of it. | gather, tile |
-| `src/trains.js` | 12 | THE FLEET. Exteriors: one instanced draw call per car kind + livery (near and far detail). The focused train swaps to cutaway shells with full interiors. | TrainFleet |
+| `src/trains.js` | 14 | THE FLEET. Exteriors: one instanced draw call per car kind + livery (near and far detail). The focused train swaps to cutaway shells with full interiors. | TrainFleet |
 | `src/works.js` | 4 | WORKS: eight live pictures of everything the simulation does. DISPATCH: the overhead panel. Drawing kit in works/ui.js. | TABS, Works |
 | `src/world.js` | 31 | Everything outside the station walls: terrain, rails, city, villages, viaduct, water, vehicles, weather. | railNear, height, World |
 
@@ -144,7 +144,7 @@ Made by `node tools/filemap.mjs`. Run it again after adding files. The first com
 | `src/play/pass/class.js` | 35 | TWO BY TWO: lead eight children through the station with one finger, from above. They walk the way you walked. Nobody tells you if one is missing. | lead |
 | `src/play/pass/clock.js` | 28 | UNDER THE CLOCK: find somebody you have never seen by what they see. Every answer on the phone is read from the simulation at that moment. | hunt |
 | `src/play/pass/index.js` | 0 | PASSENGER: all scenes and games of this group. |  |
-| `src/play/pass/lib.js` | 15 | PASSENGER GAMES, SHARED: borrowing real people and giving them back, seeing with their eyes, colours in words, two people talking, small panels of our own. | cl, borrow, pauseOne, colour, traits, MARKS, sees, inView, hallCount, goodHour |
+| `src/play/pass/lib.js` | 16 | PASSENGER GAMES, SHARED: borrowing real people and giving them back, seeing with their eyes, colours in words, two people talking, small panels of our own. | cl, borrow, pauseOne, colour, traits, MARKS, sees, inView, hallCount, goodHour |
 | `src/play/pass/scenes.js` | 10 | SHORT SCENES FOR STORY OF A TRAIN: somebody you have never seen, the bad wheel, the late runner. | doorNear |
 
 ## src/play/platform
