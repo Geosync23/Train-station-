@@ -1,7 +1,7 @@
 # Handing the project over (or picking it up after a break)
 
 ## Where things stand (25 December, 05:50 UTC)
-The owner's page shows commit `22305cf` (73 of 73 games and levels start, play and leave cleanly in both shapes). `main` is newer and builds. A usage limit interrupted the second round; the state at that moment is kept on the branch `wip`, the work goes on in `main`.
+The owner's page shows commit `ca657e4` (73 of 73 games and levels start, play and leave cleanly in both shapes). `main` is newer and builds. A usage limit interrupted the second round; the state at that moment is kept on the branch `wip`, the work goes on in `main`.
 
 Open, most important first:
 1. **Trains (`src/sim/trains.js`, `terminus()`)**: a waiting train can be overtaken again and again. Cause and fix are known: in both waiting branches also wait when another train of the same line that is boarding (auth < 1, knock > 20, not held, no signal or dispatch job) has an earlier departure. Repeat with `node tools/break/overtaken.mjs 0`. An attempt is in `wip`.
