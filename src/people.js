@@ -4,14 +4,14 @@ import { personNear, personFar, personTiny, BIT } from './people/geo.js';
 import { personMaterials } from './people/shader.js';
 import { carPose, beyondPortal } from './trains/pose.js';
 import { plans, CAR_FLOOR } from './carplans.js';
-import * as L from './layout.js';
+import * as L from './layout.js'; import { benches as TB, tables as TT } from './town/plan.js';
 const PI = Math.PI, hx = h => typeof h == 'string' ? parseInt(h.slice(1), 16) : h;
 const SKIN = ['#f0c3a2', '#ecb893', '#e2a67d', '#d39570', '#bd7f58', '#a06742', '#835033', '#663d28', '#4c2e20', '#eebd9b'].map(hx);
 const HAIR = ['#2a1c14', '#3d2817', '#1a1412', '#5a3a1f', '#7a5029', '#a8763a', '#d1a55a', '#9c4a22', '#8d8a86', '#c9c5be', '#e2dccf', '#6e2f1c'].map(hx);
 // coordinated outfits: top, bottom, under/secondary, accent (bag, hat, case)
 const FIT = [['#2f4a6d', '#2b2f38', '#e9e3d6', '#c9582f'], ['#b8432f', '#34445c', '#f0e6d2', '#2d4a4a'], ['#d9a441', '#3b3f4a', '#f4ede0', '#7a2e2a'], ['#4d6b57', '#c4ad8a', '#efe7d8', '#8c5a2c'], ['#e8ddc8', '#4a5a78', '#2f4a6d', '#b3402e'], ['#7b5a8c', '#2e2c34', '#e7dff0', '#e0b040'], ['#232833', '#232833', '#7e2230', '#4a3423'], ['#5c6470', '#4b525d', '#28406b', '#1d1f26'], ['#c97a5a', '#3a3b46', '#f3e3d3', '#476f73'], ['#8fb0bd', '#e2d8c5', '#ffffff', '#d2694a'], ['#a23b4f', '#22252e', '#f1dfe0', '#d8b35c'], ['#3e7d7a', '#30343f', '#eef0e6', '#e08a3c'], ['#cf9aa0', '#5b6b8a', '#fff6ee', '#7a4a5a'], ['#6b4a34', '#8f8468', '#e5d3b0', '#2f4f3f'], ['#f0ede6', '#7d8fa8', '#2f3c55', '#c23b34'], ['#d0562f', '#59503f', '#ecd9b8', '#33506e'], ['#b7a07a', '#3a4152', '#fbf4e6', '#8a2f38'], ['#4a5d8f', '#c9bfae', '#f3efe6', '#e6b23a']].map(r => r.map(hx));
 const CASE = ['#c23b34', '#2f6f8f', '#e0a83a', '#3a3f4a', '#7fa8a0', '#d9d4ca', '#8a5a86', '#2f5b46', '#e07b4f'].map(hx);
-export const POSES = ['stand', 'walk', 'sit', 'sleep', 'lean', 'type', 'phone', 'eat', 'play', 'read', 'run'];
+export const POSES = ['stand', 'walk', 'sit', 'sleep', 'lean', 'type', 'phone', 'eat', 'play', 'read', 'run', 'cycle', 'lookup'];
 const rnd = (s, k) => { s = Math.imul(s ^ (k * 0x9e3779b1), 0x85ebca6b); s = Math.imul(s ^ (s >>> 13), 0xc2b2ae35); return ((s ^ (s >>> 16)) >>> 0) / 4294967296; };
 export function lookOf(seed, acc, role, out, o) { // writes scale, girth, C1(4), C2(4) at out[o..o+9]
   const r = k => rnd(seed | 0, k), si = r(1) * SKIN.length | 0, f = FIT[r(2) * FIT.length | 0], child = acc & BIT.child, old = !child && r(3) < .16;
@@ -40,6 +40,8 @@ function target(pose, S, seatH, ph, v, t, q, s, bits, bed) { T.fill(0); T[12] = 
     case 'phone': T[5] = .62; T[7] = 1.62; T[10] = .38; T[11] = -.06; T[9] = 0; T[13] = -.02; if (q > .5 && !S) { T[4] = .55; T[6] = 1.6; } break;
     case 'eat': { const c = Math.max(0, Math.sin(t * .9 + q * 20)); const e = c * c * (3 - 2 * c); T[5] = .5 + .45 * e; T[7] = 1.15 + .95 * e; T[10] = .14 - .12 * e; T[11] *= .5; T[4] = .5; T[6] = .95; T[8] = S ? .04 : 0; break; }
     case 'play': { const k = Math.sin(t * 5 + q) * .1, k2 = Math.sin(t * 3.7) * .12; T[4] = .72 + k; T[5] = .72 - k2; T[6] = .85 - k; T[7] = .85 + k2; T[8] = .12 + .05 * Math.sin(t * 1.3); T[10] = .2 + .08 * Math.sin(t * 2.6); T[12] = .1 + k2; T[13] = .1 + k; break; }
+    case 'cycle': { const go = v > .4 ? 1 : 0, k = t * 7 * go + q * 9, c = Math.sin(k), e = Math.cos(k); T[0] = 1.02 + .3 * c; T[1] = 1.02 - .3 * c; T[2] = 1.12 + .34 * e; T[3] = 1.12 - .34 * e; T[4] = T[5] = .92; T[6] = T[7] = .22; T[8] = .26; T[9] = 0; T[10] = -.12; T[11] = .15 * Math.sin(slow * .5); T[12] = T[13] = .02; T[15] = .89 * s - .87; break; }
+    case 'lookup': T[10] = -.52; T[8] = -.07; T[11] = .1 * Math.sin(slow * .6); if (q > .74) { T[5] = 1.95; T[7] = .55; } else if (q < .16) { T[4] = 2.0; T[6] = 1.35; } /* some film it, some shade their eyes */ break;
     case 'read': T[4] = .66; T[5] = .6; T[6] = 1.45; T[7] = 1.4; T[10] = .36; T[11] = .12 * Math.sin(t * .5 + q * 9); T[13] = -.05; T[12] = -.02; break; }
   if (bits & BIT.suitcase && (pose == 'walk' || pose == 'run')) { T[5] = -.42; T[7] = .1; T[13] = .16; }
   if (bits & BIT.cup && !S && pose != 'eat' && pose != 'phone') { T[5] = .35 + .05 * Math.sin(ph * 4 * PI); T[7] = 1.25; T[13] = .02; }
@@ -53,7 +55,7 @@ class Layer { constructor(geo, mats, max) { this.g = geo; this.max = max; this.a
     geo.instanceCount = 0; const m = this.mesh = new THREE.Mesh(geo, mats.mat); m.customDepthMaterial = mats.depth; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.n = 0; }
   flush() { this.g.instanceCount = this.n; this.mesh.visible = this.n > 0; if (!this.n) return; for (const a of this.attrs) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } this.ib.clearUpdateRanges(); this.ib.addUpdateRange(0, this.n * NJ); this.ib.needsUpdate = true; } }
 const seatHash = new Set(), sk = (x, z) => Math.round(x * 2) + ',' + Math.round(z * 2);
-for (const b of [...L.benches, ...L.tables]) for (const s of b.seats) for (const dx of [-.25, .25]) for (const dz of [-.25, .25]) seatHash.add(sk(s.x + dx, s.z + dz));
+for (const b of [...L.benches, ...L.tables, ...TB, ...TT]) for (const s of b.seats) for (const dx of [-.25, .25]) for (const dz of [-.25, .25]) seatHash.add(sk(s.x + dx, s.z + dz));
 for (const f of L.facilities) for (const s of f.seats || []) seatHash.add(sk(s.x, s.z));
 const SEATED = { seat: .45, diner: .45, stool: .74, roomseat: .45, driver: .5, wc: .42 };
 export class Crowd {
@@ -95,7 +97,7 @@ export class Crowd {
       const jj = Y.j, jn = n * NJ; for (let m = 0; m < NJ; m++) jj[jn + m] = J[jo + m] * I16; this.drawn[this.nDrawn++] = i; }
     this.stats.near = nr.n; this.stats.far = fr.n; this.stats.tiny = ty.n; nr.flush(); fr.flush(); ty.flush(); }
   // is this agent on something to sit on? decides whether reading/typing/eating is done seated, and how high the seat is
-  _seat(i, pose, kind, x, z, y) { this.bed[i] = 0; if (pose == 'walk' || pose == 'stand' || pose == 'lean' || pose == 'run') { this.sit[i] = 0; return; }
+  _seat(i, pose, kind, x, z, y) { this.bed[i] = 0; if (pose == 'walk' || pose == 'stand' || pose == 'lean' || pose == 'run' || pose == 'cycle' || pose == 'lookup') { this.sit[i] = 0; return; }
     if (kind) { if (pose == 'sleep' && y > .25) { this.bed[i] = 1; this.sit[i] = 0; return; } let h = 0; for (const s of plans[kind].spots) if (SEATED[s.type] && Math.abs(s.x - x) < .3 && Math.abs(s.z - z) < .3) { h = SEATED[s.type]; break; } this.sit[i] = h || (pose == 'sit' || pose == 'sleep' ? .45 : 0); return; }
     this.sit[i] = pose == 'sit' || pose == 'sleep' || pose == 'play' ? .45 : seatHash.has(sk(x, z)) ? .45 : 0; }
   worldPos(i, out = new THREE.Vector3()) { return out.set(this.wx[i], this.wy[i], this.wz[i]); }

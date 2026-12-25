@@ -2,7 +2,7 @@
 import { C, Canvas, head, text, fit, font, clamp, lerp, lineFill, lineInk, onLine, num, arr, int, rr, disc, reduced, alpha } from './ui.js';
 import { flowReader, T } from './data.js';
 import { attempt } from './ui.js';
-const WAYS = [['metro', 'U-Bahn'], ['tram', 'Tram'], ['street', 'On foot'], ['taxi', 'Taxi'], ['car', 'Car']], ACTS = [['ticket office', 'Ticket office', f => f.type == 'ticketOffice', 'tickets'], ['machines', 'Ticket machines', f => f.type == 'tvm', 'tvm0'], ['food', 'Food and coffee', f => /coffee|bakery|grocery|restaurant|vending/.test(f.type), 'coffee'], ['shops', 'Shops', f => /news|florist|pharmacy/.test(f.type), 'book']], LN = [['N', 'Commuter'], ['E', 'High speed'], ['S', 'Local']];
+const WAYS = [['metro', 'U-Bahn'], ['tram', 'Tram'], ['bus', 'Bus'], ['bike', 'Bicycle'], ['street', 'On foot'], ['taxi', 'Taxi'], ['car', 'Car']], ACTS = [['ticket office', 'Ticket office', f => f.type == 'ticketOffice', 'tickets'], ['machines', 'Ticket machines', f => f.type == 'tvm', 'tvm0'], ['food', 'Food and coffee', f => /coffee|bakery|grocery|restaurant|vending/.test(f.type), 'coffee'], ['shops', 'Shops', f => /news|florist|pharmacy/.test(f.type), 'book']], LN = [['N', 'Commuter'], ['E', 'High speed'], ['S', 'Local']];
 const OUT = C.coral, IN = C.sea;
 export function flow({ sim, hooks, pane }) {
   const H = head('', ''), cv = new Canvas(); pane.append(H.el, cv.el); let sparks = [], prev = {}, total = 0;

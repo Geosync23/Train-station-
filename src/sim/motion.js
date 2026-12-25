@@ -2,18 +2,18 @@
 import { FLOOR, platforms } from '../layout.js';
 import { CAR_FLOOR, GAP } from '../carplans.js';
 import { X0, Z0, W as NW, H as NH, FR, FW, FH, fine, waypoint, wp, los, hubFor, distTo, regionOf } from './nav.js';
-export const MAX = 4096;
+export const MAX = 6144;
 export const STATE = { none: 0, walk: 1, queue: 2, served: 3, sit: 4, wait: 5, linger: 6, boarding: 7, alighting: 8, toSeat: 9, seated: 10, aisle: 11, cafe: 12, wc: 13, inside: 14, work: 15, greet: 16, gate: 17, crew: 18, asleep: 19 };
-export const POSE = { stand: 0, walk: 1, sit: 2, sleep: 3, lean: 4, type: 5, phone: 6, eat: 7, play: 8, read: 9 };
+export const POSE = { stand: 0, walk: 1, sit: 2, sleep: 3, lean: 4, type: 5, phone: 6, eat: 7, play: 8, read: 9, cycle: 10, lookup: 11 };
 export const ACC = { suitcase: 1, backpack: 2, bag: 4, hat: 8, longHair: 16, coat: 32, headphones: 64, coffee: 128, uniform: 256, hivis: 512, child: 1024, umbrella: 2048, flowers: 4096, beard: 8192 };
 export function createAgents(W) {
   const f = () => new Float32Array(MAX), A = { MAX, n: 0, count: 0, alive: new Uint8Array(MAX), state: new Uint8Array(MAX), x: f(), y: f(), z: f(), ry: f(), px: f(), py: f(), pz: f(), pry: f(), train: new Int16Array(MAX).fill(-1), car: new Int8Array(MAX), pose: new Uint8Array(MAX), speed: f(), look: new Uint32Array(MAX), acc: new Uint16Array(MAX), role: new Uint8Array(MAX), mood: f() };
   // private hot state
-  const H = { mv: new Uint8Array(MAX), act: new Uint8Array(MAX), tx: f(), tz: f(), ty: f(), wx: f(), wz: f(), vis: new Uint8Array(MAX), fcell: new Int32Array(MAX), vx: f(), vz: f(), spd: f(), run: f(), lane: f(), fry: f(), reach: f(), wake: new Float64Array(MAX), ghost: f(), stuckT: f(), lx: f(), lz: f(), prog: f(), exp: f(), walkT: f(), ph: new Uint8Array(MAX), tcar: new Int8Array(MAX), ex: f(), room: new Int8Array(MAX), slot: new Int16Array(MAX), needT: new Float64Array(MAX), E: f(), Hu: f(), B: f(), C: f(), D: f(), finalX: f(), finalZ: f(), finalAct: new Uint8Array(MAX) };
+  const H = { mv: new Uint8Array(MAX), act: new Uint8Array(MAX), tx: f(), tz: f(), ty: f(), wx: f(), wz: f(), vis: new Uint8Array(MAX), fcell: new Int32Array(MAX), vx: f(), vz: f(), spd: f(), run: f(), lane: f(), fry: f(), reach: f(), wake: new Float64Array(MAX), ghost: f(), stuckT: f(), lx: f(), lz: f(), prog: f(), exp: f(), walkT: f(), ph: new Uint8Array(MAX), tcar: new Int8Array(MAX), ex: f(), room: new Int8Array(MAX), slot: new Int16Array(MAX), needT: new Float64Array(MAX), E: f(), Hu: f(), B: f(), C: f(), D: f(), finalX: f(), finalZ: f(), finalAct: new Uint8Array(MAX), hold: new Float64Array(MAX), holdT: new Float64Array(MAX), holdR: f(), holdP: new Uint8Array(MAX) };
   const P = new Array(MAX).fill(null), free = []; const world = { x: 0, z: 0 };
   const M = { A, H, P };
   M.reset = () => { head.fill(-1); A.alive.fill(0); A.n = 0; A.count = 0; P.fill(null); free.length = 0; A.train.fill(-1); A.state.fill(0); };
-  M.alloc = () => { let i = free.length ? free.pop() : A.n < MAX ? A.n++ : -1; if (i < 0) return -1; A.count++; A.alive[i] = 1; A.state[i] = 0; A.train[i] = -1; A.car[i] = 0; A.pose[i] = 0; A.speed[i] = 0; A.acc[i] = 0; A.role[i] = 0; A.mood[i] = .7; A.y[i] = FLOOR; A.ry[i] = 0; H.mv[i] = 0; H.act[i] = 0; H.vx[i] = H.vz[i] = 0; H.run[i] = 1; H.ghost[i] = 0; H.stuckT[i] = 0; H.walkT[i] = 0; H.wake[i] = 1e15; H.room[i] = -1; H.slot[i] = -1; H.fry[i] = 0; H.lane[i] = 0; H.reach[i] = .2; H.needT[i] = W.now; return i; };
+  M.alloc = () => { let i = free.length ? free.pop() : A.n < MAX ? A.n++ : -1; if (i < 0) return -1; A.count++; A.alive[i] = 1; A.state[i] = 0; A.train[i] = -1; A.car[i] = 0; A.pose[i] = 0; A.speed[i] = 0; A.acc[i] = 0; A.role[i] = 0; A.mood[i] = .7; A.y[i] = FLOOR; A.ry[i] = 0; H.mv[i] = 0; H.act[i] = 0; H.vx[i] = H.vz[i] = 0; H.run[i] = 1; H.ghost[i] = 0; H.stuckT[i] = 0; H.walkT[i] = 0; H.wake[i] = 1e15; H.room[i] = -1; H.slot[i] = -1; H.fry[i] = 0; H.lane[i] = 0; H.reach[i] = .2; H.needT[i] = W.now; H.holdT[i] = 0; return i; };
   M.release = i => { if (!A.alive[i]) return; A.alive[i] = 0; A.count--; A.train[i] = -1; A.state[i] = 0; P[i] = null; H.mv[i] = 0; H.wake[i] = 1e15; free.push(i); if (i == A.n - 1) { while (A.n > 0 && !A.alive[A.n - 1]) A.n--; for (let k = free.length - 1; k >= 0; k--) if (free[k] >= A.n) { free[k] = free[free.length - 1]; free.pop(); } } };
   M.put = (i, x, z, ry, y = FLOOR) => { A.x[i] = A.px[i] = H.lx[i] = x; A.z[i] = A.pz[i] = H.lz[i] = z; A.y[i] = A.py[i] = y; A.ry[i] = A.pry[i] = H.fry[i] = ry; };
   M.walk = (i, x, z, act, reach = .22, cell = -2) => { H.mv[i] = 1; H.tx[i] = x; H.tz[i] = z; H.act[i] = act; H.reach[i] = reach; H.fcell[i] = cell == -2 ? hubFor(x, z) : cell; H.vis[i] = 0; H.stuckT[i] = 0; H.walkT[i] = 0; H.lx[i] = A.x[i]; H.lz[i] = A.z[i]; H.prog[i] = 0; H.wx[i] = 1e9; A.pose[i] = 1; H.exp[i] = 0; };
@@ -32,7 +32,8 @@ export function createAgents(W) {
   M.move = dt => {
     const n = A.n, tk = W.tickNo, { alive, x, z, y, ry, px, py, pz, pry, train, pose, speed, car } = A, { mv, tx, tz, ty, wx, wz, vis, vx, vz, spd, run, lane, fry, ghost } = H; px.set(x); py.set(y); pz.set(z); pry.set(ry); M.hash();
     for (let i = 0; i < n; i++) {
-      if (!alive[i]) continue; const m = mv[i];
+      if (!alive[i]) continue; let m = mv[i];
+      if (H.holdT[i] > 0 && W.now >= H.hold[i]) { if (W.now < H.holdT[i] && train[i] < 0) { if (pose[i] != POSE.lookup) { H.holdP[i] = pose[i]; pose[i] = POSE.lookup; } fry[i] = H.holdR[i]; m = 0; } else { H.holdT[i] = 0; pose[i] = m ? POSE.walk : H.holdP[i]; } } // looking up at the clock tower
       if (m === 0) { speed[i] = 0; let e = fry[i] - ry[i]; if (e > .01 || e < -.01) { while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; const mx = 3.2 * dt; ry[i] += Math.abs(e) < .012 ? e : Math.max(-mx, Math.min(mx, e * .35)); } continue; }
       const X = x[i], Z = z[i];
       if (m === 1) {
