@@ -55,3 +55,9 @@ High over the station, the desk below. The words are tape cartridges; the platfo
 - `announce.js` the mixing desk. Each person's belief is `P[i].told` in the simulation; a zone that has understood both key words clears it.
 - `meet.js` the face in the crowd. `people.js` is the only file that reaches deep into the simulation.
 - The desks draw their own hall in small: `mp(x, z)` turns station metres into model units.
+
+## Rules learned from review and tests
+- **Red signals.** A train keeps the way behind it for about 72 s (it makes its first stop inside the next block). `DAYS` in `dispatch.js` therefore picks trains with a gap of 90 s or more ahead of them where it can. The game asks for the way 28 s before departure in the first shift and in stories, 13 s later on. Waiting at red is never charged to the player.
+- **First look.** Always at the door about nine metres away; then the head turns once to the fullest door.
+- **Announcer scene.** `chances()` lists what could truly be said now: a delay of this train, a change of track, a last call. If the list is empty the scene is not offered.
+- **Help desk.** A train that cannot be reached any more is struck out on the paper. No sentence is used twice in a shift while another is left. The last six people come together.
